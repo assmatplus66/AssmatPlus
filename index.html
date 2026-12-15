@@ -389,23 +389,25 @@
 <!-- Fenêtre de connexion / inscription / mot de passe oublié -->
 <div class="modal-bg" id="modal-auth">
   <div class="modal-box">
-    <button class="modal-close" onclick="fermerAuth()">✖</button>
+    <button type="button" class="modal-close" onclick="fermerAuth()">✖</button>
     <h3 id="auth-titre" style="margin-bottom:6px;color:var(--primary)">Connexion</h3>
     <p id="auth-sous" style="color:var(--muted);font-size:.9rem;margin-bottom:18px">Accédez à votre espace Assmat +.</p>
-    <div style="margin-bottom:12px">
-      <label for="auth-email">Adresse e-mail</label>
-      <input type="email" id="auth-email" placeholder="exemple@mail.fr">
-    </div>
-	<div id="auth-mdp-box" style="margin-bottom:14px">
-      <label for="auth-mdp">Mot de passe</label>
-      <input type="password" id="auth-mdp" placeholder="Votre mot de passe">
-    </div>
-    <div id="auth-mdp2-box" style="margin-bottom:14px;display:none">
-      <label for="auth-mdp2">Confirmer le mot de passe</label>
-      <input type="password" id="auth-mdp2" placeholder="Retapez votre mot de passe">
-    </div>
-    <div id="auth-msg" style="font-size:.9rem;margin-bottom:12px;display:none"></div>
-    <button type="button" class="btn" style="width:100%" id="auth-submit" onclick="validerAuth()">Se connecter</button>
+    <form id="auth-form" onsubmit="event.preventDefault(); validerAuth();">
+      <div style="margin-bottom:12px">
+        <label for="auth-email">Adresse e-mail</label>
+        <input type="email" id="auth-email" name="email" autocomplete="username" placeholder="exemple@mail.fr" required>
+      </div>
+      <div id="auth-mdp-box" style="margin-bottom:14px">
+        <label for="auth-mdp">Mot de passe</label>
+        <input type="password" id="auth-mdp" name="password" autocomplete="current-password" placeholder="Votre mot de passe">
+      </div>
+      <div id="auth-mdp2-box" style="margin-bottom:14px;display:none">
+        <label for="auth-mdp2">Confirmer le mot de passe</label>
+        <input type="password" id="auth-mdp2" name="password_confirm" autocomplete="new-password" placeholder="Retapez votre mot de passe">
+      </div>
+      <div id="auth-msg" style="font-size:.9rem;margin-bottom:12px;display:none"></div>
+      <button type="submit" class="btn" style="width:100%" id="auth-submit">Se connecter</button>
+    </form>
     <div style="margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.88rem">
       <a href="#" onclick="setAuthMode('oublie');return false" id="lien-oublie">Mot de passe oublié ?</a>
       <a href="#" onclick="basculerAuthInscription();return false" id="lien-inscription">Créer un compte</a>
@@ -1475,7 +1477,11 @@
       <div class="grid">
         <div>
           <label for="adm-new-mdp">Nouveau mot de passe (min. 6 caractères)</label>
-          <input type="password" id="adm-new-mdp" placeholder="••••••••">
+          <input type="password" id="adm-new-mdp" autocomplete="new-password" placeholder="••••••••">
+        </div>
+        <div>
+          <label for="adm-new-mdp2">Confirmer le nouveau mot de passe</label>
+          <input type="password" id="adm-new-mdp2" autocomplete="new-password" placeholder="••••••••">
         </div>
       </div>
       <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
@@ -3172,10 +3178,13 @@ async function majAboAdmin(id, champs){
 
 async function changerMdpAdmin(){
   const mdp = g('adm-new-mdp').value;
+  const mdp2 = g('adm-new-mdp2').value;
   if (mdp.length < 6) return alert('Le mot de passe doit faire au moins 6 caractères.');
+  if (mdp !== mdp2) return alert('Les deux mots de passe ne correspondent pas.');
   const { error } = await sb.auth.updateUser({ password: mdp });
   if (error) return alert('Erreur : ' + error.message);
   g('adm-new-mdp').value = '';
+  g('adm-new-mdp2').value = '';
   alert('Votre mot de passe a bien été modifié !');
 }
 
