@@ -379,6 +379,14 @@
     nav ul{order:3;flex:none;width:100%;justify-content:flex-start;overflow-x:auto}
   }
   
+  /* Bandeau Actualités & Revalorisations (abonnés uniquement) */
+  .reval-box{display:none;background:#f3f1ff;border:2px solid #c5baff;border-radius:var(--radius);padding:18px 22px;margin-bottom:22px}
+  body.premium .reval-box.has-items{display:block}
+  .reval-box h4{color:var(--primary);margin:0 0 10px;font-size:1.05rem}
+  .reval-item{background:#fff;border-left:4px solid var(--primary);padding:10px 14px;border-radius:8px;margin-bottom:10px;font-size:.92rem}
+  .reval-item:last-child{margin-bottom:0}
+  .reval-meta{font-size:.8rem;font-weight:700;color:var(--primary);margin-bottom:4px}
+  
   </style>
 
 </head>
@@ -577,7 +585,9 @@
     <p class="subtitle">Choisissez un calcul. Les simulateurs 🔒 sont réservés aux abonnées.</p>
 	<div class="bandeau-actif" id="bandeau-actif"></div>
 
-    <div class="unite-switch">
+    <div class="reval-box reval-affichage no-print"></div>
+	
+	<div class="unite-switch">
       <span>Saisie et résultats en :</span>
       <button type="button" class="unite-btn on" id="btnBrut" onclick="setUnite('brut')">Brut</button>
       <button type="button" class="unite-btn" id="btnNet" onclick="setUnite('net')">Net (estimé)</button>
@@ -1015,7 +1025,9 @@
         </div>
       </div><!-- fin de form-contrat -->
 
-      <!-- Rappels & échéances automatiques -->
+      <div class="reval-box reval-affichage no-print"></div>
+	  
+	  <!-- Rappels & échéances automatiques -->
       <div id="rappels-contrats" class="no-print"></div>
 	  
 	  <!-- Liste des contrats (en dehors du formulaire !) -->
@@ -1388,14 +1400,62 @@
         <div><label for="adm-smic">SMIC horaire brut (€)</label><input type="number" id="adm-smic" step="0.01"></div>
         <div><label for="adm-coeff">Coefficient Brut → Net (ex : 0.7812)</label><input type="number" id="adm-coeff" step="0.0001"></div>
         <div><label for="adm-reduc">Réduction cotisations HC (%)</label><input type="number" id="adm-reduc" step="0.01"></div>
-      </div>
+		<div><label for="adm-entretien">Indemnité entretien min. (€/jour)</label><input type="number" id="adm-entretien" step="0.01"></div>
+	  </div>
       <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <button type="button" class="btn" onclick="sauverConfigAdmin()">💾 Enregistrer les taux</button>
         <span id="adm-cfg-ok" style="color:var(--ok);font-weight:600"></span>
       </div>
     </div>
 
-    <!-- 2. Fiches pédagogiques -->
+    <!-- 1 bis. Actualités & Revalorisations -->
+    <div class="admin-card">
+      <h3>📢 Publier une alerte / revalorisation (Abonnés)</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Publiez une mise à jour réglementaire sur l'espace abonné et choisissez si vous souhaitez prévenir les abonnés actifs par e-mail.</p>
+      <div class="grid">
+        <div>
+          <label for="adm-rev-cat">Catégorie *</label>
+          <select id="adm-rev-cat">
+            <option value="les minima conventionnels et salaire horaire">Minima et salaire horaire minimum</option>
+            <option value="l'indemnité d'entretien et barèmes annexes">Indemnités (entretien, repas…)</option>
+            <option value="les cotisations salariales">Cotisations salariales</option>
+            <option value="une décision paritaire ou réglementaire">Autre décision paritaire / réglementaire</option>
+          </select>
+        </div>
+        <div>
+          <label for="adm-rev-date">Date d'effet *</label>
+          <input type="date" id="adm-rev-date">
+        </div>
+        <div>
+          <label for="adm-rev-titre">Décision / Texte officiel *</label>
+          <input type="text" id="adm-rev-titre" placeholder="ex : Décret de revalorisation du SMIC / Avenant IDCC 3239">
+        </div>
+        <div>
+          <label for="adm-rev-lien">Lien vers l'outil concerné</label>
+          <select id="adm-rev-lien">
+            <option value="#simulateurs">Simulateurs (Mensualisation, CP…)</option>
+            <option value="#fiches">Fiches pédagogiques</option>
+            <option value="#contrats">Mes contrats &amp; Relevé mensuel</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="adm-rev-resume">Ce qui change en bref (résumé clair) *</label>
+        <textarea id="adm-rev-resume" style="width:100%;min-height:90px;padding:11px;border:2px solid #e0dcff;border-radius:10px;font-family:inherit" placeholder="ex : Le salaire horaire minimum passe à X € brut. Pensez à vérifier vos contrats en cours au taux minimum."></textarea>
+      </div>
+      <div style="margin-top:12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+          <input type="checkbox" id="adm-rev-mail" style="width:auto" checked>
+          <span>Envoyer également l'alerte par e-mail aux abonnés actifs</span>
+        </label>
+      </div>
+      <div style="margin-top:14px">
+        <button type="button" class="btn" onclick="publierRevalorisationAdmin()">📢 Publier l'actualité</button>
+      </div>
+      <div id="adm-rev-liste" style="margin-top:20px"></div>
+    </div>
+	
+	<!-- 2. Fiches pédagogiques -->
     <div class="admin-card">
       <h3>📚 Gérer les fiches pédagogiques</h3>
       <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Ajoutez ou modifiez des fiches (texte libre ou fichier PDF) sans toucher au code.</p>
@@ -2248,6 +2308,7 @@ function fermerApercu(){
 let SMIC_HORAIRE = 11.88;           // Valeur de secours
 let TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfant
 let COEFF_NET = 0.7812;             // Conversion indicative brut -> net (hors Alsace-Moselle)
+let ENTRETIEN_MIN = 2.65;
 let modeUnite = 'brut';
 
 fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
@@ -2728,6 +2789,7 @@ let roleActuel = 'gratuit';
 let authMode = 'login';
 let fichesDb = [];
 let faqDb = [];
+let revalDb = [];
 let profilAssmat = {};
 let inviteEmailActuel = '';
 let formuleActuelle = 'gratuit', statutAboActuel = 'inactif', echeanceActuelle = '';
@@ -2879,6 +2941,7 @@ async function chargerConfigSupabase(){
     TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE;
     COEFF_NET = parseFloat(data.coeff_net);
     if (g('h-reduc')) g('h-reduc').value = parseFloat(data.reduc_hc);
+	if (data.entretien_min) ENTRETIEN_MIN = parseFloat(data.entretien_min);
   }
 }
 
@@ -3016,6 +3079,99 @@ async function supprimerFaqAdmin(id){
   await chargerFaqSupabase();
 }
 
+/* ========== ACTUALITÉS & REVALORISATIONS ========== */
+async function chargerRevalorisationsSupabase(){
+  const { data } = await sb.from('revalorisations').select('*').order('date_effet', { ascending: false }).limit(5);
+  revalDb = data || [];
+  const zones = document.querySelectorAll('.reval-affichage');
+  const html = revalDb.length ? `
+    <h4>📢 Actualités &amp; Revalorisations (IDCC 3239)</h4>
+    ${revalDb.slice(0, 3).map(r => {
+      const d = new Date(r.date_effet + 'T00:00:00').toLocaleDateString('fr-FR');
+      return `
+        <div class="reval-item">
+          <div class="reval-meta">Applicable au ${d} · ${esc(r.titre)}</div>
+          <div>${esc(r.resume).replace(/\n/g, '<br>')}</div>
+          <div style="margin-top:6px"><a href="${esc(r.lien || '#simulateurs')}" style="font-weight:700;font-size:.86rem">👉 Accéder à l'outil concerné</a></div>
+        </div>`;
+    }).join('')}
+  ` : '';
+
+  zones.forEach(z => {
+    z.innerHTML = html;
+    z.classList.toggle('has-items', revalDb.length > 0);
+  });
+  if (roleActuel === 'admin') afficherRevalorisationsAdmin();
+}
+
+function afficherRevalorisationsAdmin(){
+  if (!g('adm-rev-liste')) return;
+  g('adm-rev-liste').innerHTML = revalDb.length ? `
+    <table class="admin-table">
+      <tr><th>Date d'effet</th><th>Titre</th><th>Action</th></tr>
+      ${revalDb.map(r => `
+        <tr>
+          <td>${new Date(r.date_effet + 'T00:00:00').toLocaleDateString('fr-FR')}</td>
+          <td><strong>${esc(r.titre)}</strong></td>
+          <td><button type="button" class="btn btn-sm btn-danger" onclick="supprimerRevalorisationAdmin('${esc(r.id)}')">🗑️</button></td>
+        </tr>`).join('')}
+    </table>` : '<p style="color:var(--muted);font-size:.9rem">Aucune revalorisation publiée pour le moment.</p>';
+}
+
+async function publierRevalorisationAdmin(){
+  const categorie = g('adm-rev-cat').value;
+  const date_effet = g('adm-rev-date').value;
+  const titre = g('adm-rev-titre').value.trim();
+  const resume = g('adm-rev-resume').value.trim();
+  const lien = g('adm-rev-lien').value;
+  const envoyerMail = g('adm-rev-mail').checked;
+
+  if (!date_effet || !titre || !resume) {
+    return alert("Merci de renseigner la date d'effet, le titre de la décision et le résumé.");
+  }
+
+  const id = 'rev_' + Date.now();
+  const { error } = await sb.from('revalorisations').insert({ id, categorie, date_effet, titre, resume, lien });
+  if (error) return alert('Erreur : ' + error.message);
+
+  let nbMails = 0;
+  if (envoyerMail) {
+    const { data: users } = await sb.from('profiles').select('email, invite_email').eq('role', 'abonnee');
+    const destinataires = [];
+    (users || []).forEach(u => {
+      if (u.email) destinataires.push(u.email);
+      if (u.invite_email) destinataires.push(u.invite_email);
+    });
+    nbMails = [...new Set(destinataires)].length;
+
+    if (nbMails > 0) {
+      const dateTxt = new Date(date_effet + 'T00:00:00').toLocaleDateString('fr-FR');
+      fetch(URL_AVIS, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          type: 'alerte_revalorisation',
+          categorie, date_effet: dateTxt, titre, resume, lien,
+          url_site: window.location.origin + window.location.pathname,
+          destinataires: [...new Set(destinataires)]
+        })
+      }).catch(() => {});
+    }
+  }
+
+  ['adm-rev-date','adm-rev-titre','adm-rev-resume'].forEach(k => g(k).value = '');
+  await chargerRevalorisationsSupabase();
+  alert(envoyerMail
+    ? `Revalorisation publiée ! L'e-mail d'alerte a été envoyé à ${nbMails} abonné(s) actif(s).`
+    : 'Revalorisation publiée sur le site (sans envoi d’e-mail).');
+}
+
+async function supprimerRevalorisationAdmin(id){
+  if (!confirm('Supprimer cette actualité ?')) return;
+  await sb.from('revalorisations').delete().eq('id', id);
+  await chargerRevalorisationsSupabase();
+}
+
 /* Fonctions de l'espace Admin */
 async function chargerDonneesAdmin(){
   const { data: cfg } = await sb.from('config').select('*').eq('id', 1).single();
@@ -3023,8 +3179,9 @@ async function chargerDonneesAdmin(){
     g('adm-smic').value = cfg.smic_horaire;
     g('adm-coeff').value = cfg.coeff_net;
     g('adm-reduc').value = cfg.reduc_hc;
+	if (g('adm-entretien')) g('adm-entretien').value = cfg.entretien_min || 2.65;
   }
-  afficherFichesAdmin(); afficherFaqAdmin();
+  afficherFichesAdmin(); afficherFaqAdmin(); afficherRevalorisationsAdmin();
 
   const { data: users } = await sb.from('profiles').select('*').order('email');
   if (users) {
@@ -3079,7 +3236,8 @@ async function sauverConfigAdmin(){
   const smic = parseFloat(g('adm-smic').value);
   const coeff = parseFloat(g('adm-coeff').value);
   const reduc = parseFloat(g('adm-reduc').value);
-  const { error } = await sb.from('config').update({ smic_horaire: smic, coeff_net: coeff, reduc_hc: reduc }).eq('id', 1);
+  const entretien = parseFloat(g('adm-entretien').value) || 2.65;
+  const { error } = await sb.from('config').update({ smic_horaire: smic, coeff_net: coeff, reduc_hc: reduc, entretien_min: entretien }).eq('id', 1);
   if (error) return alert('Erreur : ' + error.message);
   await chargerConfigSupabase();
   g('adm-cfg-ok').textContent = '✔️ Enregistré !';
@@ -3283,6 +3441,7 @@ if (sb) {
   chargerConfigSupabase();
   chargerFichesSupabase();
   chargerFaqSupabase();
+  chargerRevalorisationsSupabase();
   chargerSession();
 }
 
