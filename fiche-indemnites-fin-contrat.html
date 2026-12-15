@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche – Calcul des indemnités de fin de contrat (CCN IDCC 3239)</title>
+<style>
+  :root{--primary:#6c5ce7;--dark:#1b4d3e;--bg:#f8f7ff;--text:#2d3436;--muted:#636e72}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;padding:30px 16px}
+  .page{max-width:860px;margin:auto;background:#fff;padding:36px 40px;border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,.07)}
+  .actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #e0dcff;flex-wrap:wrap;gap:10px}
+  .btn{background:var(--primary);color:#fff;border:none;padding:9px 18px;border-radius:999px;font-weight:600;cursor:pointer;font-size:.95rem;text-decoration:none}
+  .btn:hover{background:#5243c2}
+  .entete{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--dark);padding-bottom:12px;margin-bottom:22px;flex-wrap:wrap;gap:10px}
+  .entete h1{font-size:1.45rem;color:var(--dark);line-height:1.25}
+  .entete .badge{background:#eef7f4;color:var(--dark);font-weight:700;font-size:.82rem;padding:4px 12px;border-radius:999px}
+  .intro{background:#f3f1ff;border-left:4px solid var(--primary);padding:12px 16px;border-radius:6px;margin-bottom:24px;font-size:.95rem}
+  h2{font-size:1.18rem;color:var(--dark);margin:24px 0 10px;padding-bottom:5px;border-bottom:2px solid #e8f3ef}
+  p{margin-bottom:10px}
+  ul{margin:6px 0 12px 22px}
+  li{margin-bottom:5px}
+  .formule{background:#f8f9fa;border:1px solid #dfe6e9;border-radius:8px;padding:10px 14px;font-weight:700;text-align:center;margin:10px 0 14px;color:#2d3436}
+  .exemple{background:#fffdf2;border-left:4px solid #f1c40f;padding:12px 16px;border-radius:6px;margin:10px 0 16px;font-size:.93rem}
+  .exemple strong.titre{display:block;color:#a17700;margin-bottom:4px}
+  .alerte{background:#fff5f2;border-left:4px solid #e17055;padding:10px 14px;border-radius:6px;margin:10px 0 16px;font-size:.92rem}
+  table{width:100%;border-collapse:collapse;margin:12px 0 16px;font-size:.9rem}
+  th,td{border:1px solid #dfe6e9;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--dark);color:#fff}
+  .pied{margin-top:30px;padding-top:12px;border-top:1px solid #dfe6e9;font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media print{
+    @page{size:A4 portrait;margin:14mm}
+    body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .page{box-shadow:none;padding:0;max-width:100%}
+    .no-print{display:none !important}
+    h2{page-break-after:avoid;break-after:avoid}
+    .exemple,.alerte,.formule,table{page-break-inside:avoid;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="actions no-print">
+    <strong style="color:var(--primary)">AssMat'Up &amp; Clair — Fiche pédagogique</strong>
+    <button class="btn" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
+  </div>
+
+  <div class="entete">
+    <div>
+      <span class="badge">CCN IDCC 3239 · Articles 121 à 124</span>
+      <h1 style="margin-top:8px">Calcul des indemnités de fin de contrat</h1>
+    </div>
+    <div style="text-align:right;font-size:.88rem;color:var(--muted)">
+      Solde de tout compte · Ordre des calculs<br>Indemnité de rupture (1/80e) · ICCP · CDD
+    </div>
+  </div>
+
+  <div class="intro">
+    <strong>Règle d'or — L'ordre des calculs :</strong> à la rupture du contrat, chaque indemnité entre dans la base de calcul de la suivante. Il faut donc impérativement calculer les éléments dans cet ordre précis : <strong>1. Dernier salaire</strong> → <strong>2. Régularisation (si année incomplète)</strong> → <strong>3. Indemnité de congés payés (ICCP)</strong> → <strong>4. Indemnité de rupture</strong>.
+  </div>
+
+  <h2>1. Récapitulatif des indemnités selon le motif de rupture (CDI)</h2>
+  <table>
+    <tr>
+      <th style="width:28%">Élément du solde de tout compte</th>
+      <th style="width:32%">Conditions pour y avoir droit</th>
+      <th>Mode de calcul</th>
+    </tr>
+    <tr>
+      <td><strong>1. Salaire du dernier mois</strong></td>
+      <td>Toujours dû jusqu'au dernier jour du préavis.</td>
+      <td>Mensualisation habituelle, ou déduction « Cour de cassation » si le dernier mois est incomplet.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Régularisation définitive</strong><br><small>(année incomplète uniquement)</small></td>
+      <td>Contrat sur <strong>46 semaines ou moins</strong>, si les heures travaillées dépassent les heures payées.</td>
+      <td>Heures réellement travaillées − heures payées par la mensualisation. Si trop-perçu, il reste acquis au salarié.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Indemnité compensatrice de CP (ICCP)</strong></td>
+      <td>Due pour tous les jours de congés payés acquis et non pris (sauf faute lourde).</td>
+      <td>Comparaison obligatoire entre le <strong>maintien de salaire</strong> et le <strong>1/10<sup>e</sup></strong> des salaires bruts (régularisation incluse). La plus favorable s'applique.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Indemnité de rupture</strong><br><small>(art. 121-1 CCN)</small></td>
+      <td><strong>Retrait de l'enfant</strong> par l'employeur (hors faute grave/lourde et retrait d'agrément) avec au moins <strong>9 mois d'ancienneté</strong>.</td>
+      <td><strong>1/80<sup>e</sup> du total des salaires bruts</strong> perçus pendant toute la durée du contrat (hors indemnités).</td>
+    </tr>
+    <tr>
+      <td><strong>5. Indemnité de préavis</strong></td>
+      <td>Si l'employeur dispense le salarié d'effectuer son préavis.</td>
+      <td>Maintien du salaire brut qu'aurait perçu le salarié s'il avait travaillé pendant le préavis.</td>
+    </tr>
+  </table>
+
+  <h2>2. Focus sur l'indemnité de rupture du CDI (1/80<sup>e</sup>)</h2>
+  <p>L'indemnité de rupture n'est <strong>pas due en cas de démission</strong> ni en cas de suspension/retrait d'agrément. Elle est calculée sur les salaires <strong>bruts</strong> (mais versée nette de cotisations).</p>
+  <div class="formule">Indemnité de rupture = Total des salaires bruts du contrat ÷ 80</div>
+  <ul>
+    <li><strong>Ce qui entre dans la base :</strong> tous les salaires mensuels bruts perçus depuis le 1<sup>er</sup> jour, les heures complémentaires/majorées, les indemnités de congés payés (ICP et ICCP), la régularisation de salaire et l'éventuelle indemnité de préavis.</li>
+    <li><strong>Ce qui est exclu :</strong> les indemnités d'entretien, de repas et kilométriques (qui ne sont pas du salaire).</li>
+    <li><strong>Régime social et fiscal :</strong> l'indemnité de rupture est <strong>exonérée de cotisations sociales et d'impôt sur le revenu</strong>. Elle est déclarée dans une case dédiée sur Pajemploi (son montant brut = son montant net versé).</li>
+  </ul>
+
+  <div class="exemple">
+    <strong class="titre">Exemple chiffré complet (CDI en année incomplète de 14 mois) :</strong>
+    Accueil sur 36 semaines à 600 € brut/mois, retrait d'enfant après 14 mois d'ancienneté :<br>
+    • <strong>1. Dernier mois :</strong> 600,00 € brut<br>
+    • <strong>2. Régularisation définitive calculée :</strong> + 120,00 € brut<br>
+    • <strong>3. ICCP restante (après comparaison maintien / 10 %) :</strong> 350,00 € brut<br>
+    • <strong>4. Indemnité de rupture (1/80<sup>e</sup>) :</strong><br>
+    &nbsp;&nbsp;Total des salaires bruts perçus sur les 14 mois (8 400 €) + régularisation (120 €) + ICCP (350 €) = <strong>8 870,00 € brut</strong><br>
+    &nbsp;&nbsp;Indemnité de rupture : 8 870,00 € ÷ 80 = <strong>110,88 € nets</strong> (exonérés de cotisations).
+  </div>
+
+  <h2>3. Cas particulier du CDD de remplacement</h2>
+  <p>À l'échéance d'un CDD pour remplacement d'un salarié absent, il n'y a pas d'indemnité de 1/80<sup>e</sup> ni de régularisation de salaire, mais deux indemnités spécifiques :</p>
+  <ul>
+    <li><strong>Indemnité de fin de contrat (précarité) :</strong> égale à <strong>10 %</strong> de la rémunération totale brute perçue pendant le CDD (sauf si le salarié refuse un CDI pour le même emploi ou en cas de rupture anticipée à son initiative/faute grave/force majeure).</li>
+    <li><strong>Indemnité compensatrice de congés payés (ICCP) :</strong> égale à <strong>10 %</strong> de la rémunération totale brute perçue, <strong>indemnité de précarité incluse</strong>.</li>
+  </ul>
+
+  <div class="alerte">
+    <strong>⚠️ Documents obligatoires à remettre le dernier jour du contrat :</strong><br>
+    1. Le dernier bulletin de salaire (Pajemploi) · 2. Le certificat de travail · 3. L'attestation France Travail (employeur) · 4. Le reçu pour solde de tout compte (en double exemplaire).
+  </div>
+
+  <div class="pied">
+    <span>Document synthétique indicatif — CCN IDCC 3239 (art. 121 à 124)</span>
+    <span>AssMat'Up &amp; Clair</span>
+  </div>
+</div>
+</body>
+</html>
