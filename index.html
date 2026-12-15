@@ -2807,6 +2807,7 @@ function setAuthMode(m){
   g('auth-msg').style.display = 'none';
   g('auth-mdp-box').style.display = (m === 'oublie') ? 'none' : 'block';
   g('auth-mdp2-box').style.display = (m === 'signup') ? 'block' : 'none';
+  g('auth-mdp').autocomplete = (m === 'signup') ? 'new-password' : 'current-password';
   g('auth-mdp2').value = '';
   g('auth-titre').textContent = m === 'login' ? 'Connexion' : (m === 'signup' ? 'Créer un compte' : 'Mot de passe oublié');
   g('auth-submit').textContent = m === 'login' ? 'Se connecter' : (m === 'signup' ? "S'inscrire" : 'Envoyer le lien');
