@@ -2807,6 +2807,7 @@ function setAuthMode(m){
   g('auth-msg').style.display = 'none';
   g('auth-mdp-box').style.display = (m === 'oublie') ? 'none' : 'block';
   g('auth-mdp2-box').style.display = (m === 'signup') ? 'block' : 'none';
+  g('auth-mdp2').disabled = (m !== 'signup');
   g('auth-mdp').autocomplete = (m === 'signup') ? 'new-password' : 'current-password';
   g('auth-mdp2').value = '';
   g('auth-titre').textContent = m === 'login' ? 'Connexion' : (m === 'signup' ? 'Créer un compte' : 'Mot de passe oublié');
@@ -2849,7 +2850,8 @@ async function validerAuth(){
     if (error) return msgAuth('E-mail ou mot de passe incorrect.');
     fermerAuth();
     await chargerSession();
-    if (roleActuel === 'admin') allerA('admin');
+    if (roleActuel === 'admin') location.hash = 'admin';
+    window.location.reload();
   }
 }
 
