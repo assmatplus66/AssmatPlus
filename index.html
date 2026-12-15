@@ -2848,7 +2848,13 @@ async function validerAuth(){
   } else {
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) return msgAuth('E-mail ou mot de passe incorrect.');
-    fermerAuth();
+
+    if (window.PasswordCredential && navigator.credentials) {
+      try {
+        await navigator.credentials.store(new PasswordCredential({ id: email, password: password }));
+      } catch(e) {}
+    }
+
     await chargerSession();
     if (roleActuel === 'admin') location.hash = 'admin';
     window.location.reload();
