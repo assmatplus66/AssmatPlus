@@ -1426,6 +1426,10 @@
           <label for="adm-rev-date">Date d'effet *</label>
           <input type="date" id="adm-rev-date">
         </div>
+		<div>
+          <label for="adm-rev-fin">Visible jusqu'au <small style="font-weight:400;color:var(--muted)">(facultatif)</small></label>
+          <input type="date" id="adm-rev-fin">
+        </div>
         <div>
           <label for="adm-rev-titre">Décision / Texte officiel *</label>
           <input type="text" id="adm-rev-titre" placeholder="ex : Décret de revalorisation du SMIC / Avenant IDCC 3239">
@@ -3081,12 +3085,17 @@ async function supprimerFaqAdmin(id){
 
 /* ========== ACTUALITÉS & REVALORISATIONS ========== */
 async function chargerRevalorisationsSupabase(){
-  const { data } = await sb.from('revalorisations').select('*').order('date_effet', { ascending: false }).limit(5);
+  const { data } = await sb.from('revalorisations').select('*').order('date_effet', { ascending: false }).limit(20);
   revalDb = data || [];
+
+  const now = new Date();
+  const aujStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const actives = revalDb.filter(r => !r.date_fin || r.date_fin >= aujStr);
+
   const zones = document.querySelectorAll('.reval-affichage');
-  const html = revalDb.length ? `
+  const html = actives.length ? `
     <h4>📢 Actualités &amp; Revalorisations (IDCC 3239)</h4>
-    ${revalDb.slice(0, 3).map(r => {
+    ${actives.slice(0, 3).map(r => {
       const d = new Date(r.date_effet + 'T00:00:00').toLocaleDateString('fr-FR');
       return `
         <div class="reval-item">
@@ -3099,28 +3108,37 @@ async function chargerRevalorisationsSupabase(){
 
   zones.forEach(z => {
     z.innerHTML = html;
-    z.classList.toggle('has-items', revalDb.length > 0);
+    z.classList.toggle('has-items', actives.length > 0);
   });
   if (roleActuel === 'admin') afficherRevalorisationsAdmin();
 }
 
 function afficherRevalorisationsAdmin(){
   if (!g('adm-rev-liste')) return;
+  const now = new Date();
+  const aujStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
   g('adm-rev-liste').innerHTML = revalDb.length ? `
     <table class="admin-table">
-      <tr><th>Date d'effet</th><th>Titre</th><th>Action</th></tr>
-      ${revalDb.map(r => `
-        <tr>
+      <tr><th>Date d'effet</th><th>Visible jusqu'au</th><th>Titre</th><th>Action</th></tr>
+      ${revalDb.map(r => {
+        const finTxt = r.date_fin ? new Date(r.date_fin + 'T00:00:00').toLocaleDateString('fr-FR') : 'Sans limite';
+        const expiree = r.date_fin && r.date_fin < aujStr;
+        return `
+        <tr style="${expiree ? 'opacity:.55' : ''}">
           <td>${new Date(r.date_effet + 'T00:00:00').toLocaleDateString('fr-FR')}</td>
+          <td>${finTxt}${expiree ? ' <small>(masquée)</small>' : ''}</td>
           <td><strong>${esc(r.titre)}</strong></td>
           <td><button type="button" class="btn btn-sm btn-danger" onclick="supprimerRevalorisationAdmin('${esc(r.id)}')">🗑️</button></td>
-        </tr>`).join('')}
+        </tr>`;
+      }).join('')}
     </table>` : '<p style="color:var(--muted);font-size:.9rem">Aucune revalorisation publiée pour le moment.</p>';
 }
 
 async function publierRevalorisationAdmin(){
   const categorie = g('adm-rev-cat').value;
   const date_effet = g('adm-rev-date').value;
+  const date_fin = g('adm-rev-fin').value || null;
   const titre = g('adm-rev-titre').value.trim();
   const resume = g('adm-rev-resume').value.trim();
   const lien = g('adm-rev-lien').value;
@@ -3131,7 +3149,7 @@ async function publierRevalorisationAdmin(){
   }
 
   const id = 'rev_' + Date.now();
-  const { error } = await sb.from('revalorisations').insert({ id, categorie, date_effet, titre, resume, lien });
+  const { error } = await sb.from('revalorisations').insert({ id, categorie, date_effet, date_fin, titre, resume, lien });
   if (error) return alert('Erreur : ' + error.message);
 
   let nbMails = 0;
@@ -3159,7 +3177,7 @@ async function publierRevalorisationAdmin(){
     }
   }
 
-  ['adm-rev-date','adm-rev-titre','adm-rev-resume'].forEach(k => g(k).value = '');
+  ['adm-rev-date','adm-rev-fin','adm-rev-titre','adm-rev-resume'].forEach(k => g(k).value = '');
   await chargerRevalorisationsSupabase();
   alert(envoyerMail
     ? `Revalorisation publiée ! L'e-mail d'alerte a été envoyé à ${nbMails} abonné(s) actif(s).`
