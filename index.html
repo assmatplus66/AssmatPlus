@@ -387,6 +387,8 @@
   .reval-item:last-child{margin-bottom:0}
   .reval-meta{font-size:.8rem;font-weight:700;color:var(--primary);margin-bottom:4px}
   
+   body.is-invite .no-invite{display:none !important}
+  
   </style>
 
 </head>
@@ -798,6 +800,7 @@
           <button class="btn btn-sm btn-outline" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
           <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
           <button class="btn" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
+		  <button class="btn no-invite" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
         </div>
       </div>
 
@@ -2872,6 +2875,7 @@ function appliquerDroits(){
   const estAdmin = (roleActuel === 'admin');
   const estAbonnee = (roleActuel === 'abonnee' || roleActuel === 'abonnee_partage' || estAdmin);
   document.body.classList.toggle('is-admin', estAdmin);
+  document.body.classList.toggle('is-invite', roleActuel === 'abonnee_partage');
   document.body.classList.toggle('connectee', !!utilisateurActuel);
   if (utilisateurActuel) setMode(estAbonnee ? 'abonnee' : 'gratuit');
 
