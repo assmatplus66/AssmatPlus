@@ -2721,10 +2721,6 @@ function allerA(id){
   else location.hash = id;
 }
 
-/* ========== INITIALISATION AU CHARGEMENT ========== */
-afficherContrats();
-if (localStorage.getItem('contratActif')) utiliserContrat(localStorage.getItem('contratActif'), false);
-
 document.querySelectorAll('nav ul a').forEach(a => {
   a.addEventListener('click', () => {
     if (a.getAttribute('href') === '#contrats') {
@@ -3570,6 +3566,8 @@ if (sb) {
   chargerRevalorisationsSupabase();
   chargerSession();
 }
+afficherContrats();
+if (localStorage.getItem('contratActif')) utiliserContrat(localStorage.getItem('contratActif'), false);
 
 /* ========== FORMULAIRE DE CONTACT ========== */
 function envoyerContact(){
