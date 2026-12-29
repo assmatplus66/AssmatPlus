@@ -2415,11 +2415,12 @@ function imprimerAnnexe7(id){
         <div><label for="a7-hc-nb">Pajemploi : H. complémentaires</label><input type="number" id="a7-hc-nb" step="0.25" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-hmaj-txt">Pajemploi : H. majorées (détail)</label><input type="text" id="a7-hmaj-txt" placeholder="ex : 5 h à 4,80 €" oninput="majAnnexe7()"></div>
         <div><label for="a7-jcp">Pajemploi : Jours de CP</label><input type="number" id="a7-jcp" step="1" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-ouvrables">Jours ouvrables du mois</label><input type="number" id="a7-ouvrables" step="1" value="26" oninput="majAnnexe7()"></div>
+        <div><label for="a7-ouvrables">Jours ouvrables travaillés ce mois</label><input type="number" id="a7-ouvrables" step="1" value="26" oninput="majAnnexe7()"></div>
+        <div><label for="a7-ouvrables-ant">Jours ouvrables travaillés depuis le 1er juin (ant.)</label><input type="number" id="a7-ouvrables-ant" step="1" min="0" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-regul">Écart régularisation cumulé (h)</label><input type="number" id="a7-regul" step="0.25" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-cp-acquis">Congés N-1 / N acquis (j)</label><input type="number" id="a7-cp-acquis" step="0.5" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-cp-pris">Congés pris ce mois (j)</label><input type="number" id="a7-cp-pris" step="0.5" value="0" oninput="majAnnexe7()"></div>
-		<div>
+        <div><label for="a7-cp-acquis">CP N-1 disponibles (solde) (j)</label><input type="number" id="a7-cp-acquis" step="0.5" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-cp-pris">CP pris ce mois (j)</label><input type="number" id="a7-cp-pris" step="0.5" value="0" oninput="majAnnexe7()"></div>
+        <div>
           <label for="a7-mal-ant">Maladie enfant déjà prise sur l'année (j)</label>
           <input type="number" id="a7-mal-ant" step="1" min="0" value="0" oninput="recalculerHeuresA7()">
           <div class="hint" id="a7-periode-contrat"></div>
@@ -2433,7 +2434,7 @@ function imprimerAnnexe7(id){
     </div>
 
     <div id="a7-alerte-maladie" class="no-print" style="margin-bottom:14px"></div>
-	<div class="contrat-doc" id="a7-apercu-doc"></div>
+    <div class="contrat-doc" id="a7-apercu-doc"></div>
   `;
 
   chargerMoisA7();
@@ -2462,7 +2463,7 @@ function chargerMoisA7(){
   const [anneeMois, numMois] = moisStr.split('-').map(Number);
   const histo = c.histoMois || {};
 
-  // Calcul de l'année contractuelle en cours (remise à zéro à la date anniversaire)
+  // 1. Cumul maladie sur l'année contractuelle (remise à zéro à la date anniversaire)
   let debMois = 1, debJour = 1, anneeDeb = anneeMois;
   if (c.debut) {
     const dtDeb = new Date(c.debut + 'T00:00:00');
@@ -2475,9 +2476,7 @@ function chargerMoisA7(){
 
   let malAnt = 0;
   Object.keys(histo).forEach(k => {
-    if (k >= cleDebutAn && k < moisStr) {
-      malAnt += (parseFloat(histo[k].maladie) || 0);
-    }
+    if (k >= cleDebutAn && k < moisStr) malAnt += (parseFloat(histo[k].maladie) || 0);
   });
   if (g('a7-mal-ant')) g('a7-mal-ant').value = malAnt;
 
@@ -2491,7 +2490,16 @@ function chargerMoisA7(){
     }
   }
 
-  // Pré-remplissage des CP et de la régularisation depuis le mois précédent (ou ce mois s'il a déjà été sauvé)
+  // 2. Cumul jours ouvrables travaillés depuis le 1er juin (période de référence CP)
+  const anneeRefCP = (numMois >= 6) ? anneeMois : (anneeMois - 1);
+  const cleDebutCP = anneeRefCP + '-06';
+  let ouvrablesAnt = 0;
+  Object.keys(histo).forEach(k => {
+    if (k >= cleDebutCP && k < moisStr) ouvrablesAnt += (parseFloat(histo[k].ouvrablesTrav) || 0);
+  });
+  if (g('a7-ouvrables-ant')) g('a7-ouvrables-ant').value = ouvrablesAnt;
+
+  // 3. Solde CP N-1 et régularisation depuis le mois précédent
   if (histo[moisStr]) {
     g('a7-cp-acquis').value = histo[moisStr].cpAcquis ?? 0;
     g('a7-cp-pris').value   = histo[moisStr].cpPris ?? 0;
@@ -2501,11 +2509,13 @@ function chargerMoisA7(){
     if (moisPrec.length) {
       const dernier = histo[moisPrec[moisPrec.length - 1]];
       g('a7-cp-acquis').value = dernier.cpSolde ?? 0;
-      g('a7-cp-pris').value   = 0;
       g('a7-regul').value     = dernier.regul ?? 0;
+    } else {
+      g('a7-cp-acquis').value = 0;
     }
+    g('a7-cp-pris').value = 0;
   }
-  
+
   let html = '<tr><th>Jour</th><th>Date</th><th>Accueil</th><th>Heures</th><th>Entretien (€)</th><th>Repas (€)</th><th>Horaire / Note</th><th>+/- (h)</th></tr>';
   lignes.forEach((l, i) => {
     html += `<tr data-idx="${i}" data-wk="${l.estWeekend ? 1 : 0}" data-sam="${l.estSamedi ? 1 : 0}" data-prev="${l.heures}" style="${l.estWeekend ? 'background:#f4f6f7' : ''}">
@@ -2534,13 +2544,15 @@ async function sauverMoisA7(){
     if (tr.querySelector('[data-f="statut"]').value === 'abs_maladie_enfant') nbMaladieMois++;
   });
 
-  const cpAcquis = parseFloat(g('a7-cp-acquis').value) || 0;
-  const cpPris   = parseFloat(g('a7-cp-pris').value) || 0;
-  const regul    = parseFloat(g('a7-regul').value) || 0;
+  const cpAcquis      = parseFloat(g('a7-cp-acquis').value) || 0;
+  const cpPris        = parseFloat(g('a7-cp-pris').value) || 0;
+  const ouvrablesTrav = parseFloat(g('a7-ouvrables').value) || 0;
+  const regul         = parseFloat(g('a7-regul').value) || 0;
 
   if (!c.histoMois) c.histoMois = {};
   c.histoMois[moisStr] = {
     maladie: nbMaladieMois,
+    ouvrablesTrav,
     cpAcquis,
     cpPris,
     cpSolde: Math.max(0, cpAcquis - cpPris),
@@ -2605,6 +2617,7 @@ function recalculerHeuresA7(){
   let hSem = 0, hPrevuesSem = 0, nbJoursSem = 0, totHC = 0, totHM = 0;
   let hPotentiellesMois = 0, hAbsenceDeductibles = 0;
   let nbMaladieMois = 0;
+  let nbOuvrablesMois = 0;
 
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
 
@@ -2616,6 +2629,11 @@ function recalculerHeuresA7(){
 
     // Calcul des heures potentielles et des heures d'absence déductibles (en heures, art. 111 CCN)
     hPotentiellesMois += prev;
+	
+	// Jours ouvrables travaillés : du lundi au samedi, hors journées déduites
+    const estDimancheJour = (tr.children[0].textContent === 'Dim');
+    const estJourDeduit = (st === 'abs_maladie_enfant' || st === 'abs_assmat' || st === 'abs_prev_assmat');
+    if (!estDimancheJour && !estJourDeduit) nbOuvrablesMois++;
     if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
       if (st === 'abs_maladie_enfant') nbMaladieMois++;
 	  hAbsenceDeductibles += Math.max(0, prev - h);
@@ -2653,6 +2671,7 @@ function recalculerHeuresA7(){
     : 0;
 
   g('a7-deduc').value = retenue.toFixed(2);
+  if (g('a7-ouvrables')) g('a7-ouvrables').value = nbOuvrablesMois;
   g('a7-hc-nb').value = totHC;
   g('a7-hc-net').value = (totHC * tNet).toFixed(2);
   g('a7-hmaj-net').value = (totHM * tMajNet).toFixed(2);
@@ -2747,9 +2766,12 @@ function majAnnexe7(){
   const netAPayer = salaireNetTotal + totEnt + totRep;
   const netPajemploi = Math.max(0, base - deduc) + hcNet + hMajNet;
 
-  const cpAcquis = v('a7-cp-acquis');
-  const cpPris = v('a7-cp-pris');
-  const cpSolde = Math.max(0, cpAcquis - cpPris);
+  const cpAcquis        = v('a7-cp-acquis');
+  const cpPris          = v('a7-cp-pris');
+  const cpSolde         = Math.max(0, cpAcquis - cpPris);
+  const ouvrablesMois   = v('a7-ouvrables');
+  const totalOuvrablesN = v('a7-ouvrables-ant') + ouvrablesMois;
+  const cpAcquisN       = Math.min(30, Math.floor(totalOuvrablesN / 24) * 2.5);
 
   const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
   const datePaie = g('a7-paiement').value ? new Date(g('a7-paiement').value + 'T00:00:00').toLocaleDateString('fr-FR') : '___/___/___';
@@ -2829,9 +2851,11 @@ function majAnnexe7(){
       <div class="a7-bloc">
         <div class="a7-bloc-titre">🏖️ Suivi des Congés Payés</div>
         <table>
-          <tr><td>Jours acquis (N-1 / N)</td><td style="text-align:right">${num(cpAcquis)} j</td></tr>
-          <tr><td>Jours pris ce mois</td><td style="text-align:right">${num(cpPris)} j</td></tr>
-          <tr class="hl"><td>Solde restant</td><td style="text-align:right">${num(cpSolde)} j</td></tr>
+          <tr><td>CP N-1 disponibles</td><td style="text-align:right">${num(cpAcquis)} j</td></tr>
+          <tr><td>CP pris ce mois</td><td style="text-align:right">${num(cpPris)} j</td></tr>
+          <tr class="hl"><td>Solde N-1 restant</td><td style="text-align:right">${num(cpSolde)} j</td></tr>
+          <tr><td>Jours ouvrables travaillés (période N)</td><td style="text-align:right">${num(totalOuvrablesN, 0)} j <small>(dont ${num(ouvrablesMois, 0)} j ce mois)</small></td></tr>
+          <tr class="hl"><td>CP acquis période N (2,5 j / 24 j)</td><td style="text-align:right">${num(cpAcquisN)} j</td></tr>
         </table>
       </div>
     </div>
