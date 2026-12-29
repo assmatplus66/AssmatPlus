@@ -2419,8 +2419,17 @@ function imprimerAnnexe7(id){
         <div><label for="a7-regul">Écart régularisation cumulé (h)</label><input type="number" id="a7-regul" step="0.25" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-cp-acquis">Congés N-1 / N acquis (j)</label><input type="number" id="a7-cp-acquis" step="0.5" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-cp-pris">Congés pris ce mois (j)</label><input type="number" id="a7-cp-pris" step="0.5" value="0" oninput="majAnnexe7()"></div>
-		<div><label for="a7-mal-ant">Maladie enfant déjà prise sur l'année (j)</label><input type="number" id="a7-mal-ant" step="1" min="0" value="0" oninput="recalculerHeuresA7()"></div>
+		<div>
+          <label for="a7-mal-ant">Maladie enfant déjà prise sur l'année (j)</label>
+          <input type="number" id="a7-mal-ant" step="1" min="0" value="0" oninput="recalculerHeuresA7()">
+          <div class="hint" id="a7-periode-contrat"></div>
+        </div>
       </div>
+      ${!c._estPartage ? `
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="sauverMoisA7()">💾 Enregistrer les compteurs de ce mois</button>
+        <span id="a7-save-ok" style="color:var(--ok);font-weight:600"></span>
+      </div>` : ''}
     </div>
 
     <div id="a7-alerte-maladie" class="no-print" style="margin-bottom:14px"></div>
@@ -2449,6 +2458,54 @@ function chargerMoisA7(){
     <option value="repos">Repos / Non prévu</option>
   `;
 
+  const moisStr = g('a7-mois-pick').value;
+  const [anneeMois, numMois] = moisStr.split('-').map(Number);
+  const histo = c.histoMois || {};
+
+  // Calcul de l'année contractuelle en cours (remise à zéro à la date anniversaire)
+  let debMois = 1, debJour = 1, anneeDeb = anneeMois;
+  if (c.debut) {
+    const dtDeb = new Date(c.debut + 'T00:00:00');
+    debMois = dtDeb.getMonth() + 1;
+    debJour = dtDeb.getDate();
+    anneeDeb = (numMois >= debMois) ? anneeMois : (anneeMois - 1);
+    if (anneeDeb < dtDeb.getFullYear()) anneeDeb = dtDeb.getFullYear();
+  }
+  const cleDebutAn = anneeDeb + '-' + String(debMois).padStart(2, '0');
+
+  let malAnt = 0;
+  Object.keys(histo).forEach(k => {
+    if (k >= cleDebutAn && k < moisStr) {
+      malAnt += (parseFloat(histo[k].maladie) || 0);
+    }
+  });
+  if (g('a7-mal-ant')) g('a7-mal-ant').value = malAnt;
+
+  if (g('a7-periode-contrat')) {
+    if (c.debut) {
+      const dt1 = new Date(anneeDeb, debMois - 1, debJour);
+      const dt2 = new Date(anneeDeb + 1, debMois - 1, debJour - 1);
+      g('a7-periode-contrat').textContent = `Année contractuelle : du ${dt1.toLocaleDateString('fr-FR')} au ${dt2.toLocaleDateString('fr-FR')}`;
+    } else {
+      g('a7-periode-contrat').textContent = `Date d'embauche non renseignée (calcul sur l'année civile ${anneeMois})`;
+    }
+  }
+
+  // Pré-remplissage des CP et de la régularisation depuis le mois précédent (ou ce mois s'il a déjà été sauvé)
+  if (histo[moisStr]) {
+    g('a7-cp-acquis').value = histo[moisStr].cpAcquis ?? 0;
+    g('a7-cp-pris').value   = histo[moisStr].cpPris ?? 0;
+    g('a7-regul').value     = histo[moisStr].regul ?? 0;
+  } else {
+    const moisPrec = Object.keys(histo).filter(k => k < moisStr).sort();
+    if (moisPrec.length) {
+      const dernier = histo[moisPrec[moisPrec.length - 1]];
+      g('a7-cp-acquis').value = dernier.cpSolde ?? 0;
+      g('a7-cp-pris').value   = 0;
+      g('a7-regul').value     = dernier.regul ?? 0;
+    }
+  }
+  
   let html = '<tr><th>Jour</th><th>Date</th><th>Accueil</th><th>Heures</th><th>Entretien (€)</th><th>Repas (€)</th><th>Horaire / Note</th><th>+/- (h)</th></tr>';
   lignes.forEach((l, i) => {
     html += `<tr data-idx="${i}" data-wk="${l.estWeekend ? 1 : 0}" data-sam="${l.estSamedi ? 1 : 0}" data-prev="${l.heures}" style="${l.estWeekend ? 'background:#f4f6f7' : ''}">
@@ -2464,6 +2521,48 @@ function chargerMoisA7(){
   });
   g('a7-jours-table').innerHTML = html;
   recalculerHeuresA7();
+}
+
+async function sauverMoisA7(){
+  const id = g('form-a7').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c || c._estPartage) return;
+
+  const moisStr = g('a7-mois-pick').value;
+  let nbMaladieMois = 0;
+  g('a7-jours-table').querySelectorAll('tr[data-idx]').forEach(tr => {
+    if (tr.querySelector('[data-f="statut"]').value === 'abs_maladie_enfant') nbMaladieMois++;
+  });
+
+  const cpAcquis = parseFloat(g('a7-cp-acquis').value) || 0;
+  const cpPris   = parseFloat(g('a7-cp-pris').value) || 0;
+  const regul    = parseFloat(g('a7-regul').value) || 0;
+
+  if (!c.histoMois) c.histoMois = {};
+  c.histoMois[moisStr] = {
+    maladie: nbMaladieMois,
+    cpAcquis,
+    cpPris,
+    cpSolde: Math.max(0, cpAcquis - cpPris),
+    regul
+  };
+
+  if (utilisateurActuel && sb) {
+    const { error } = await sb.from('contrats').update({
+      donnees: c,
+      updated_at: new Date().toISOString()
+    }).eq('id', c.id);
+    if (error) return alert('Erreur lors de la sauvegarde : ' + error.message);
+  } else {
+    const liste = lireContrats();
+    const idx = liste.findIndex(x => x.id === c.id);
+    if (idx >= 0) { liste[idx] = c; ecrireContrats(liste); }
+  }
+
+  if (g('a7-save-ok')) {
+    g('a7-save-ok').textContent = '✔️ Compteurs enregistrés pour ce mois !';
+    setTimeout(() => { if (g('a7-save-ok')) g('a7-save-ok').textContent = ''; }, 3500);
+  }
 }
 
 function majLigneA7(i){
