@@ -3286,6 +3286,25 @@ function ouvrirDatesCP1erMars(id){
   if (!c) return;
   const now = new Date();
   const anneeDef = (now.getMonth() + 1 >= 6) ? now.getFullYear() + 1 : now.getFullYear();
+  const sauve = c.datesCP1erMars || {};
+  const estIncomplete = (c.type === 'incomplete');
+
+  const periodesDef = sauve.periodes || [
+    { label: 'Congé principal (été) – Période 1', deb: '', fin: '', feries: 0, note: '3 semaines consécutives (entre le 1er mai et le 31 oct.)' },
+    { label: 'Congé principal (été) – Période 2', deb: '', fin: '', feries: 0, note: '4e semaine (ou reliquat)' },
+    { label: '5e semaine (hiver / fin d\'année)', deb: '', fin: '', feries: 0, note: 'Entre le 1er nov. et le 30 avril' },
+    { label: 'Autre période / Jours supplémentaires', deb: '', fin: '', feries: 0, note: 'Fractionnement, reliquat férié ou enfant à charge' }
+  ];
+
+  const lignesFormHtml = periodesDef.map((p, idx) => `
+    <tr data-cp-idx="${idx}">
+      <td><input type="text" data-f="label" value="${esc(p.label)}" oninput="majDatesCP1erMars()"></td>
+      <td><input type="date" data-f="deb" value="${esc(p.deb)}" onchange="majDatesCP1erMars()"></td>
+      <td><input type="date" data-f="fin" value="${esc(p.fin)}" onchange="majDatesCP1erMars()"></td>
+      <td><input type="number" data-f="feries" min="0" max="6" step="1" value="${p.feries || 0}" oninput="majDatesCP1erMars()" style="width:65px" title="Jours fériés chômés tombant du lundi au samedi"></td>
+      <td><input type="text" data-f="note" value="${esc(p.note)}" placeholder="Précision…" oninput="majDatesCP1erMars()"></td>
+    </tr>
+  `).join('');
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
@@ -3300,14 +3319,50 @@ function ouvrirDatesCP1erMars(id){
     ${blocAvertissementDoc('dl-cp1mars', '🖨️ Télécharger / Imprimer le relevé des dates (PDF)', 'window.print()')}
 
     <div class="form-contrat show no-print" id="form-cp1m" data-id="${c.id}">
-      <h4 style="margin-bottom:12px">🏖️ Déclaration annuelle des dates de congés (avant le 1er mars) — ${esc(c.prenom)}</h4>
-      <div class="grid">
-        <div><label for="cp1m-annee">Période de prise (mai ${anneeDef} – avril ${anneeDef + 1})</label><input type="text" id="cp1m-annee" value="${anneeDef} – ${anneeDef + 1}" oninput="majDatesCP1erMars()"></div>
-        <div><label for="cp1m-ete1">Congé principal (été) – Période 1</label><input type="text" id="cp1m-ete1" placeholder="ex : Du 03/08/${anneeDef} au 23/08/${anneeDef} (3 sem.)" oninput="majDatesCP1erMars()"></div>
-        <div><label for="cp1m-ete2">Congé principal – Période 2 (si fractionné)</label><input type="text" id="cp1m-ete2" placeholder="ex : Du 18/05/${anneeDef} au 24/05/${anneeDef} (1 sem.)" oninput="majDatesCP1erMars()"></div>
-        <div><label for="cp1m-hiver">5e semaine (hiver / fin d'année)</label><input type="text" id="cp1m-hiver" placeholder="ex : Du 21/12/${anneeDef} au 27/12/${anneeDef} (1 sem.)" oninput="majDatesCP1erMars()"></div>
-        <div style="grid-column:1/-1"><label for="cp1m-parents">Semaines d'absence programmées des parents (année incomplète)</label><input type="text" id="cp1m-parents" placeholder="ex : Vacances de printemps, etc. (laisser vide si année complète)" oninput="majDatesCP1erMars()"></div>
+      <h4 style="margin-bottom:12px">🏖️ Fixation annuelle des dates de congés (avant le 1er mars) — ${esc(c.prenom)}</h4>
+
+      <div class="grid" style="margin-bottom:16px">
+        <div>
+          <label for="cp1m-annee">Période de prise légale</label>
+          <input type="text" id="cp1m-annee" value="${esc(sauve.annee || ('1er mai ' + anneeDef + ' – 30 avril ' + (anneeDef + 1)))}" oninput="majDatesCP1erMars()">
+        </div>
+        <div>
+          <label for="cp1m-statut">Décision / Accord</label>
+          <select id="cp1m-statut" onchange="majDatesCP1erMars()">
+            <option value="Fixées d'un commun accord entre les parties" ${sauve.statut === "Fixées d'un commun accord entre les parties" ? 'selected' : ''}>D'un commun accord</option>
+            <option value="Fixées par l'assistant(e) maternel(le) (multi-employeurs, art. 102.1.1)" ${sauve.statut === "Fixées par l'assistant(e) maternel(le) (multi-employeurs, art. 102.1.1)" ? 'selected' : ''}>Fixées par l'assmat (multi-employeurs)</option>
+            <option value="Fixées par l'employeur (employeur unique, à défaut d'accord)" ${sauve.statut === "Fixées par l'employeur (employeur unique, à défaut d'accord)" ? 'selected' : ''}>Fixées par l'employeur (employeur unique)</option>
+          </select>
+        </div>
       </div>
+
+      <label style="margin-bottom:6px">Périodes de congés de l'assistant(e) maternel(le)</label>
+      <div style="overflow-x:auto;margin-bottom:16px">
+        <table class="adapt-form-table" id="cp1m-table-periodes">
+          <tr>
+            <th style="min-width:190px">Période</th>
+            <th>Du</th>
+            <th>Au</th>
+            <th title="Jours fériés chômés inclus dans la période (hors dimanche)">Fériés</th>
+            <th style="min-width:180px">Observations</th>
+          </tr>
+          ${lignesFormHtml}
+        </table>
+      </div>
+
+      ${estIncomplete ? `
+      <div style="margin-bottom:16px">
+        <label for="cp1m-parents">Semaines d'absence programmées par les parents (année incomplète — ${esc(c.semaines)} sem. travaillées)</label>
+        <textarea id="cp1m-parents" placeholder="ex : 1 semaine à Noël, 1 semaine aux vacances de printemps, 1 semaine en août… (en plus des 5 semaines de l'assmat)" oninput="majDatesCP1erMars()">${esc(sauve.parents || '')}</textarea>
+      </div>` : ''}
+
+      <div id="cp1m-alerte" style="margin-bottom:14px"></div>
+
+      ${!c._estPartage ? `
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="sauverDatesCP1erMars()">💾 Enregistrer ces dates</button>
+        <span id="cp1m-save-ok" style="color:var(--ok);font-weight:600"></span>
+      </div>` : ''}
     </div>
 
     <div class="contrat-doc" id="cp1m-apercu-doc"></div>
@@ -3318,45 +3373,167 @@ function ouvrirDatesCP1erMars(id){
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
 
+function compterOuvrablesEntre(debStr, finStr, nbFeries){
+  if (!debStr || !finStr) return 0;
+  const d1 = new Date(debStr + 'T00:00:00');
+  const d2 = new Date(finStr + 'T00:00:00');
+  if (isNaN(d1) || isNaN(d2) || d2 < d1) return 0;
+  let ouv = 0;
+  const cur = new Date(d1);
+  while (cur <= d2) {
+    if (cur.getDay() !== 0) ouv++; // Lundi à Samedi
+    cur.setDate(cur.getDate() + 1);
+  }
+  return Math.max(0, ouv - (parseInt(nbFeries) || 0));
+}
+
 function majDatesCP1erMars(){
   const id = g('form-cp1m').dataset.id;
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
+
+  const estIncomplete = (c.type === 'incomplete');
   const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
-  const valChamp = k => {
-    const txt = g(k).value.trim();
-    return txt ? esc(txt) : 'Du ____/____/____ au ____/____/____ (____ sem. / ____ j ouvrables)';
-  };
+  const anneeTxt = esc(g('cp1m-annee').value.trim() || 'Période annuelle');
+  const statutTxt = esc(g('cp1m-statut').value);
+
+  let totalOuv = 0;
+  let maxContinuEte = 0;
+  let lignesDocHtml = '';
+
+  g('cp1m-table-periodes').querySelectorAll('tr[data-cp-idx]').forEach((tr, idx) => {
+    const label  = tr.querySelector('[data-f="label"]').value.trim();
+    const deb    = tr.querySelector('[data-f="deb"]').value;
+    const fin    = tr.querySelector('[data-f="fin"]').value;
+    const feries = parseInt(tr.querySelector('[data-f="feries"]').value) || 0;
+    const note   = tr.querySelector('[data-f="note"]').value.trim();
+
+    const jOuv = compterOuvrablesEntre(deb, fin, feries);
+    totalOuv += jOuv;
+    if (idx <= 1 && jOuv > maxContinuEte) maxContinuEte = jOuv;
+
+    const datesTxt = (deb && fin)
+      ? `Du <strong>${new Date(deb + 'T00:00:00').toLocaleDateString('fr-FR')}</strong> au <strong>${new Date(fin + 'T00:00:00').toLocaleDateString('fr-FR')}</strong>`
+      : 'Du ____/____/____ au ____/____/____';
+
+    const semTxt = jOuv > 0 ? num(jOuv / 6, 1) + ' sem.' : '____ sem.';
+    const ouvTxt = jOuv > 0 ? `<strong>${jOuv} j</strong>${feries > 0 ? ` <small>(-${feries} férié)</small>` : ''}` : '____ j';
+
+    lignesDocHtml += `
+      <tr>
+        <td><strong>${esc(label)}</strong></td>
+        <td>${datesTxt}</td>
+        <td style="text-align:center">${semTxt}</td>
+        <td style="text-align:center">${ouvTxt}</td>
+        <td>${note ? esc(note) : ''}</td>
+      </tr>`;
+  });
+
+  // Vérifications pédagogiques en direct
+  const alerteEl = g('cp1m-alerte');
+  if (alerteEl) {
+    let msg = '';
+    if (totalOuv > 30) {
+      msg += `<div class="avert" style="background:#fff5f2;border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;font-size:.88rem;margin-bottom:6px">⚠️ Vous totalisez <strong>${totalOuv} jours ouvrables</strong> (le maximum légal annuel est de 30 jours ouvrables, hors jours de fractionnement).</div>`;
+    }
+    if (maxContinuEte > 0 && maxContinuEte < 12) {
+      msg += `<div class="avert" style="background:#fff8e1;border-left:4px solid #f39c12;padding:10px 14px;border-radius:6px;font-size:.88rem">ℹ️ Rappel : le congé principal d'été doit comporter au moins <strong>12 jours ouvrables continus</strong> (2 semaines) entre le 1er mai et le 31 octobre.</div>`;
+    }
+    alerteEl.innerHTML = msg;
+  }
+
+  const parentsTxt = estIncomplete && g('cp1m-parents')
+    ? (g('cp1m-parents').value.trim() ? esc(g('cp1m-parents').value.trim()).replace(/\n/g, '<br>') : 'Du ____/____/____ au ____/____/____ (____ semaines)')
+    : '';
 
   g('cp1m-apercu-doc').innerHTML = `
     <div class="a7-entete">
       <div>
-        <h3>ANNEXE 6 — FIXATION DES DATES DE CONGÉS PAYÉS (${esc(g('cp1m-annee').value)})</h3>
+        <h3>ANNEXE 6 — FIXATION DES DATES DE CONGÉS PAYÉS</h3>
         <div style="font-size:.82rem;color:#636e72">Enfant : <strong>${enfant}</strong> · Employeur : ${champ(c.employeur)} · Assmat : ${champ(c.assmat)}</div>
       </div>
-      <div class="a7-mois-badge">À fixer avant le 1er mars</div>
+      <div class="a7-mois-badge">${anneeTxt}</div>
     </div>
 
-    <p style="margin-bottom:14px">Conformément aux articles 48 et 102 de la convention collective nationale IDCC 3239, les dates des congés annuels de l'assistant(e) maternel(le) sont communiquées et validées par écrit <strong>au plus tard le 1<sup>er</sup> mars</strong> de chaque année (4 semaines entre le 1<sup>er</sup> mai et le 31 octobre dont au moins 2 semaines consécutives, et 1 semaine en hiver).</p>
+    <div class="encadre-info" style="margin-bottom:14px">
+      <strong>Cadre légal (art. 48 &amp; 102 CCN IDCC 3239) :</strong> les dates des congés annuels doivent être fixées et communiquées par écrit <strong>au plus tard le 1<sup>er</sup> mars</strong> de chaque année. Le congé principal (4 semaines max.) est pris entre le 1<sup>er</sup> mai et le 31 octobre dont au moins 2 semaines consécutives (12 jours ouvrables), et la 5<sup>e</sup> semaine en hiver.<br>
+      <strong>Modalité de fixation :</strong> ${statutTxt}.
+    </div>
 
     <table>
-      <tr><th style="width:34%">Période / Type de congés</th><th>Dates convenues et nombre de jours ouvrables</th></tr>
-      <tr><td><strong>Congé principal (été) – Période 1</strong></td><td>${valChamp('cp1m-ete1')}</td></tr>
-      <tr><td><strong>Congé principal – Période 2 (le cas échéant)</strong></td><td>${valChamp('cp1m-ete2')}</td></tr>
-      <tr><td><strong>5<sup>e</sup> semaine (hiver / fin d'année)</strong></td><td>${valChamp('cp1m-hiver')}</td></tr>
-      ${c.type === 'incomplete' ? `<tr><td><strong>Semaines d'absence programmées des parents</strong><br><small>(Année incomplète uniquement)</small></td><td>${valChamp('cp1m-parents')}</td></tr>` : ''}
+      <tr>
+        <th style="width:27%">Période / Nature</th>
+        <th style="width:28%">Dates convenues</th>
+        <th style="width:11%;text-align:center">Semaines</th>
+        <th style="width:12%;text-align:center">J. ouvrables</th>
+        <th>Observations</th>
+      </tr>
+      ${lignesDocHtml}
+      <tr style="background:#f0faf6;font-weight:700">
+        <td colspan="2">TOTAL DES CONGÉS FIXÉS</td>
+        <td style="text-align:center">${totalOuv > 0 ? num(totalOuv / 6, 1) + ' sem.' : '____ sem.'}</td>
+        <td style="text-align:center">${totalOuv > 0 ? totalOuv + ' j' : '____ j'}</td>
+        <td><small style="font-weight:400;color:#636e72">Base 6 j ouvrables / semaine (hors dimanches et fériés chômés)</small></td>
+      </tr>
     </table>
 
-    <div class="encadre-info">
+    ${estIncomplete ? `
+    <table style="margin-top:12px">
+      <tr><th>Semaines d'absence programmées des parents (Accueil sur ${esc(c.semaines)} semaines / an)</th></tr>
+      <tr><td>${parentsTxt}</td></tr>
+    </table>` : ''}
+
+    <div class="encadre-info" style="margin-top:12px">
       <strong>Rappel multi-employeurs (art. 102.1.1 CCN) :</strong> l'assistant(e) maternel(le) doit impérativement bénéficier de 5 semaines de repos effectif sans aucun enfant accueilli. À défaut d'accord entre les différents employeurs au 1<sup>er</sup> mars, l'assistant(e) maternel(le) fixe elle-même ses dates de congés (4 semaines en été, 1 semaine en hiver) et les notifie par écrit à chaque parent.
     </div>
 
-    <p style="margin-top:16px">Document remis / validé le : ${new Date().toLocaleDateString('fr-FR')}</p>
+    <p style="margin-top:14px">Document remis / validé le : <strong>${new Date().toLocaleDateString('fr-FR')}</strong><br><small>(Mention « Bon pour accord » avant signature)</small></p>
     <div class="signatures">
-      <div><strong>Signature Employeur(s)</strong><br>${champ(c.employeur)}</div>
-      <div><strong>Signature Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>
+      <div><strong>Signature du / des Particulier(s) Employeur(s)</strong><br>${champ(c.employeur)}</div>
+      <div><strong>Signature de l'Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>
     </div>
   `;
+}
+
+async function sauverDatesCP1erMars(){
+  const id = g('form-cp1m').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c || c._estPartage) return;
+
+  const periodes = [];
+  g('cp1m-table-periodes').querySelectorAll('tr[data-cp-idx]').forEach(tr => {
+    periodes.push({
+      label: tr.querySelector('[data-f="label"]').value.trim(),
+      deb: tr.querySelector('[data-f="deb"]').value,
+      fin: tr.querySelector('[data-f="fin"]').value,
+      feries: parseInt(tr.querySelector('[data-f="feries"]').value) || 0,
+      note: tr.querySelector('[data-f="note"]').value.trim()
+    });
+  });
+
+  c.datesCP1erMars = {
+    annee: g('cp1m-annee').value.trim(),
+    statut: g('cp1m-statut').value,
+    parents: g('cp1m-parents') ? g('cp1m-parents').value.trim() : '',
+    periodes
+  };
+
+  if (utilisateurActuel && sb) {
+    const { error } = await sb.from('contrats').update({
+      donnees: c,
+      updated_at: new Date().toISOString()
+    }).eq('id', c.id);
+    if (error) return alert('Erreur lors de la sauvegarde : ' + error.message);
+  } else {
+    const liste = lireContrats();
+    const idx = liste.findIndex(x => x.id === c.id);
+    if (idx >= 0) { liste[idx] = c; ecrireContrats(liste); }
+  }
+
+  if (g('cp1m-save-ok')) {
+    g('cp1m-save-ok').textContent = '✔️ Dates de congés enregistrées !';
+    setTimeout(() => { if (g('cp1m-save-ok')) g('cp1m-save-ok').textContent = ''; }, 3500);
+  }
 }
 
 function fermerApercu(){
