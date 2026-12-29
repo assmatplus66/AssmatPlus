@@ -810,9 +810,9 @@
           <input type="number" id="cmg-jours" max="6" value="4" oninput="calcCMG()">
         </div>
         <div>
-          <label for="cmg-indemnites">Indemnités mensuelles estimées (€)</label>
-          <input type="number" id="cmg-indemnites" step="1" value="140" oninput="calcCMG()">
-          <div class="hint">Entretien + repas du mois (pris en compte dans le CMG)</div>
+          <label for="cmg-indemnites">Indemnités pour 1 journée d'accueil (€)</label>
+          <input type="number" id="cmg-indemnites" step="0.10" value="8.00" oninput="calcCMG()">
+          <div class="hint">Entretien + repas pour 1 jour (ramené au mois automatiquement)</div>
         </div>
         <div>
           <label for="cmg-revenu">Revenu mensuel net du foyer (€)</label>
@@ -2723,7 +2723,7 @@ function calcCMG(){
   const heuresSem = parseFloat(g('cmg-heures').value) || 0;
   const semaines  = parseFloat(g('cmg-semaines').value) || 52;
   const joursSem  = parseFloat(g('cmg-jours').value) || 4;
-  const indemnites = parseFloat(g('cmg-indemnites').value) || 0;
+  const indemniteJour = parseFloat(g('cmg-indemnites').value) || 0;
   const revenuBrut = parseFloat(g('cmg-revenu').value) || 0;
   const tauxEffort = parseFloat(g('cmg-enfants').value) || 0.000619;
 
@@ -2731,11 +2731,19 @@ function calcCMG(){
     return erreur('r-cmg', 'Merci de renseigner les heures, les semaines et les jours par semaine.');
   }
 
+  // Salaire mensualisé (sur les semaines du contrat : 52 ou <= 46)
   const heuresMois = heuresSem * semaines / 12;
-  const joursMois  = joursSem * semaines / 12;
+  const joursMoisPajemploi = joursSem * semaines / 12;
   const salaireNet = tauxNet * heuresMois;
   const salaireBrut = salaireNet / COEFF_NET;
-  const coutTotal = salaireNet + indemnites;
+
+  // Indemnités annuelles -> ramenées au mois (47 semaines d'accueil effectif si 52 sem.)
+  const semainesAccueil = (semaines === 52) ? 47 : semaines;
+  const joursAn = joursSem * semainesAccueil;
+  const indemnitesAn = indemniteJour * joursAn;
+  const indemnitesMois = indemnitesAn / 12;
+
+  const coutTotal = salaireNet + indemnitesMois;
   const coutHoraireReel = coutTotal / heuresMois;
 
   // Plafonnement du coût horaire pris en compte par la CAF (8,09 €)
@@ -2757,7 +2765,7 @@ function calcCMG(){
   // Alertes légales (SMIC min + plafond Pajemploi 5 SMIC/jour)
   let alertes = '';
   const tauxBrut = tauxNet / COEFF_NET;
-  const salaireJourBrut = salaireBrut / joursMois;
+  const salaireJourBrut = salaireBrut / joursMoisPajemploi;
   const plafondJourPajemploi = 5 * SMIC_HORAIRE;
 
   if (tauxBrut < TAUX_MIN_ASSMAT) {
@@ -2780,7 +2788,8 @@ function calcCMG(){
     </div>
     <ul>
       <li>Salaire mensualisé de l'assmat : <strong>${euro(salaireNet)} net</strong> (env. ${euro(salaireBrut)} brut) pour ${num(heuresMois)} h/mois</li>
-      <li>Coût total mensuel (salaire net + ${euro(indemnites)} d'indemnités) : <strong>${euro(coutTotal)}</strong> (soit ${euro(coutHoraireReel)}/h)</li>
+      <li>Jours d'accueil estimés : <strong>${num(joursAn, 0)} jours / an</strong> (${joursSem} j × ${semainesAccueil} sem.), soit <strong>${euro(indemnitesAn)}</strong> d'indemnités/an → <strong>${euro(indemnitesMois)} / mois</strong></li>
+      <li>Coût total mensuel (salaire net + indemnités lissées) : <strong>${euro(coutTotal)}</strong> (soit ${euro(coutHoraireReel)}/h)</li>
     </ul>
     ${alertes}
     <p class="note">Simulation indicative basée sur le barème CMG linéaire (réf. ${euro(CMG_REF)}/h, plafond ${euro(CMG_PLAFOND)}/h). Le montant exact est calculé par Pajemploi/CAF selon votre avis d'imposition N-2.</p>`);
