@@ -395,6 +395,27 @@
   .cmg-slider-head strong{font-size:1.5rem;color:var(--primary)}
   input[type="range"].cmg-range{width:100%;padding:0;border:none;accent-color:var(--primary);cursor:pointer;height:8px}
   
+  /* Nouveau Relevé Mensuel Professionnel (Annexe 7) */
+  .a7-entete{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1b4d3e;padding-bottom:10px;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+  .a7-entete h3{text-align:left !important;margin:0 !important;color:#1b4d3e !important;font-size:1.25rem !important}
+  .a7-mois-badge{background:#eef7f4;color:#1b4d3e;font-weight:700;padding:5px 14px;border-radius:999px;font-size:.9rem}
+  .a7-table-jours{width:100%;border-collapse:collapse;font-size:.78rem;margin-bottom:14px}
+  .a7-table-jours th{background:#1b4d3e !important;color:#fff !important;padding:5px 6px !important;font-size:.76rem}
+  .a7-table-jours td{border:1px solid #dfe6e9;padding:3px 6px !important;vertical-align:middle}
+  .a7-table-jours tr.wk{background:#f4f6f7;color:#636e72}
+  .a7-table-jours tr.abs{background:#fff8eb}
+  .a7-table-jours tr.tot{background:#eef7f4;font-weight:700;border-top:2px solid #1b4d3e}
+  .a7-grid-bas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+  .a7-bloc{border:1px solid #dfe6e9;border-radius:8px;overflow:hidden;page-break-inside:avoid}
+  .a7-bloc-titre{background:#2d3436;color:#fff;font-weight:700;font-size:.82rem;padding:6px 10px}
+  .a7-bloc.pajemploi{border:2px solid #00b894}
+  .a7-bloc.pajemploi .a7-bloc-titre{background:#00896b}
+  .a7-bloc table{margin:0 !important;font-size:.8rem !important}
+  .a7-bloc td{border:none !important;border-bottom:1px solid #f0f0f0 !important;padding:5px 9px !important}
+  .a7-bloc tr:last-child td{border-bottom:none !important}
+  .a7-bloc tr.hl{background:#f0faf6;font-weight:700;font-size:.88rem}
+  @media(max-width:700px){.a7-grid-bas{grid-template-columns:1fr}}
+  
   </style>
 
 </head>
@@ -2313,28 +2334,49 @@ async function voirContrat(id){
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
 
+function genererLignesMoisA7(c, moisStr){
+  const [annee, mois] = moisStr.split('-').map(Number);
+  const nbJours = new Date(annee, mois, 0).getDate();
+  const joursSemContrat = Math.min(6, Math.max(1, parseInt(c.joursSemaine) || 4));
+  const heuresJourDefaut = c.heures ? (parseFloat(c.heures) / joursSemContrat) : 10;
+  const entDefaut = c.entretien ? parseFloat(c.entretien) : 0;
+  const repDefaut = (c.repasOption || '1') !== '2' && c.repas ? parseFloat(c.repas) : 0;
+  const nomsJours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+
+  const lignes = [];
+  for (let d = 1; d <= nbJours; d++){
+    const dt = new Date(annee, mois - 1, d);
+    const js = dt.getDay(); // 0=Dim, 1=Lun..6=Sam
+    const estTravail = (js >= 1 && js <= joursSemContrat);
+    lignes.push({
+      jourNom: nomsJours[js],
+      dateTxt: dt.toLocaleDateString('fr-FR'),
+      estWeekend: (js === 0 || js === 6),
+      estSamedi: (js === 6),
+      statut: estTravail ? '1' : 'repos',
+      heures: estTravail ? heuresJourDefaut : 0,
+      entretien: estTravail ? entDefaut : 0,
+      repas: estTravail ? repDefaut : 0,
+      horaire: estTravail ? '8h00-18h00' : '',
+      delta: 0
+    });
+  }
+  return lignes;
+}
+
 function imprimerAnnexe7(id){
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
   const r = calculsContrat(c);
-  const moisCourant = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-  const moisTitre = moisCourant.charAt(0).toUpperCase() + moisCourant.slice(1);
+  const now = new Date();
+  const moisDefault = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
   const joursSem = c.joursSemaine ? parseFloat(c.joursSemaine) : 4;
-  const heuresSem = c.heures ? parseFloat(c.heures) : 0;
   const joursMoy = Math.round(joursSem * 52 / 12);
-  const repasParAssmat = (c.repasOption || '1') !== '2';
-
-  const lignesSaisieSem = [1, 2, 3, '4 / 5'].map((s, idx) => `
-    <tr>
-      <td><strong>Semaine ${s}</strong></td>
-      <td><input type="number" id="a7-sj-${idx}" step="0.5" value="${joursSem}" oninput="majAnnexe7()"></td>
-      <td><input type="number" id="a7-shp-${idx}" step="0.25" value="${heuresSem}" oninput="majAnnexe7()"></td>
-      <td><input type="text" id="a7-shr-${idx}" placeholder="ex : ${heuresSem} h (ou +2 h le mardi)" oninput="majAnnexe7()"></td>
-    </tr>`).join('');
+  const datePaiementDefaut = new Date(now.getFullYear(), now.getMonth() + 1, 5).toISOString().slice(0, 10);
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
-      <strong>📅 Préparer le relevé mensuel (Annexe 7)</strong>
+      <strong>📅 Préparer le relevé mensuel d'accueil</strong>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
       </div>
@@ -2342,118 +2384,253 @@ function imprimerAnnexe7(id){
     ${blocAvertissementDoc('dl-a7', '🖨️ Télécharger / Imprimer le relevé mensuel (PDF)', 'window.print()')}
 
     <div class="form-contrat show no-print" id="form-a7" data-id="${c.id}">
-      <h4 style="margin-bottom:12px">1. Relevé des semaines du mois pour ${esc(c.prenom)}</h4>
-      <div style="max-width:280px;margin-bottom:12px">
-        <label for="a7-mois">Mois / Année</label>
-        <input type="text" id="a7-mois" value="${esc(moisTitre)}" oninput="majAnnexe7()">
-      </div>
-      <div style="overflow-x:auto;margin-bottom:20px">
-        <table class="adapt-form-table">
-          <tr>
-            <th>Semaine</th>
-            <th>Jours d'accueil</th>
-            <th>Heures prévues</th>
-            <th>Heures réelles / Déplacements / Ajustements</th>
-          </tr>
-          ${lignesSaisieSem}
-        </table>
+      <h4 style="margin-bottom:12px">1. Saisie du mois et des présences pour ${esc(c.prenom)}</h4>
+      <div class="grid" style="margin-bottom:14px">
+        <div>
+          <label for="a7-mois-pick">Mois du relevé</label>
+          <input type="month" id="a7-mois-pick" value="${moisDefault}" onchange="chargerMoisA7()">
+        </div>
+        <div>
+          <label for="a7-paiement">Date de paiement prévue</label>
+          <input type="date" id="a7-paiement" value="${datePaiementDefaut}" oninput="majAnnexe7()">
+        </div>
       </div>
 
-      <h4 style="margin-bottom:12px">2. Éléments de paie et déclaration Pajemploi</h4>
+      <details open style="margin-bottom:18px">
+        <summary>📆 Tableau journalier du mois (modifier les absences, heures ou indemnités)</summary>
+        <div style="overflow-x:auto;margin-top:10px;max-height:360px;overflow-y:auto">
+          <table class="adapt-form-table" id="a7-jours-table"></table>
+        </div>
+      </details>
+
+      <h4 style="margin-bottom:12px">2. Éléments de paie, congés payés &amp; déclaration Pajemploi</h4>
       <div class="grid">
-        <div><label for="a7-base">Salaire mensuel net de base (€)</label><input type="number" id="a7-base" step="0.01" value="${r.salaireNet.toFixed(2)}" oninput="majAnnexe7()"></div>
-        <div><label for="a7-deduc">Déductions absences (€ net)</label><input type="number" id="a7-deduc" step="0.01" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-ajout">Ajouts heures compl. / maj. (€ net)</label><input type="number" id="a7-ajout" step="0.01" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-hnorm">Heures normales Pajemploi</label><input type="number" id="a7-hnorm" step="0.25" value="${Math.round(r.heuresMensu)}" oninput="majAnnexe7()"></div>
-        <div><label for="a7-hmaj">Heures compl. / majorées Pajemploi</label><input type="number" id="a7-hmaj" step="0.25" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-jact">Jours d'activité Pajemploi</label><input type="number" id="a7-jact" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
-        <div><label for="a7-jcp">Jours de congés payés Pajemploi</label><input type="number" id="a7-jcp" step="1" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-jent">Nb de jours d'entretien</label><input type="number" id="a7-jent" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
-        <div><label for="a7-tent">Indemnité entretien / jour (€)</label><input type="number" id="a7-tent" step="0.01" value="${c.entretien ? parseFloat(c.entretien).toFixed(2) : '0.00'}" oninput="majAnnexe7()"></div>
-        <div><label for="a7-nrepas">Nb de repas fournis</label><input type="number" id="a7-nrepas" step="1" value="${repasParAssmat ? joursMoy : 0}" oninput="majAnnexe7()"></div>
-        <div><label for="a7-trepas">Prix / repas (€)</label><input type="number" id="a7-trepas" step="0.01" value="${c.repas ? parseFloat(c.repas).toFixed(2) : '0.00'}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-base">Salaire net de base (€)</label><input type="number" id="a7-base" step="0.01" value="${r.salaireNet.toFixed(2)}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hmaj-net">Heures majorées en net (€)</label><input type="number" id="a7-hmaj-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-exo">Exonération cotisations (€)</label><input type="number" id="a7-exo" step="0.01" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hnorm">Pajemploi : Heures normales</label><input type="number" id="a7-hnorm" step="0.25" value="${Math.round(r.heuresMensu)}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jact">Pajemploi : Jours d'activité</label><input type="number" id="a7-jact" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hc-nb">Pajemploi : H. complémentaires</label><input type="number" id="a7-hc-nb" step="0.25" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hmaj-txt">Pajemploi : H. majorées (détail)</label><input type="text" id="a7-hmaj-txt" placeholder="ex : 5 h à 4,80 €" oninput="majAnnexe7()"></div>
+        <div><label for="a7-jcp">Pajemploi : Jours de CP</label><input type="number" id="a7-jcp" step="1" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-ouvrables">Jours ouvrables du mois</label><input type="number" id="a7-ouvrables" step="1" value="26" oninput="majAnnexe7()"></div>
+        <div><label for="a7-regul">Écart régularisation cumulé (h)</label><input type="number" id="a7-regul" step="0.25" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-cp-acquis">Congés N-1 / N acquis (j)</label><input type="number" id="a7-cp-acquis" step="0.5" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-cp-pris">Congés pris ce mois (j)</label><input type="number" id="a7-cp-pris" step="0.5" value="0" oninput="majAnnexe7()"></div>
       </div>
     </div>
 
     <div class="contrat-doc" id="a7-apercu-doc"></div>
   `;
 
-  majAnnexe7();
+  chargerMoisA7();
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function chargerMoisA7(){
+  const id = g('form-a7').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const lignes = genererLignesMoisA7(c, g('a7-mois-pick').value);
+
+  const opts = `
+    <option value="1">1 (Présent)</option>
+    <option value="abs_prev_assmat">Abs. prévue assmat</option>
+    <option value="abs_impr_enfant">Abs. imprévue enfant</option>
+    <option value="abs_assmat">Abs. assmat</option>
+    <option value="ferie">Jour férié</option>
+    <option value="cp">Congés payés</option>
+    <option value="repos">Repos / Non prévu</option>
+  `;
+
+  let html = '<tr><th>Jour</th><th>Date</th><th>Accueil</th><th>Heures</th><th>Entretien (€)</th><th>Repas (€)</th><th>Horaire / Note</th><th>+/- (h)</th></tr>';
+  lignes.forEach((l, i) => {
+    html += `<tr data-idx="${i}" data-wk="${l.estWeekend ? 1 : 0}" data-sam="${l.estSamedi ? 1 : 0}" style="${l.estWeekend ? 'background:#f4f6f7' : ''}">
+      <td><strong>${l.jourNom.slice(0,3)}</strong></td>
+      <td>${l.dateTxt}</td>
+      <td><select data-f="statut" onchange="majLigneA7(${i})">${opts.replace(`value="${l.statut}"`, `value="${l.statut}" selected`)}</select></td>
+      <td><input type="number" data-f="h" step="0.25" value="${l.heures}" oninput="majAnnexe7()" style="width:65px"></td>
+      <td><input type="number" data-f="ent" step="0.01" value="${l.entretien.toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
+      <td><input type="number" data-f="rep" step="0.01" value="${l.repas.toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
+      <td><input type="text" data-f="hor" value="${esc(l.horaire)}" oninput="majAnnexe7()"></td>
+      <td><input type="number" data-f="delta" step="0.25" value="0" oninput="majAnnexe7()" style="width:62px"></td>
+    </tr>`;
+  });
+  g('a7-jours-table').innerHTML = html;
+  majAnnexe7();
+}
+
+function majLigneA7(i){
+  const tr = g('a7-jours-table').querySelector(`tr[data-idx="${i}"]`);
+  const st = tr.querySelector('[data-f="statut"]').value;
+  if (st === 'abs_prev_assmat' || st === 'abs_assmat' || st === 'cp' || st === 'repos' || st === 'ferie') {
+    if (st === 'abs_prev_assmat' || st === 'abs_assmat' || st === 'repos') tr.querySelector('[data-f="h"]').value = 0;
+    tr.querySelector('[data-f="ent"]').value = '0.00';
+    tr.querySelector('[data-f="rep"]').value = '0.00';
+    if (st === 'abs_prev_assmat') tr.querySelector('[data-f="hor"]').value = 'Abs. prévue assmat';
+    if (st === 'abs_assmat') tr.querySelector('[data-f="hor"]').value = 'Abs. assmat';
+    if (st === 'abs_impr_enfant') tr.querySelector('[data-f="hor"]').value = 'Abs. imprévue enfant';
+    if (st === 'ferie') tr.querySelector('[data-f="hor"]').value = 'Jour férié';
+    if (st === 'cp') tr.querySelector('[data-f="hor"]').value = 'Congés payés';
+  }
+  majAnnexe7();
 }
 
 function majAnnexe7(){
   const id = g('form-a7').dataset.id;
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
-  const r = calculsContrat(c);
   const v = k => parseFloat(g(k).value) || 0;
 
-  const mois = esc(g('a7-mois').value || '____________');
-  const lignesSemHtml = [1, 2, 3, '4 / 5'].map((s, idx) => {
-    const j = g(`a7-sj-${idx}`).value.trim();
-    const hp = g(`a7-shp-${idx}`).value.trim();
-    const hr = g(`a7-shr-${idx}`).value.trim();
-    return `<tr>
-      <td>Semaine ${s}</td>
-      <td>${j ? esc(j) + ' j' : '____ j'}</td>
-      <td>${hp ? esc(hp) + ' h' : '____ h'}</td>
-      <td>${hr ? esc(hr) : '____________________________________'}</td>
-    </tr>`;
-  }).join('');
+  const [annee, moisNum] = g('a7-mois-pick').value.split('-').map(Number);
+  const moisLabel = new Date(annee, moisNum - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  const moisTitre = moisLabel.charAt(0).toUpperCase() + moisLabel.slice(1);
+
+  const libStatuts = {
+    '1': '1',
+    'abs_prev_assmat': '<span style="color:#b7791f">Abs. prévue assmat</span>',
+    'abs_impr_enfant': '<span style="color:#b7791f">Abs. imprévue enfant</span>',
+    'abs_assmat': '<span style="color:#e17055">Abs. assmat</span>',
+    'ferie': 'Férié',
+    'cp': 'CP',
+    'repos': ''
+  };
+
+  let totJours = 0, totH = 0, totEnt = 0, totRep = 0, totDelta = 0, hSemaine = 0;
+  let rowsHtml = '';
+
+  const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
+  trs.forEach(tr => {
+    const jour = tr.children[0].textContent;
+    const date = tr.children[1].textContent;
+    const st = tr.querySelector('[data-f="statut"]').value;
+    const h = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
+    const ent = parseFloat(tr.querySelector('[data-f="ent"]').value) || 0;
+    const rep = parseFloat(tr.querySelector('[data-f="rep"]').value) || 0;
+    const hor = tr.querySelector('[data-f="hor"]').value.trim();
+    const delta = parseFloat(tr.querySelector('[data-f="delta"]').value) || 0;
+    const estWk = tr.dataset.wk === '1';
+    const estSam = tr.dataset.sam === '1';
+
+    if (st === '1' || st === 'abs_impr_enfant') totJours += (h > 0 ? 1 : 0);
+    totH += h; totEnt += ent; totRep += rep; totDelta += delta;
+    hSemaine += h;
+
+    const noteAffiche = estSam && !hor ? `<strong>Total semaine : ${num(hSemaine)} h</strong>` : esc(hor);
+    if (tr.children[0].textContent === 'Dim') hSemaine = 0;
+
+    const cls = estWk ? 'wk' : (st !== '1' && st !== 'repos' ? 'abs' : '');
+    rowsHtml += `
+      <tr class="${cls}">
+        <td>${jour}</td>
+        <td>${date}</td>
+        <td style="text-align:center">${libStatuts[st] || ''}</td>
+        <td style="text-align:right">${h ? num(h) : ''}</td>
+        <td style="text-align:right">${ent ? euro(ent) : ''}</td>
+        <td style="text-align:right">${rep ? euro(rep) : ''}</td>
+        <td>${noteAffiche}</td>
+        <td style="text-align:right">${delta ? (delta > 0 ? '+' : '') + num(delta) : ''}</td>
+      </tr>`;
+  });
 
   const base = v('a7-base');
-  const deduc = v('a7-deduc');
-  const ajout = v('a7-ajout');
-  const netPajemploi = Math.max(0, base - deduc + ajout);
+  const hMajNet = v('a7-hmaj-net');
+  const exo = v('a7-exo');
+  const salaireNetTotal = base + hMajNet + exo;
+  const netAPayer = salaireNetTotal + totEnt + totRep;
+  const netPajemploi = base + hMajNet;
 
-  const hNorm = v('a7-hnorm');
-  const hMaj = v('a7-hmaj');
-  const jAct = v('a7-jact');
-  const jCP = v('a7-jcp');
-
-  const jEnt = v('a7-jent'), tEnt = v('a7-tent'), totEnt = jEnt * tEnt;
-  const nRep = v('a7-nrepas'), tRep = v('a7-trepas'), totRep = nRep * tRep;
-  const totalVerse = netPajemploi + totEnt + totRep;
+  const cpAcquis = v('a7-cp-acquis');
+  const cpPris = v('a7-cp-pris');
+  const cpSolde = Math.max(0, cpAcquis - cpPris);
 
   const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
-  const aujourdhui = new Date().toLocaleDateString('fr-FR');
+  const datePaie = g('a7-paiement').value ? new Date(g('a7-paiement').value + 'T00:00:00').toLocaleDateString('fr-FR') : '___/___/___';
 
   g('a7-apercu-doc').innerHTML = `
-    <h3>Annexe 7 — Relevé mensuel récapitulatif et aide à la déclaration Pajemploi</h3>
-    <p style="margin-bottom:12px">
-      À remettre par l'assistant(e) maternel(le) aux parents employeurs à la fin de chaque mois AVANT la déclaration Pajemploi, puis à retourner signé.<br>
-      <strong>Enfant :</strong> ${enfant} · <strong>Employeur :</strong> ${champ(c.employeur)}
-    </p>
+    <div class="a7-entete">
+      <div>
+        <h3>RELEVÉ MENSUEL D'ACCUEIL — ${enfant.toUpperCase()}</h3>
+        <div style="font-size:.82rem;color:#636e72">Employeur : ${champ(c.employeur)} · Assistant(e) maternel(le) : ${champ(c.assmat)}</div>
+      </div>
+      <div class="a7-mois-badge">Mois de ${moisTitre}</div>
+    </div>
 
-    <table>
+    <table class="a7-table-jours">
       <tr>
-        <th style="width:24%">Mois / Année : ${mois}</th>
-        <th style="width:15%">Jours accueil</th>
-        <th style="width:15%">Heures prévues</th>
-        <th>Heures réelles / Déplacements / Ajustements</th>
+        <th style="width:7%">Jour</th>
+        <th style="width:11%">Date</th>
+        <th style="width:14%">Accueil</th>
+        <th style="width:8%">Heures</th>
+        <th style="width:11%">Entretien</th>
+        <th style="width:10%">Repas</th>
+        <th>Horaire / Observations</th>
+        <th style="width:8%">+/- (h)</th>
       </tr>
-      ${lignesSemHtml}
+      ${rowsHtml}
+      <tr class="tot">
+        <td colspan="2">TOTAL DU MOIS</td>
+        <td style="text-align:center">${totJours} j</td>
+        <td style="text-align:right">${num(totH)} h</td>
+        <td style="text-align:right">${euro(totEnt)}</td>
+        <td style="text-align:right">${euro(totRep)}</td>
+        <td></td>
+        <td style="text-align:right">${totDelta > 0 ? '+' : ''}${num(totDelta)} h</td>
+      </tr>
     </table>
 
-    <table>
-      <tr><th>Éléments de paie et déclaration Pajemploi</th><th>Détail / Calcul</th><th style="width:20%">Montant (€)</th></tr>
-      <tr><td>Salaire mensuel de base (mensualisation)</td><td>Selon contrat (${euro(r.salaire)} brut / ${euro(r.salaireNet)} net)</td><td>${euro(base)}</td></tr>
-      <tr><td>Déductions (Cour de cassation — art. 111 CCN)</td><td>Absences justifiées enfant / abs. salarié</td><td>${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
-      <tr><td>Ajouts (heures complémentaires / majorées / extra)</td><td>Selon heures effectuées et majorations</td><td>${ajout ? '+ ' + euro(ajout) : '0,00 €'}</td></tr>
-      <tr><td><strong>Salaire net à déclarer sur Pajemploi</strong></td><td>Total salaire net versé du mois</td><td><strong>${euro(netPajemploi)}</strong></td></tr>
-      <tr><td>Nombre d'heures normales / majorées Pajemploi</td><td>À reporter sur la déclaration Pajemploi</td><td>${num(hNorm)} h norm. / ${num(hMaj)} h maj.</td></tr>
-      <tr><td>Nombre de jours d'activité / congés payés</td><td>À reporter sur la déclaration Pajemploi</td><td>${num(jAct, 0)} j act. / ${num(jCP, 0)} j CP</td></tr>
-      <tr><td>Indemnités d'entretien</td><td>${num(jEnt, 0)} jours × ${euro(tEnt)}</td><td>${euro(totEnt)}</td></tr>
-      <tr><td>Indemnités de repas</td><td>${num(nRep, 0)} repas × ${euro(tRep)}</td><td>${euro(totRep)}</td></tr>
-      <tr><td><strong>TOTAL VERSÉ À L'ASSISTANT(E) MATERNEL(LE)</strong></td><td>Salaire + indemnités d'entretien et de repas</td><td><strong>${euro(totalVerse)}</strong></td></tr>
-    </table>
+    <div class="a7-grid-bas">
+      <div class="a7-bloc">
+        <div class="a7-bloc-titre">💶 Récapitulatif de la paie</div>
+        <table>
+          <tr><td>Salaire net de base</td><td style="text-align:right">${euro(base)}</td></tr>
+          <tr><td>Heures majorées en net</td><td style="text-align:right">${euro(hMajNet)}</td></tr>
+          <tr><td>Exonération cotisations (HC/HM)</td><td style="text-align:right">${euro(exo)}</td></tr>
+          <tr><td><strong>Salaire net total</strong></td><td style="text-align:right"><strong>${euro(salaireNetTotal)}</strong></td></tr>
+          <tr><td>Indemnités d'entretien</td><td style="text-align:right">${euro(totEnt)}</td></tr>
+          <tr><td>Indemnités de repas</td><td style="text-align:right">${euro(totRep)}</td></tr>
+          <tr class="hl"><td>NET À PAYER (le ${datePaie})</td><td style="text-align:right">${euro(netAPayer)}</td></tr>
+        </table>
+      </div>
 
-    <p style="margin-top:14px">Relevé remis le : ${aujourdhui} — Retourné signé le : ___/___/___</p>
-    <div class="signatures">
-      <div><strong>Signature du / des Particulier(s) Employeur(s)</strong><br>${champ(c.employeur)}</div>
-      <div><strong>Signature de l'Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>
+      <div class="a7-bloc pajemploi">
+        <div class="a7-bloc-titre">🏛️ Déclaration URSSAF Pajemploi</div>
+        <table>
+          <tr class="hl"><td>Salaire net à déclarer</td><td style="text-align:right">${euro(netPajemploi)}</td></tr>
+          <tr><td>Heures normales</td><td style="text-align:right">${num(v('a7-hnorm'))} h</td></tr>
+          <tr><td>Jours d'activité</td><td style="text-align:right">${num(v('a7-jact'), 0)} j</td></tr>
+          <tr><td>Heures complémentaires</td><td style="text-align:right">${num(v('a7-hc-nb'))} h</td></tr>
+          <tr><td>Heures majorées</td><td style="text-align:right">${esc(g('a7-hmaj-txt').value || '0')}</td></tr>
+          <tr><td>Jours de congés payés</td><td style="text-align:right">${num(v('a7-jcp'), 0)} j</td></tr>
+          <tr><td>Entretien / Repas à déclarer</td><td style="text-align:right">${euro(totEnt)} / ${euro(totRep)}</td></tr>
+        </table>
+      </div>
+
+      <div class="a7-bloc">
+        <div class="a7-bloc-titre">📊 Suivi des heures &amp; Impôts</div>
+        <table>
+          <tr><td>Heures réelles effectuées</td><td style="text-align:right"><strong>${num(totH)} h</strong></td></tr>
+          <tr><td>Jours réels (abattement impôts)</td><td style="text-align:right"><strong>${totJours} j</strong></td></tr>
+          <tr><td>Jours ouvrables du mois</td><td style="text-align:right">${num(v('a7-ouvrables'), 0)} j</td></tr>
+          <tr><td>Compteur temps (+/-)</td><td style="text-align:right">${totDelta > 0 ? '+' : ''}${num(totDelta)} h</td></tr>
+          <tr><td>Écart régul. cumulé (année inc.)</td><td style="text-align:right">${num(v('a7-regul'))} h</td></tr>
+        </table>
+      </div>
+
+      <div class="a7-bloc">
+        <div class="a7-bloc-titre">🏖️ Suivi des Congés Payés</div>
+        <table>
+          <tr><td>Jours acquis (N-1 / N)</td><td style="text-align:right">${num(cpAcquis)} j</td></tr>
+          <tr><td>Jours pris ce mois</td><td style="text-align:right">${num(cpPris)} j</td></tr>
+          <tr class="hl"><td>Solde restant</td><td style="text-align:right">${num(cpSolde)} j</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="signatures" style="margin-top:16px">
+      <div><strong>Signature Employeur(s)</strong><br>${champ(c.employeur)}</div>
+      <div><strong>Signature Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>
     </div>
   `;
 }
