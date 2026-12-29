@@ -2522,10 +2522,10 @@ function chargerMoisA7(){
   if (histo[moisStr]) {
     const sauveAcquis = parseFloat(histo[moisStr].cpAcquis) || 0;
     const sauvePris   = parseFloat(histo[moisStr].cpPris) || 0;
-    // Si ce mois avait été enregistré à 0 avant la mise à jour, on applique la bascule auto
-    g('a7-cp-acquis').value = (sauveAcquis === 0 && sauvePris === 0 && soldeN1Auto > 0)
-      ? soldeN1Auto
-      : sauveAcquis;
+    // Si ce mois avait été enregistré à 0 ou avec l'ancien calcul non arrondi (.5) avant la mise à jour, on applique la bascule arrondie
+    const besoinMajAuto = (sauveAcquis === 0 && sauvePris === 0 && soldeN1Auto > 0)
+      || (sauveAcquis % 1 !== 0 && Math.ceil(sauveAcquis) === soldeN1Auto);
+    g('a7-cp-acquis').value = besoinMajAuto ? soldeN1Auto : sauveAcquis;
     g('a7-cp-pris').value   = sauvePris;
     g('a7-regul').value     = histo[moisStr].regul ?? 0;
   } else {
@@ -2624,7 +2624,14 @@ function majLigneA7(i){
     tr.querySelector('[data-f="ent"]').value = '0.00';
     tr.querySelector('[data-f="rep"]').value = '0.00';
   } else if (st === '1') {
+    const idC = g('form-a7').dataset.id;
+    const ctr = lireContrats().find(x => x.id === idC) || {};
+    const entDef = ctr.entretien ? parseFloat(ctr.entretien) : 0;
+    const repDef = (ctr.repasOption || '1') !== '2' && ctr.repas ? parseFloat(ctr.repas) : 0;
     tr.querySelector('[data-f="h"]').value = prev;
+    tr.querySelector('[data-f="ent"]').value = entDef.toFixed(2);
+    tr.querySelector('[data-f="rep"]').value = repDef.toFixed(2);
+    tr.querySelector('[data-f="hor"]').value = prev > 0 ? '8h00-18h00' : '';
   }
 
   if (st === 'abs_maladie_enfant') tr.querySelector('[data-f="hor"]').value = 'Abs. maladie enfant (certif.)';
