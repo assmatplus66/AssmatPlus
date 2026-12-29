@@ -389,6 +389,12 @@
   
    body.is-invite .no-invite{display:none !important}
   
+  /* Réglette Simulateur CMG */
+  .cmg-slider-box{background:#f3f1ff;border:2px solid #d5d0ff;border-radius:12px;padding:18px 22px;margin:20px 0}
+  .cmg-slider-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .cmg-slider-head strong{font-size:1.5rem;color:var(--primary)}
+  input[type="range"].cmg-range{width:100%;padding:0;border:none;accent-color:var(--primary);cursor:pointer;height:8px}
+  
   </style>
 
 </head>
@@ -601,7 +607,8 @@
       <button class="tab" data-tab="hc">Heures compl. / majorées</button>
       <button class="tab" data-tab="cp">Congés payés <span class="lock">🔒</span></button>
       <button class="tab" data-tab="regul">Régularisation <span class="lock">🔒</span></button>
-    </div>
+	  <button class="tab" data-tab="cmg">Taux horaire &amp; CMG <span class="lock">🔒</span></button>
+	</div>
 
     <!-- 1. MENSUALISATION -->
     <div class="panel active" id="mensu">
@@ -776,6 +783,70 @@
       <button class="btn" style="margin-top:22px" onclick="calcRegul()">Calculer</button>
       <div class="result" id="r-regul"></div>
     </div>
+	
+	<!-- 6. SIMULATEUR TAUX HORAIRE & CMG -->
+    <div class="panel" id="cmg">
+      <div class="locked-overlay">
+        <div style="font-size:2.5rem">🔒</div>
+        <h4>Simulateur réservé aux abonnées</h4>
+        <p>Ajustez votre taux horaire avec la réglette et visualisez en direct l'aide CMG et le reste à charge réel du parent.</p>
+        <a href="#tarifs" class="btn">Débloquer</a>
+      </div>
+      <h3>💶 Fixer le taux horaire &amp; Reste à charge (CMG 2026)</h3>
+      <p class="desc">Faites glisser la réglette pour simuler votre tarif horaire net et connaître instantanément le montant estimé du CMG et le reste à charge réel des parents.</p>
+
+      <div class="grid">
+        <div>
+          <label for="cmg-heures">Heures d'accueil / semaine</label>
+          <input type="number" id="cmg-heures" step="0.25" value="40" oninput="calcCMG()">
+        </div>
+        <div>
+          <label for="cmg-semaines">Semaines programmées / an</label>
+          <input type="number" id="cmg-semaines" max="52" value="52" oninput="calcCMG()">
+          <div class="hint">52 en année complète, 46 ou moins en incomplète</div>
+        </div>
+        <div>
+          <label for="cmg-jours">Jours d'accueil / semaine</label>
+          <input type="number" id="cmg-jours" max="6" value="4" oninput="calcCMG()">
+        </div>
+        <div>
+          <label for="cmg-indemnites">Indemnités mensuelles estimées (€)</label>
+          <input type="number" id="cmg-indemnites" step="1" value="140" oninput="calcCMG()">
+          <div class="hint">Entretien + repas du mois (pris en compte dans le CMG)</div>
+        </div>
+        <div>
+          <label for="cmg-revenu">Revenu mensuel net du foyer (€)</label>
+          <input type="number" id="cmg-revenu" step="50" value="3000" oninput="calcCMG()">
+          <div class="hint">Ressources annuelles CAF (N-2) ÷ 12 (bornées entre 814 € et 8 500 €)</div>
+        </div>
+        <div>
+          <label for="cmg-enfants">Nombre d'enfants à charge</label>
+          <select id="cmg-enfants" onchange="calcCMG()">
+            <option value="0.000619">1 enfant (taux 0,0619 %)</option>
+            <option value="0.000516">2 enfants (taux 0,0516 %)</option>
+            <option value="0.000413">3 enfants (taux 0,0413 %)</option>
+            <option value="0.000310">4 à 7 enfants (taux 0,0310 %)</option>
+            <option value="0.000206">8 enfants ou plus (taux 0,0206 %)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cmg-slider-box">
+        <div class="cmg-slider-head">
+          <span>🎯 Réglette : Taux horaire <strong>net</strong> souhaité</span>
+          <strong id="cmg-taux-affiche">4,00 € / h</strong>
+        </div>
+        <input type="range" class="cmg-range" id="cmg-taux" min="2.80" max="8.00" step="0.05" value="4.00" oninput="calcCMG()">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:4px">
+          <span>2,80 € net</span>
+          <span>5,00 € net</span>
+          <span>8,00 € net</span>
+        </div>
+      </div>
+
+      <div class="result show" id="r-cmg"></div>
+    </div>
+	
   </div>
 </section>
 
@@ -1396,6 +1467,8 @@
         <div><label for="adm-coeff">Coefficient Brut → Net (ex : 0.7812)</label><input type="number" id="adm-coeff" step="0.0001"></div>
         <div><label for="adm-reduc">Réduction cotisations HC (%)</label><input type="number" id="adm-reduc" step="0.01"></div>
 		<div><label for="adm-entretien">Indemnité entretien min. (€/jour)</label><input type="number" id="adm-entretien" step="0.01"></div>
+		<div><label for="adm-cmg-ref">CMG : Coût horaire de référence (€)</label><input type="number" id="adm-cmg-ref" step="0.01"></div>
+        <div><label for="adm-cmg-plafond">CMG : Plafond horaire max (€)</label><input type="number" id="adm-cmg-plafond" step="0.01"></div>
 	  </div>
       <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <button type="button" class="btn" onclick="sauverConfigAdmin()">💾 Enregistrer les taux</button>
@@ -2386,6 +2459,8 @@ function fermerApercu(){
 let SMIC_HORAIRE = 11.88;           // Valeur de secours
 let TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfant
 let COEFF_NET = 0.7812;             // Conversion indicative brut -> net (hors Alsace-Moselle)
+let CMG_REF = 4.91;
+let CMG_PLAFOND = 8.09;
 let ENTRETIEN_MIN = 2.65;
 let modeUnite = 'brut';
 
@@ -2638,6 +2713,80 @@ function calcRegul(){
       <p class="note">Les heures payées couvrent les heures effectuées. La régularisation ne se fait jamais en défaveur de la salariée : aucune somme n'est à rembourser.</p>`);
   }
 }
+
+/* ---------- 6. Simulateur Taux horaire & CMG ---------- */
+function calcCMG(){
+  if (!g('cmg-taux')) return;
+  const tauxNet = parseFloat(g('cmg-taux').value) || 4.00;
+  g('cmg-taux-affiche').textContent = `${num(tauxNet)} € net / h (env. ${num(tauxNet / COEFF_NET)} € brut)`;
+
+  const heuresSem = parseFloat(g('cmg-heures').value) || 0;
+  const semaines  = parseFloat(g('cmg-semaines').value) || 52;
+  const joursSem  = parseFloat(g('cmg-jours').value) || 4;
+  const indemnites = parseFloat(g('cmg-indemnites').value) || 0;
+  const revenuBrut = parseFloat(g('cmg-revenu').value) || 0;
+  const tauxEffort = parseFloat(g('cmg-enfants').value) || 0.000619;
+
+  if (!heuresSem || !semaines || !joursSem) {
+    return erreur('r-cmg', 'Merci de renseigner les heures, les semaines et les jours par semaine.');
+  }
+
+  const heuresMois = heuresSem * semaines / 12;
+  const joursMois  = joursSem * semaines / 12;
+  const salaireNet = tauxNet * heuresMois;
+  const salaireBrut = salaireNet / COEFF_NET;
+  const coutTotal = salaireNet + indemnites;
+  const coutHoraireReel = coutTotal / heuresMois;
+
+  // Plafonnement du coût horaire pris en compte par la CAF (8,09 €)
+  const coutHoraireRetenu = Math.min(coutHoraireReel, CMG_PLAFOND);
+  const coutMensuelRetenu = coutHoraireRetenu * heuresMois;
+
+  // Bornage du revenu mensuel (814,02 € à 8 500 €)
+  const revenuBorne = Math.min(8500, Math.max(814.02, revenuBrut));
+
+  // Formule officielle CMG linéaire
+  const coeffCMG = Math.max(0, 1 - (revenuBorne * tauxEffort / CMG_REF));
+  const cmgEstime = coutMensuelRetenu * coeffCMG;
+  const resteACharge = Math.max(0, coutTotal - cmgEstime);
+
+  // Crédit d'impôt 50 % (plafonné à 3 500 € / an = 1 750 € max/an soit 145,83 €/mois)
+  const creditImpotMensuel = Math.min(145.83, resteACharge * 0.50);
+  const resteApresImpots = Math.max(0, resteACharge - creditImpotMensuel);
+
+  // Alertes légales (SMIC min + plafond Pajemploi 5 SMIC/jour)
+  let alertes = '';
+  const tauxBrut = tauxNet / COEFF_NET;
+  const salaireJourBrut = salaireBrut / joursMois;
+  const plafondJourPajemploi = 5 * SMIC_HORAIRE;
+
+  if (tauxBrut < TAUX_MIN_ASSMAT) {
+    alertes += `<p style="color:var(--warn)">⚠️ Ce taux est inférieur au minimum légal (${euro(TAUX_MIN_ASSMAT * COEFF_NET)} net/h).</p>`;
+  }
+  if (salaireJourBrut > plafondJourPajemploi) {
+    alertes += `<p style="color:var(--warn);font-weight:700">🚨 Attention : le salaire journalier dépasse le plafond Pajemploi de 5 SMIC brut/jour (${euro(plafondJourPajemploi)} brut/j). Au-delà, le parent perd le CMG et les aides Pajemploi !</p>`;
+  }
+  if (coutHoraireReel > CMG_PLAFOND) {
+    alertes += `<p style="color:#b7791f">ℹ️ Le coût horaire total (${euro(coutHoraireReel)}/h) dépasse le plafond CMG (${euro(CMG_PLAFOND)}/h) : le dépassement reste à la charge du parent.</p>`;
+  }
+
+  afficher('r-cmg', `
+    <div class="res-duo">
+      <div><small>Reste à charge parent / mois</small><div class="big">${euro(resteACharge)}</div></div>
+      <div><small>Dont CMG CAF estimé</small><div class="big" style="color:var(--ok)">${euro(cmgEstime)}</div></div>
+    </div>
+    <div style="margin:6px 0 12px;font-size:.95rem;color:var(--text)">
+      💡 Après crédit d'impôt (50 %, max 1 750 €/an) : <strong>${euro(resteApresImpots)} / mois</strong> de coût réel pour les parents.
+    </div>
+    <ul>
+      <li>Salaire mensualisé de l'assmat : <strong>${euro(salaireNet)} net</strong> (env. ${euro(salaireBrut)} brut) pour ${num(heuresMois)} h/mois</li>
+      <li>Coût total mensuel (salaire net + ${euro(indemnites)} d'indemnités) : <strong>${euro(coutTotal)}</strong> (soit ${euro(coutHoraireReel)}/h)</li>
+    </ul>
+    ${alertes}
+    <p class="note">Simulation indicative basée sur le barème CMG linéaire (réf. ${euro(CMG_REF)}/h, plafond ${euro(CMG_PLAFOND)}/h). Le montant exact est calculé par Pajemploi/CAF selon votre avis d'imposition N-2.</p>`);
+}
+
+calcCMG();
 
 /* ---------- Gestion des droits d'affichage ---------- */
 function setMode(mode){
@@ -3053,6 +3202,8 @@ async function chargerConfigSupabase(){
     COEFF_NET = parseFloat(data.coeff_net);
     if (g('h-reduc')) g('h-reduc').value = parseFloat(data.reduc_hc);
 	if (data.entretien_min) ENTRETIEN_MIN = parseFloat(data.entretien_min);
+	if (data.cmg_ref) CMG_REF = parseFloat(data.cmg_ref);
+	if (data.cmg_plafond) CMG_PLAFOND = parseFloat(data.cmg_plafond);
   }
 }
 
@@ -3305,6 +3456,8 @@ async function chargerDonneesAdmin(){
     g('adm-coeff').value = cfg.coeff_net;
     g('adm-reduc').value = cfg.reduc_hc;
 	if (g('adm-entretien')) g('adm-entretien').value = cfg.entretien_min || 2.65;
+	if (g('adm-cmg-ref')) g('adm-cmg-ref').value = cfg.cmg_ref || 4.91;
+	if (g('adm-cmg-plafond')) g('adm-cmg-plafond').value = cfg.cmg_plafond || 8.09;
   }
   afficherFichesAdmin(); afficherFaqAdmin(); afficherRevalorisationsAdmin();
 
@@ -3362,7 +3515,11 @@ async function sauverConfigAdmin(){
   const coeff = parseFloat(g('adm-coeff').value);
   const reduc = parseFloat(g('adm-reduc').value);
   const entretien = parseFloat(g('adm-entretien').value) || 2.65;
-  const { error } = await sb.from('config').update({ smic_horaire: smic, coeff_net: coeff, reduc_hc: reduc, entretien_min: entretien }).eq('id', 1);
+  const cmg_ref = parseFloat(g('adm-cmg-ref').value) || 4.91;
+  const cmg_plafond = parseFloat(g('adm-cmg-plafond').value) || 8.09;
+  const { error } = await sb.from('config').update({
+    smic_horaire: smic, coeff_net: coeff, reduc_hc: reduc, entretien_min: entretien, cmg_ref, cmg_plafond
+  }).eq('id', 1);
   if (error) return alert('Erreur : ' + error.message);
   await chargerConfigSupabase();
   g('adm-cfg-ok').textContent = '✔️ Enregistré !';
