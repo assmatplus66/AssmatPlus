@@ -2510,7 +2510,7 @@ function chargerMoisA7(){
   Object.keys(histo).forEach(k => {
     if (k >= cleDebN1 && k <= cleFinN1) ouvrablesN1 += (parseFloat(histo[k].ouvrablesTrav) || 0);
   });
-  const acquisN1Auto = Math.min(30, Math.floor(ouvrablesN1 / 24) * 2.5);
+  const acquisN1Auto = Math.min(30, Math.ceil(Math.floor(ouvrablesN1 / 24) * 2.5));
 
   // Jours N-1 déjà posés sur la période en cours (avant ce mois)
   let prisAvantN1 = 0;
@@ -2823,7 +2823,8 @@ function majAnnexe7(){
   const cpSolde = Math.max(0, cpAcquis - cpPris);
   const ouvrablesMois   = v('a7-ouvrables');
   const totalOuvrablesN = v('a7-ouvrables-ant') + ouvrablesMois;
-  const cpAcquisN       = Math.min(30, Math.floor(totalOuvrablesN / 24) * 2.5);
+  const cpBrutN   = Math.floor(totalOuvrablesN / 24) * 2.5;
+  const cpAcquisN = Math.min(30, moisNum === 5 ? Math.ceil(cpBrutN) : cpBrutN);
 
   const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
   const datePaie = g('a7-paiement').value ? new Date(g('a7-paiement').value + 'T00:00:00').toLocaleDateString('fr-FR') : '___/___/___';
