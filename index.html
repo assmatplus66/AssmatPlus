@@ -2516,9 +2516,15 @@ function recalculerHeuresA7(){
     hPotentiellesMois += prev;
     if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
       hAbsenceDeductibles += Math.max(0, prev - h);
+    } else if (st === '1') {
+      if (delta < 0) hAbsenceDeductibles += Math.abs(delta);
+      else if (h < prev) hAbsenceDeductibles += (prev - h);
     }
 
-    hSem += Math.max(0, h + delta);
+    const hReellesJour = (st === '1')
+      ? (delta < 0 && h < prev ? h : Math.max(0, h + delta))
+      : h;
+    hSem += hReellesJour;
     hPrevuesSem += prev;
     nbJoursSem++;
 
@@ -2589,9 +2595,13 @@ function majAnnexe7(){
     const estWk = tr.dataset.wk === '1';
     const estSam = tr.dataset.sam === '1';
 
-    if (st === '1' && h > 0) totJours += 1;
-    totH += h; totEnt += ent; totRep += rep; totDelta += delta;
-    hSemaine += Math.max(0, h + delta);
+    const prev = parseFloat(tr.dataset.prev) || 0;
+    const hReellesJour = (st === '1')
+      ? (delta < 0 && h < prev ? h : Math.max(0, h + delta))
+      : h;
+    if (st === '1' && hReellesJour > 0) totJours += 1;
+    totH += hReellesJour; totEnt += ent; totRep += rep; totDelta += delta;
+    hSemaine += hReellesJour;
 
     const noteAffiche = estSam && !hor ? `<strong>Total semaine : ${num(hSemaine)} h</strong>` : esc(hor);
     if (tr.children[0].textContent === 'Dim') hSemaine = 0;
