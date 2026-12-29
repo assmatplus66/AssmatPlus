@@ -2438,6 +2438,10 @@ function imprimerAnnexe7(id){
           <input type="number" id="a7-cp-pris" step="0.5" min="0" value="0" oninput="majAnnexe7()">
           <div class="hint" id="a7-cp-pris-info"></div>
         </div>
+        <div style="${c.type === 'complete' ? '' : 'display:none'}">
+          <label for="a7-cp-antic-ant">CP N déjà pris par anticipation depuis le 1er juin (j)</label>
+          <input type="number" id="a7-cp-antic-ant" step="0.5" min="0" value="0" oninput="majAnnexe7()">
+        </div>
         <div>
           <label for="a7-mal-ant">Maladie enfant déjà prise sur l'année (j)</label>
           <input type="number" id="a7-mal-ant" step="1" min="0" value="0" oninput="recalculerHeuresA7()">
@@ -2525,23 +2529,30 @@ function chargerMoisA7(){
     }
   }
 
-  // 2. Cumul jours ouvrables travaillés depuis le 1er juin (période de référence CP)
+  // 2. Cumul jours ouvrables travaillés et CP anticipés depuis le 1er juin (période de référence CP)
   const anneeRefCP = (numMois >= 6) ? anneeMois : (anneeMois - 1);
   const cleDebutCP = anneeRefCP + '-06';
-  let ouvrablesAnt = 0;
+  let ouvrablesAnt = 0, cpAnticNAnt = 0;
   Object.keys(histo).forEach(k => {
-    if (k >= cleDebutCP && k < moisStr) ouvrablesAnt += (parseFloat(histo[k].ouvrablesTrav) || 0);
+    if (k >= cleDebutCP && k < moisStr) {
+      ouvrablesAnt += (parseFloat(histo[k].ouvrablesTrav) || 0);
+      cpAnticNAnt  += (parseFloat(histo[k].cpPrisSurN) || 0);
+    }
   });
   if (g('a7-ouvrables-ant')) g('a7-ouvrables-ant').value = ouvrablesAnt;
+  if (g('a7-cp-antic-ant'))  g('a7-cp-antic-ant').value  = cpAnticNAnt;
 
   // 3. Solde CP N-1 (report automatique du mois précédent ou bascule au 1er juin) et régularisation
   const cleDebN1 = (anneeRefCP - 1) + '-06';
   const cleFinN1 = anneeRefCP + '-05';
-  let ouvrablesN1 = 0;
+  let ouvrablesN1 = 0, anticN1 = 0;
   Object.keys(histo).forEach(k => {
-    if (k >= cleDebN1 && k <= cleFinN1) ouvrablesN1 += (parseFloat(histo[k].ouvrablesTrav) || 0);
+    if (k >= cleDebN1 && k <= cleFinN1) {
+      ouvrablesN1 += (parseFloat(histo[k].ouvrablesTrav) || 0);
+      anticN1     += (parseFloat(histo[k].cpPrisSurN) || 0);
+    }
   });
-  const acquisN1Auto = Math.min(30, Math.ceil(Math.floor(ouvrablesN1 / 24) * 2.5));
+  const acquisN1Auto = Math.max(0, Math.min(30, Math.ceil(Math.floor(ouvrablesN1 / 24) * 2.5)) - anticN1);
 
   const moisPrec = Object.keys(histo).filter(k => k < moisStr).sort();
   const dernierCle = moisPrec.length ? moisPrec[moisPrec.length - 1] : null;
@@ -2599,6 +2610,8 @@ async function sauverMoisA7(){
 
   const cpAcquis      = parseFloat(g('a7-cp-acquis').value) || 0;
   const cpPris        = parseFloat(g('a7-cp-pris').value) || 0;
+  const cpPrisSurN1   = Math.min(cpAcquis, cpPris);
+  const cpPrisSurN    = (c.type === 'complete') ? Math.max(0, cpPris - cpAcquis) : 0;
   const ouvrablesTrav = parseFloat(g('a7-ouvrables').value) || 0;
   const regul         = parseFloat(g('a7-regul').value) || 0;
 
@@ -2608,7 +2621,9 @@ async function sauverMoisA7(){
     ouvrablesTrav,
     cpAcquis,
     cpPris,
-    cpSolde: Math.max(0, cpAcquis - cpPris),
+    cpPrisSurN,
+    cpSolde: Math.max(0, cpAcquis - cpPrisSurN1),
+    regul,
     regul,
     entDef: g('a7-ent-def') ? g('a7-ent-def').value : undefined,
     repDef: g('a7-rep-def') ? g('a7-rep-def').value : undefined,
@@ -2661,8 +2676,20 @@ function majLigneA7(i){
       tr.querySelector('[data-f="statut"]').value = 'repos';
       return majLigneA7(i);
     }
-    if ((parseFloat(g('a7-cp-acquis')?.value) || 0) <= 0) {
-      alert("Aucun CP N-1 disponible : les jours en cours d'acquisition (période N) ne peuvent pas être posés avant la fin de la période de référence (31 mai).\n\nPour des congés sans solde ou une semaine non travaillée, sélectionnez « Abs. prévue assmat » ou « Abs. assmat (déduite) ».");
+    const idC = g('form-a7').dataset.id;
+    const ctr = lireContrats().find(x => x.id === idC) || {};
+    const cpAcqN1 = parseFloat(g('a7-cp-acquis')?.value) || 0;
+    let maxPosable = cpAcqN1;
+    if (ctr.type === 'complete') {
+      const ouvTot = (parseFloat(g('a7-ouvrables-ant')?.value) || 0) + (parseFloat(g('a7-ouvrables')?.value) || 0);
+      const acqNArr = Math.min(30, Math.ceil(Math.floor(ouvTot / 24) * 2.5));
+      const antN = parseFloat(g('a7-cp-antic-ant')?.value) || 0;
+      maxPosable += Math.max(0, acqNArr - antN);
+    }
+    if (maxPosable <= 0) {
+      alert(ctr.type === 'complete'
+        ? "Aucun CP disponible (ni en N-1, ni acquis par anticipation sur la période N).\n\nPour des congés sans solde, sélectionnez « Abs. prévue assmat » ou « Abs. assmat (déduite) »."
+        : "Aucun CP N-1 disponible : les jours en cours d'acquisition (période N) ne peuvent pas être posés avant la fin de la période de référence (31 mai).\n\nPour des congés sans solde ou une semaine non travaillée, sélectionnez « Abs. prévue assmat » ou « Abs. assmat (déduite) ».");
       tr.querySelector('[data-f="statut"]').value = 'abs_prev_assmat';
       return majLigneA7(i);
     }
@@ -2908,29 +2935,43 @@ function majAnnexe7(){
   const netAPayer = salaireNetTotal + totEnt + totRep;
   const netPajemploi = Math.max(0, base - deduc) + hcNet + hMajNet;
 
-  const cpAcquis = v('a7-cp-acquis');
-  const cpPrisInput = g('a7-cp-pris');
-  const cpInfoEl = g('a7-cp-pris-info');
+  const estComplete     = (c.type === 'complete');
+  const cpAcquis        = v('a7-cp-acquis');
+  const ouvrablesMois   = v('a7-ouvrables');
+  const totalOuvrablesN = v('a7-ouvrables-ant') + ouvrablesMois;
+  const cpBrutN         = Math.floor(totalOuvrablesN / 24) * 2.5;
+  const cpAcquisN       = Math.min(30, moisNum === 5 ? Math.ceil(cpBrutN) : cpBrutN);
+  const cpAcquisNArr    = Math.min(30, Math.ceil(cpBrutN));
+  const cpAnticAnt      = estComplete ? v('a7-cp-antic-ant') : 0;
+  const dispoN          = estComplete ? Math.max(0, cpAcquisNArr - cpAnticAnt) : 0;
+  const maxPosable      = cpAcquis + dispoN;
 
-  if (cpAcquis <= 0) {
+  const cpPrisInput = g('a7-cp-pris');
+  const cpInfoEl    = g('a7-cp-pris-info');
+
+  if (maxPosable <= 0) {
     cpPrisInput.value = 0;
     cpPrisInput.disabled = true;
-    if (cpInfoEl) cpInfoEl.textContent = "Aucun CP N-1 disponible : les jours en cours d'acquisition (N) ne peuvent pas être posés avant le 1er juin.";
+    if (cpInfoEl) cpInfoEl.textContent = estComplete
+      ? "Aucun CP disponible (ni N-1, ni acquis par anticipation sur N)."
+      : "Aucun CP N-1 disponible : les jours en cours d'acquisition (N) ne peuvent pas être posés avant le 1er juin.";
   } else {
     cpPrisInput.disabled = false;
-    if (v('a7-cp-pris') > cpAcquis) {
-      if (cpInfoEl) cpInfoEl.innerHTML = `<span style="color:var(--warn);font-weight:600">⚠️ Limité à ${num(cpAcquis)} j : les jours en cours d'acquisition (N) ne sont pas encore posables.</span>`;
+    if (v('a7-cp-pris') > maxPosable) {
+      if (cpInfoEl) cpInfoEl.innerHTML = `<span style="color:var(--warn);font-weight:600">⚠️ Limité à ${num(maxPosable)} j (maximum acquis disponible).</span>`;
     } else {
-      if (cpInfoEl) cpInfoEl.textContent = `Maximum posable : ${num(cpAcquis)} j (CP N-1 uniquement).`;
+      if (cpInfoEl) cpInfoEl.textContent = estComplete
+        ? `Max posable : ${num(maxPosable)} j (${num(cpAcquis)} j N-1 + ${num(dispoN)} j anticipés sur N).`
+        : `Maximum posable : ${num(cpAcquis)} j (CP N-1 uniquement).`;
     }
   }
 
-  const cpPris  = Math.min(cpAcquis, Math.max(0, v('a7-cp-pris')));
-  const cpSolde = Math.max(0, cpAcquis - cpPris);
-  const ouvrablesMois   = v('a7-ouvrables');
-  const totalOuvrablesN = v('a7-ouvrables-ant') + ouvrablesMois;
-  const cpBrutN   = Math.floor(totalOuvrablesN / 24) * 2.5;
-  const cpAcquisN = Math.min(30, moisNum === 5 ? Math.ceil(cpBrutN) : cpBrutN);
+  const cpPris        = Math.min(maxPosable, Math.max(0, v('a7-cp-pris')));
+  const cpPrisSurN1   = Math.min(cpAcquis, cpPris);
+  const cpPrisSurN    = estComplete ? Math.max(0, cpPris - cpAcquis) : 0;
+  const cpSolde       = Math.max(0, cpAcquis - cpPrisSurN1);
+  const totalPrisSurN = cpAnticAnt + cpPrisSurN;
+  const cpRestantN    = estComplete ? Math.max(0, cpAcquisN - totalPrisSurN) : cpAcquisN;
 
   const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
   const datePaie = g('a7-paiement').value ? new Date(g('a7-paiement').value + 'T00:00:00').toLocaleDateString('fr-FR') : '___/___/___';
@@ -2969,17 +3010,15 @@ function majAnnexe7(){
 
     <div class="a7-grid-bas">
       <div class="a7-bloc">
-        <div class="a7-bloc-titre">💶 Récapitulatif de la paie</div>
+        <div class="a7-bloc-titre">🏖️ Suivi des Congés Payés</div>
         <table>
-          <tr><td>Salaire net de base</td><td style="text-align:right">${euro(base)}</td></tr>
-		  <tr><td>Déductions absences (Cour de cassation)</td><td style="text-align:right">${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
-          <tr><td>Heures complémentaires en net</td><td style="text-align:right">${euro(hcNet)}</td></tr>
-          <tr><td>Heures majorées en net</td><td style="text-align:right">${euro(hMajNet)}</td></tr>
-		  <tr><td>Exonération cotisations (HC/HM)</td><td style="text-align:right">${euro(exo)}</td></tr>
-          <tr><td><strong>Salaire net total</strong></td><td style="text-align:right"><strong>${euro(salaireNetTotal)}</strong></td></tr>
-          <tr><td>Indemnités d'entretien</td><td style="text-align:right">${euro(totEnt)}</td></tr>
-          <tr><td>Indemnités de repas</td><td style="text-align:right">${euro(totRep)}</td></tr>
-          <tr class="hl"><td>NET À PAYER (le ${datePaie})</td><td style="text-align:right">${euro(netAPayer)}</td></tr>
+          <tr><td>CP N-1 disponibles</td><td style="text-align:right">${num(cpAcquis)} j</td></tr>
+          <tr><td>CP pris ce mois</td><td style="text-align:right">${num(cpPris)} j${cpPrisSurN > 0 ? ` <small>(dont ${num(cpPrisSurN)} j anticipés)</small>` : ''}</td></tr>
+          <tr class="hl"><td>Solde N-1 restant</td><td style="text-align:right">${num(cpSolde)} j</td></tr>
+          <tr><td>Jours ouvrables travaillés (période N)</td><td style="text-align:right">${num(totalOuvrablesN, 0)} j <small>(dont ${num(ouvrablesMois, 0)} j ce mois)</small></td></tr>
+          <tr><td>CP acquis période N (2,5 j / 24 j)</td><td style="text-align:right">${num(cpAcquisN)} j${estComplete && cpBrutN % 1 !== 0 ? ` <small>(arr. ${num(cpAcquisNArr)} j)</small>` : ''}</td></tr>
+          ${estComplete && totalPrisSurN > 0 ? `<tr><td>CP N pris par anticipation (cumul)</td><td style="text-align:right">- ${num(totalPrisSurN)} j</td></tr>` : ''}
+          <tr class="hl"><td>Solde période N restant</td><td style="text-align:right">${num(cpRestantN)} j</td></tr>
         </table>
       </div>
 
