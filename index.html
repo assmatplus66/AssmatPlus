@@ -3281,6 +3281,26 @@ function majCalculCP31Mai(){
 }
 
 /* ---------- Annexe 6 : Dates de congés payés (avant le 1er mars) ---------- */
+function htmlLignePeriodeCP1M(p = {}){
+  return `
+    <tr class="cp1m-row">
+      <td><input type="text" data-f="label" value="${esc(p.label || '')}" placeholder="ex : Autre période / Reliquat" oninput="majDatesCP1erMars()"></td>
+      <td><input type="date" data-f="deb" value="${esc(p.deb || '')}" onchange="majDatesCP1erMars()"></td>
+      <td><input type="date" data-f="fin" value="${esc(p.fin || '')}" onchange="majDatesCP1erMars()"></td>
+      <td><input type="number" data-f="feries" min="0" max="6" step="1" value="${p.feries || 0}" oninput="majDatesCP1erMars()" style="width:65px" title="Jours fériés chômés tombant du lundi au samedi"></td>
+      <td><input type="text" data-f="note" value="${esc(p.note || '')}" placeholder="Précision…" oninput="majDatesCP1erMars()"></td>
+      <td style="text-align:center"><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove();majDatesCP1erMars()" title="Supprimer cette période">🗑️</button></td>
+    </tr>
+  `;
+}
+
+function ajouterPeriodeCP1erMars(){
+  const tbody = g('cp1m-tbody');
+  if (!tbody) return;
+  tbody.insertAdjacentHTML('beforeend', htmlLignePeriodeCP1M({ label: 'Période supplémentaire', deb: '', fin: '', feries: 0, note: '' }));
+  majDatesCP1erMars();
+}
+
 function ouvrirDatesCP1erMars(id){
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
@@ -3289,22 +3309,13 @@ function ouvrirDatesCP1erMars(id){
   const sauve = c.datesCP1erMars || {};
   const estIncomplete = (c.type === 'incomplete');
 
-  const periodesDef = sauve.periodes || [
-    { label: 'Congé principal (été) – Période 1', deb: '', fin: '', feries: 0, note: '3 semaines consécutives (entre le 1er mai et le 31 oct.)' },
-    { label: 'Congé principal (été) – Période 2', deb: '', fin: '', feries: 0, note: '4e semaine (ou reliquat)' },
-    { label: '5e semaine (hiver / fin d\'année)', deb: '', fin: '', feries: 0, note: 'Entre le 1er nov. et le 30 avril' },
-    { label: 'Autre période / Jours supplémentaires', deb: '', fin: '', feries: 0, note: 'Fractionnement, reliquat férié ou enfant à charge' }
+  const periodesDef = (sauve.periodes && sauve.periodes.length) ? sauve.periodes : [
+    { label: 'Congé principal', deb: '', fin: '', feries: 0, note: 'Entre le 1er mai et le 31 oct. (12 j continus min.)' },
+    { label: 'Période intermédiaire', deb: '', fin: '', feries: 0, note: 'Congés hors période principale / fractionnement / reliquat' },
+    { label: '5e semaine', deb: '', fin: '', feries: 0, note: 'Hiver / fin d\'année' }
   ];
 
-  const lignesFormHtml = periodesDef.map((p, idx) => `
-    <tr data-cp-idx="${idx}">
-      <td><input type="text" data-f="label" value="${esc(p.label)}" oninput="majDatesCP1erMars()"></td>
-      <td><input type="date" data-f="deb" value="${esc(p.deb)}" onchange="majDatesCP1erMars()"></td>
-      <td><input type="date" data-f="fin" value="${esc(p.fin)}" onchange="majDatesCP1erMars()"></td>
-      <td><input type="number" data-f="feries" min="0" max="6" step="1" value="${p.feries || 0}" oninput="majDatesCP1erMars()" style="width:65px" title="Jours fériés chômés tombant du lundi au samedi"></td>
-      <td><input type="text" data-f="note" value="${esc(p.note)}" placeholder="Précision…" oninput="majDatesCP1erMars()"></td>
-    </tr>
-  `).join('');
+  const lignesFormHtml = periodesDef.map(p => htmlLignePeriodeCP1M(p)).join('');
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
@@ -3336,17 +3347,25 @@ function ouvrirDatesCP1erMars(id){
         </div>
       </div>
 
-      <label style="margin-bottom:6px">Périodes de congés de l'assistant(e) maternel(le)</label>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <label style="margin:0">Périodes de congés de l'assistant(e) maternel(le)</label>
+        <button type="button" class="btn btn-sm btn-outline" onclick="ajouterPeriodeCP1erMars()">➕ Ajouter une période</button>
+      </div>
       <div style="overflow-x:auto;margin-bottom:16px">
         <table class="adapt-form-table" id="cp1m-table-periodes">
-          <tr>
-            <th style="min-width:190px">Période</th>
-            <th>Du</th>
-            <th>Au</th>
-            <th title="Jours fériés chômés inclus dans la période (hors dimanche)">Fériés</th>
-            <th style="min-width:180px">Observations</th>
-          </tr>
-          ${lignesFormHtml}
+          <thead>
+            <tr>
+              <th style="min-width:190px">Période</th>
+              <th>Du</th>
+              <th>Au</th>
+              <th title="Jours fériés chômés inclus dans la période (hors dimanche)">Fériés</th>
+              <th style="min-width:170px">Observations</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cp1m-tbody">
+            ${lignesFormHtml}
+          </tbody>
         </table>
       </div>
 
@@ -3398,10 +3417,10 @@ function majDatesCP1erMars(){
   const statutTxt = esc(g('cp1m-statut').value);
 
   let totalOuv = 0;
-  let maxContinuEte = 0;
+  let joursPrincipal = 0;
   let lignesDocHtml = '';
 
-  g('cp1m-table-periodes').querySelectorAll('tr[data-cp-idx]').forEach((tr, idx) => {
+  g('cp1m-table-periodes').querySelectorAll('tr.cp1m-row').forEach((tr, idx) => {
     const label  = tr.querySelector('[data-f="label"]').value.trim();
     const deb    = tr.querySelector('[data-f="deb"]').value;
     const fin    = tr.querySelector('[data-f="fin"]').value;
@@ -3410,7 +3429,7 @@ function majDatesCP1erMars(){
 
     const jOuv = compterOuvrablesEntre(deb, fin, feries);
     totalOuv += jOuv;
-    if (idx <= 1 && jOuv > maxContinuEte) maxContinuEte = jOuv;
+    if (idx === 0) joursPrincipal = jOuv;
 
     const datesTxt = (deb && fin)
       ? `Du <strong>${new Date(deb + 'T00:00:00').toLocaleDateString('fr-FR')}</strong> au <strong>${new Date(fin + 'T00:00:00').toLocaleDateString('fr-FR')}</strong>`
@@ -3436,8 +3455,8 @@ function majDatesCP1erMars(){
     if (totalOuv > 30) {
       msg += `<div class="avert" style="background:#fff5f2;border-left:4px solid var(--warn);padding:10px 14px;border-radius:6px;font-size:.88rem;margin-bottom:6px">⚠️ Vous totalisez <strong>${totalOuv} jours ouvrables</strong> (le maximum légal annuel est de 30 jours ouvrables, hors jours de fractionnement).</div>`;
     }
-    if (maxContinuEte > 0 && maxContinuEte < 12) {
-      msg += `<div class="avert" style="background:#fff8e1;border-left:4px solid #f39c12;padding:10px 14px;border-radius:6px;font-size:.88rem">ℹ️ Rappel : le congé principal d'été doit comporter au moins <strong>12 jours ouvrables continus</strong> (2 semaines) entre le 1er mai et le 31 octobre.</div>`;
+    if (joursPrincipal > 0 && joursPrincipal < 12) {
+      msg += `<div class="avert" style="background:#fff8e1;border-left:4px solid #f39c12;padding:10px 14px;border-radius:6px;font-size:.88rem">ℹ️ Rappel : le congé principal doit comporter au moins <strong>12 jours ouvrables continus</strong> (2 semaines) entre le 1er mai et le 31 octobre.</div>`;
     }
     alerteEl.innerHTML = msg;
   }
@@ -3501,7 +3520,7 @@ async function sauverDatesCP1erMars(){
   if (!c || c._estPartage) return;
 
   const periodes = [];
-  g('cp1m-table-periodes').querySelectorAll('tr[data-cp-idx]').forEach(tr => {
+  g('cp1m-table-periodes').querySelectorAll('tr.cp1m-row').forEach(tr => {
     periodes.push({
       label: tr.querySelector('[data-f="label"]').value.trim(),
       deb: tr.querySelector('[data-f="deb"]').value,
