@@ -2419,10 +2419,12 @@ function imprimerAnnexe7(id){
         <div><label for="a7-regul">Écart régularisation cumulé (h)</label><input type="number" id="a7-regul" step="0.25" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-cp-acquis">Congés N-1 / N acquis (j)</label><input type="number" id="a7-cp-acquis" step="0.5" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-cp-pris">Congés pris ce mois (j)</label><input type="number" id="a7-cp-pris" step="0.5" value="0" oninput="majAnnexe7()"></div>
+		<div><label for="a7-mal-ant">Maladie enfant déjà prise sur l'année (j)</label><input type="number" id="a7-mal-ant" step="1" min="0" value="0" oninput="recalculerHeuresA7()"></div>
       </div>
     </div>
 
-    <div class="contrat-doc" id="a7-apercu-doc"></div>
+    <div id="a7-alerte-maladie" class="no-print" style="margin-bottom:14px"></div>
+	<div class="contrat-doc" id="a7-apercu-doc"></div>
   `;
 
   chargerMoisA7();
@@ -2503,6 +2505,7 @@ function recalculerHeuresA7(){
 
   let hSem = 0, hPrevuesSem = 0, nbJoursSem = 0, totHC = 0, totHM = 0;
   let hPotentiellesMois = 0, hAbsenceDeductibles = 0;
+  let nbMaladieMois = 0;
 
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
 
@@ -2515,7 +2518,8 @@ function recalculerHeuresA7(){
     // Calcul des heures potentielles et des heures d'absence déductibles (en heures, art. 111 CCN)
     hPotentiellesMois += prev;
     if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
-      hAbsenceDeductibles += Math.max(0, prev - h);
+      if (st === 'abs_maladie_enfant') nbMaladieMois++;
+	  hAbsenceDeductibles += Math.max(0, prev - h);
     } else if (st === '1') {
       if (delta < 0) hAbsenceDeductibles += Math.abs(delta);
       else if (h < prev) hAbsenceDeductibles += (prev - h);
@@ -2555,6 +2559,21 @@ function recalculerHeuresA7(){
   g('a7-hmaj-net').value = (totHM * tMajNet).toFixed(2);
   g('a7-hmaj-txt').value = totHM > 0 ? `${num(totHM)} h à ${euro(tMajNet)}` : '0';
 
+  const malAnt = parseFloat(g('a7-mal-ant')?.value) || 0;
+  const totMaladieAn = malAnt + nbMaladieMois;
+  const alerteZone = g('a7-alerte-maladie');
+  if (alerteZone) {
+    if (totMaladieAn > 5) {
+      alerteZone.innerHTML = `
+        <div class="avert" style="background:#fff5f2;border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:.9rem">
+          <strong>⚠️ Plafond annuel dépassé (art. 105 CCN) :</strong> vous totalisez <strong>${totMaladieAn} jours</strong> d'absence pour maladie de l'enfant sur l'année contractuelle (dont ${nbMaladieMois} ce mois-ci).<br>
+          La limite déductible est de <strong>5 jours par an</strong> (hors cas d'absence de 14 jours calendaires consécutifs). Au-delà, les jours suivants restent dus : pensez à les passer en <em>« Abs. imprévue enfant (payée) »</em>.
+        </div>`;
+    } else {
+      alerteZone.innerHTML = '';
+    }
+  }
+  
   majAnnexe7();
 }
 
