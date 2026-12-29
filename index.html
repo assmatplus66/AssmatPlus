@@ -3074,14 +3074,13 @@ function majAnnexe7(){
   `;
 }
 
-/* ---------- Annexe : Calcul des CP au 31 mai (conforme Fiches 1 à 5 DDETS31) ---------- */
+/* ---------- Annexe : Calcul des CP au 31 mai ---------- */
 function ouvrirCalculCP31Mai(id){
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
   const r = calculsContrat(c);
   const now = new Date();
   const anneeFinDef = (now.getMonth() + 1 >= 6) ? now.getFullYear() + 1 : now.getFullYear();
-  const joursSemContrat = Math.min(6, Math.max(1, parseInt(c.joursSemaine) || 4));
   const estComplete = (c.type === 'complete');
 
   // Pré-calcul depuis l'historique mensuel s'il existe (période 01/06/N-1 au 31/05/N)
@@ -3097,12 +3096,9 @@ function ouvrirCalculCP31Mai(id){
     }
   });
 
-  const methDef = estComplete
-    ? (nbMoisHisto === 12 || nbMoisHisto === 0 ? 'mois' : 'jours')
-    : 'semaines';
-  const valUniteDef = methDef === 'mois'
-    ? (nbMoisHisto > 0 ? nbMoisHisto : 12)
-    : (methDef === 'semaines' ? (parseFloat(c.semaines) || 36) : ouvrablesTot);
+  const joursAcquisAuto = ouvrablesTot > 0
+    ? Math.min(30, Math.ceil(Math.floor(ouvrablesTot / 24) * 2.5))
+    : (estComplete ? 30 : Math.min(30, Math.ceil(((parseFloat(c.semaines) || 36) / 4) * 2.5)));
   const totalSalNetEstime = nbMoisHisto > 0 ? (r.salaireNet * nbMoisHisto) : (r.salaireNet * 12);
 
   g('apercu-contrat').innerHTML = `
@@ -3122,23 +3118,9 @@ function ouvrirCalculCP31Mai(id){
       <div class="grid">
         <div><label for="cp31-annee">Fin de période (31 mai de l'année)</label><input type="number" id="cp31-annee" value="${anneeFinDef}" oninput="majCalculCP31Mai()"></div>
         <div>
-          <label for="cp31-methode">Méthode d'acquisition (Fiche 2/5)</label>
-          <select id="cp31-methode" onchange="majAcqCP31Mai()">
-            ${estComplete ? '<option value="mois">En mois entiers (× 2,5 j)</option>' : ''}
-            <option value="semaines">En semaines travaillées (÷ 4 × 2,5 j)</option>
-            <option value="jours">En jours travaillés (selon ${joursSemContrat} j/sem)</option>
-            <option value="manuel">Saisie manuelle des jours acquis</option>
-          </select>
-        </div>
-        <div id="cp31-unite-box">
-          <label for="cp31-unite" id="cp31-unite-lbl">Nombre de mois / semaines / jours travaillés</label>
-          <input type="number" id="cp31-unite" step="1" min="0" value="${valUniteDef}" oninput="majAcqCP31Mai()">
-          <div class="hint" id="cp31-unite-hint"></div>
-        </div>
-        <div>
           <label for="cp31-jours">Jours ouvrables acquis (arrondis, max 30 j)</label>
-          <input type="number" id="cp31-jours" step="1" min="0" max="30" value="25" oninput="majCalculCP31Mai()">
-          <div class="hint">${ouvrablesTot > 0 ? `Relevés enregistrés : ${ouvrablesTot} j ouvrables sur ${nbMoisHisto} mois` : 'Arrondi à l\'entier supérieur'}</div>
+          <input type="number" id="cp31-jours" step="1" min="0" max="30" value="${joursAcquisAuto}" oninput="majCalculCP31Mai()">
+          <div class="hint">${ouvrablesTot > 0 ? `Calculé depuis vos relevés : ${ouvrablesTot} j ouvrables sur ${nbMoisHisto} mois` : 'Arrondi à l\'entier supérieur, max 30 j'}</div>
         </div>
         <div><label for="cp31-enf">Jours supp. enfant à charge (&lt; 15 ans)</label><input type="number" id="cp31-enf" step="2" min="0" value="0" oninput="majCalculCP31Mai()"><div class="hint">+2 j / enfant (plafonné à 30 j au total)</div></div>
         <div><label for="cp31-fract">Jours supp. de fractionnement</label><input type="number" id="cp31-fract" step="1" min="0" max="2" value="0" oninput="majCalculCP31Mai()"><div class="hint">1 j (3–5 j hors mai–oct.) ou 2 j (6 j et +)</div></div>
@@ -3150,48 +3132,13 @@ function ouvrirCalculCP31Mai(id){
     </div>
 
     <div class="result show no-print" id="cp31-res-direct" style="margin-bottom:20px"></div>
-	
-	<div class="contrat-doc" id="cp31-apercu-doc"></div>
+
+    <div class="contrat-doc" id="cp31-apercu-doc"></div>
   `;
 
-  g('cp31-methode').value = methDef;
-  majAcqCP31Mai();
+  majCalculCP31Mai();
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
-}
-
-function majAcqCP31Mai(){
-  const id = g('form-cp31').dataset.id;
-  const c = lireContrats().find(x => x.id === id);
-  if (!c) return;
-
-  const meth = g('cp31-methode').value;
-  const nb = parseFloat(g('cp31-unite').value) || 0;
-  const joursSem = Math.min(6, Math.max(1, parseInt(c.joursSemaine) || 4));
-  const seuilJours = joursSem * 4;
-
-  g('cp31-unite-box').style.display = (meth === 'manuel') ? 'none' : 'block';
-  g('cp31-jours').readOnly = (meth !== 'manuel');
-
-  let brutAcq = 0;
-  if (meth === 'mois') {
-    g('cp31-unite-lbl').textContent = 'Nombre de mois entièrement travaillés';
-    g('cp31-unite-hint').textContent = `${nb} mois × 2,5 j`;
-    brutAcq = nb * 2.5;
-  } else if (meth === 'semaines') {
-    g('cp31-unite-lbl').textContent = 'Nombre de semaines travaillées';
-    g('cp31-unite-hint').textContent = `(${nb} sem. ÷ 4) × 2,5 j`;
-    brutAcq = (nb / 4) * 2.5;
-  } else if (meth === 'jours') {
-    g('cp31-unite-lbl').textContent = 'Nombre de jours travaillés sur la période';
-    g('cp31-unite-hint').textContent = `(${nb} j ÷ ${seuilJours} j) × 2,5 j (${joursSem} j/sem × 4 sem.)`;
-    brutAcq = (nb / seuilJours) * 2.5;
-  }
-
-  if (meth !== 'manuel') {
-    g('cp31-jours').value = Math.min(30, Math.ceil(brutAcq));
-  }
-  majCalculCP31Mai();
 }
 
 function majCalculCP31Mai(){
@@ -3218,21 +3165,17 @@ function majCalculCP31Mai(){
   const totalNet  = v('cp31-total-net');
   const totalBrut = totalNet / COEFF_NET;
 
-  // 1. Méthode du maintien de salaire (URSSAF/Pajemploi)
+  // 1. Méthode du maintien de salaire
   const maintienNet  = (joursRestants / 6) * heures * tauxNet;
   const maintienBrut = (joursRestants / 6) * heures * tauxBrut;
-  const valJourMaintienNet  = joursRestants > 0 ? (maintienNet / joursRestants) : 0;
-  const valJourMaintienBrut = joursRestants > 0 ? (maintienBrut / joursRestants) : 0;
 
-  // 2. Méthode du dixième (10 %), avec prorata si jours supp. et/ou anticipation
+  // 2. Méthode du dixième (10 %)
   let dixTotalNet = totalNet * 0.10;
   if ((joursEnf > 0 || joursFract > 0) && joursBase > 0) {
     dixTotalNet = dixTotalNet * (joursTotalAcquis / joursBase);
   }
   const dixRestantNet  = (joursTotalAcquis > 0) ? dixTotalNet * (joursRestants / joursTotalAcquis) : 0;
   const dixRestantBrut = dixRestantNet / COEFF_NET;
-  const valJourDixNet  = joursRestants > 0 ? (dixRestantNet / joursRestants) : 0;
-  const valJourDixBrut = joursRestants > 0 ? (dixRestantBrut / joursRestants) : 0;
 
   const dixPlusFavorable = dixRestantNet > maintienNet;
   const egalite = Math.abs(dixRestantNet - maintienNet) < 0.01;
@@ -3245,17 +3188,33 @@ function majCalculCP31Mai(){
     : (dixPlusFavorable ? 'Règle du dixième (10 %)' : 'Maintien de salaire');
   const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
 
-  // Affichage immédiat dans le formulaire (comparatif + gagnant)
+  // Affichage immédiat : uniquement la méthode la plus avantageuse
   if (g('cp31-res-direct')) {
     const complementNet = Math.max(0, dixRestantNet - maintienNet);
+    const detailCalcul = dixPlusFavorable
+      ? `${euro(totalNet)} × 10 %${(joursEnf > 0 || joursFract > 0) ? ' (avec prorata j. supp.)' : ''}`
+      : `${joursRestants} j ÷ 6 × ${num(heures)} h × ${euro(tauxNet)}`;
+
     g('cp31-res-direct').innerHTML = `
       <div style="font-weight:700;color:var(--primary);margin-bottom:8px">
-        🏆 Méthode la plus favorable pour l'assistante maternelle : ${methode}
+        🏆 Méthode la plus avantageuse retenue : ${methode}
       </div>
       <div class="res-duo">
-        <div><small>1. Maintien de salaire</small><div class="big" style="font-size:1.35rem;color:${!dixPlusFavorable ? 'var(--ok)' : 'var(--muted)'}">${euro(maintienNet)} net</div><span style="font-size:.82rem;color:var(--muted)">(${euro(maintienBrut)} brut)</span></div>
-        <div><small>2. Règle des 10 %</small><div class="big" style="font-size:1.35rem;color:${dixPlusFavorable ? 'var(--ok)' : 'var(--muted)'}">${euro(dixRestantNet)} net</div><span style="font-size:.82rem;color:var(--muted)">(${euro(dixRestantBrut)} brut)</span></div>
-        <div><small>Montant retenu</small><div class="big" style="font-size:1.35rem">${euro(retenuNet)} net</div><span style="font-size:.82rem;color:var(--muted)">${estComplete ? (dixPlusFavorable ? 'Dont complément dû : ' + euro(complementNet) + ' net' : 'Inclus dans la mensualisation') : 'Versé en + du salaire'}</span></div>
+        <div>
+          <small>Indemnité retenue (Net estimé)</small>
+          <div class="big">${euro(retenuNet)}</div>
+        </div>
+        <div>
+          <small>Équivalent Brut</small>
+          <div class="big">${euro(retenuBrut)}</div>
+        </div>
+        <div>
+          <small>Valeur / jour ouvrable</small>
+          <div class="big" style="font-size:1.35rem">${euro(valJourRetenuNet)}</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:.9rem;color:var(--muted)">
+        Calcul appliqué : ${detailCalcul} · ${estComplete ? (dixPlusFavorable ? 'Complément dû : <strong>' + euro(complementNet) + ' net</strong>' : 'Inclus dans la mensualisation lors de la prise') : 'Versé en plus du salaire mensuel'}
       </div>
     `;
   }
@@ -3266,14 +3225,18 @@ function majCalculCP31Mai(){
     const complementNet  = Math.max(0, dixRestantNet - maintienNet);
     const complementBrut = Math.max(0, dixRestantBrut - maintienBrut);
     texteVersement = dixPlusFavorable
-      ? `<strong>Contrat en année complète (52 semaines) :</strong> les congés sont maintenus dans le salaire mensuel au moment de leur prise. La règle du 10 % étant plus favorable que le maintien de salaire, un <strong>complément d'indemnité de ${euro(complementNet)} net</strong> (env. ${euro(complementBrut)} brut) est dû (à verser sur la paie de juin ou au prorata lors de la prise).`
-      : `<strong>Contrat en année complète (52 semaines) :</strong> le maintien de salaire étant le plus favorable, les congés payés sont intégralement assurés par le maintien du salaire mensuel de base au moment de leur prise (aucun complément à ajouter).`;
+      ? `<strong>Contrat en année complète (52 semaines) :</strong> les congés sont maintenus dans le salaire mensuel au moment de leur prise. La règle du 10 % étant la plus avantageuse, un <strong>complément d'indemnité de ${euro(complementNet)} net</strong> (env. ${euro(complementBrut)} brut) est dû (à verser sur la paie de juin ou au prorata lors de la prise).`
+      : `<strong>Contrat en année complète (52 semaines) :</strong> le maintien de salaire étant le plus avantageux, les congés payés sont intégralement assurés par le maintien du salaire mensuel de base au moment de leur prise (aucun complément à ajouter).`;
   } else {
     const mod = c.modaliteCP || 'À préciser selon le contrat';
     texteVersement = `<strong>Contrat en année incomplète (${esc(c.semaines)} semaines) :</strong> l'indemnité de <strong>${euro(retenuNet)} net</strong> (env. ${euro(retenuBrut)} brut) s'ajoute au salaire mensuel selon la modalité prévue au contrat : <strong>${esc(mod)}</strong>.<br>
     <small>• En une fois en juin ou lors du congé principal : versement de <strong>${euro(retenuNet)} net</strong> en plus du salaire mensuel.<br>
     • Au fur et à mesure de la prise : <strong>${euro(valJourRetenuNet)} net / jour ouvrable posé</strong> (env. ${euro(valJourRetenuBrut)} brut/j).</small>`;
   }
+
+  const formuleRetenue = dixPlusFavorable
+    ? `${euro(totalNet)} × 10 %${(joursEnf > 0 || joursFract > 0) ? ' (avec prorata supp.)' : ''}${joursAntic > 0 ? ' au prorata des j. restants' : ''}`
+    : `${joursRestants} j ÷ 6 × ${num(heures)} h × ${euro(tauxNet)}`;
 
   g('cp31-apercu-doc').innerHTML = `
     <div class="a7-entete">
@@ -3294,28 +3257,16 @@ function majCalculCP31Mai(){
 
     <table>
       <tr>
-        <th>Comparaison des 2 méthodes (CCN IDCC 3239)</th>
+        <th>Méthode la plus favorable retenue (après comparaison Maintien / 10 %)</th>
         <th>Total Net (estimé)</th>
         <th>Total Brut (estimé)</th>
         <th>Valeur / jour ouvrable</th>
       </tr>
-      <tr style="${!dixPlusFavorable ? 'background:#f9fffc;font-weight:600' : ''}">
-        <td>1. Maintien de salaire (${joursRestants} j ÷ 6 × ${num(heures)} h × ${euro(tauxNet)})</td>
-        <td>${euro(maintienNet)}</td>
-        <td>${euro(maintienBrut)}</td>
-        <td>${euro(valJourMaintienNet)} net <small>(${euro(valJourMaintienBrut)} brut)</small></td>
-      </tr>
-      <tr style="${dixPlusFavorable ? 'background:#f9fffc;font-weight:600' : ''}">
-        <td>2. Règle du dixième (${euro(totalNet)} × 10 %${(joursEnf > 0 || joursFract > 0) ? ' avec prorata supp.' : ''}${joursAntic > 0 ? ' au prorata des j. restants' : ''})</td>
-        <td>${euro(dixRestantNet)}</td>
-        <td>${euro(dixRestantBrut)}</td>
-        <td>${euro(valJourDixNet)} net <small>(${euro(valJourDixBrut)} brut)</small></td>
-      </tr>
       <tr style="background:#f0faf6;font-weight:700">
-        <td>🏆 MÉTHODE LA PLUS FAVORABLE : ${methode.toUpperCase()}</td>
+        <td>🏆 ${methode.toUpperCase()}<br><small style="font-weight:400;color:#636e72">Calcul : ${formuleRetenue}</small></td>
         <td>${euro(retenuNet)}</td>
         <td>${euro(retenuBrut)}</td>
-        <td>${euro(valJourRetenuNet)} net / j</td>
+        <td>${euro(valJourRetenuNet)} net / j<br><small style="font-weight:400">(${euro(valJourRetenuBrut)} brut/j)</small></td>
       </tr>
     </table>
 
