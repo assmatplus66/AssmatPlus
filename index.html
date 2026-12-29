@@ -2464,7 +2464,28 @@ function chargerMoisA7(){
   const id = g('form-a7').dataset.id;
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
-  const lignes = genererLignesMoisA7(c, g('a7-mois-pick').value);
+
+  const moisStr = g('a7-mois-pick').value;
+  const [anneeMois, numMois] = moisStr.split('-').map(Number);
+  const histo = c.histoMois || {};
+  const sauveMois = histo[moisStr] || null;
+
+  if (sauveMois && sauveMois.entDef !== undefined && g('a7-ent-def')) g('a7-ent-def').value = sauveMois.entDef;
+  if (sauveMois && sauveMois.repDef !== undefined && g('a7-rep-def')) g('a7-rep-def').value = sauveMois.repDef;
+
+  const lignes = genererLignesMoisA7(c, moisStr);
+  if (sauveMois && Array.isArray(sauveMois.lignes) && sauveMois.lignes.length === lignes.length) {
+    lignes.forEach((l, i) => {
+      const s = sauveMois.lignes[i];
+      if (!s) return;
+      l.statut    = s.statut ?? l.statut;
+      l.heures    = s.heures ?? l.heures;
+      l.entretien = s.entretien ?? l.entretien;
+      l.repas     = s.repas ?? l.repas;
+      l.horaire   = s.horaire ?? l.horaire;
+      l.delta     = s.delta ?? 0;
+    });
+  }
 
   const opts = `
     <option value="1">1 (Présent)</option>
@@ -2476,10 +2497,6 @@ function chargerMoisA7(){
     <option value="cp">Congés payés</option>
     <option value="repos">Repos / Non prévu</option>
   `;
-
-  const moisStr = g('a7-mois-pick').value;
-  const [anneeMois, numMois] = moisStr.split('-').map(Number);
-  const histo = c.histoMois || {};
 
   // 1. Cumul maladie sur l'année contractuelle (remise à zéro à la date anniversaire)
   let debMois = 1, debJour = 1, anneeDeb = anneeMois;
@@ -2517,7 +2534,7 @@ function chargerMoisA7(){
   });
   if (g('a7-ouvrables-ant')) g('a7-ouvrables-ant').value = ouvrablesAnt;
 
-  // 3. Solde CP N-1 (avec bascule automatique au 1er juin) et régularisation
+  // 3. Solde CP N-1 (report automatique du mois précédent ou bascule au 1er juin) et régularisation
   const cleDebN1 = (anneeRefCP - 1) + '-06';
   const cleFinN1 = anneeRefCP + '-05';
   let ouvrablesN1 = 0;
@@ -2526,37 +2543,20 @@ function chargerMoisA7(){
   });
   const acquisN1Auto = Math.min(30, Math.ceil(Math.floor(ouvrablesN1 / 24) * 2.5));
 
-  // Jours N-1 déjà posés sur la période en cours (avant ce mois)
-  let prisAvantN1 = 0;
-  Object.keys(histo).forEach(k => {
-    if (k >= cleDebutCP && k < moisStr) prisAvantN1 += (parseFloat(histo[k].cpPris) || 0);
-  });
-  const soldeN1Auto = Math.max(0, acquisN1Auto - prisAvantN1);
+  const moisPrec = Object.keys(histo).filter(k => k < moisStr).sort();
+  const dernierCle = moisPrec.length ? moisPrec[moisPrec.length - 1] : null;
+  const dernier = dernierCle ? histo[dernierCle] : null;
 
-  if (histo[moisStr]) {
-    const sauveAcquis = parseFloat(histo[moisStr].cpAcquis) || 0;
-    const sauvePris   = parseFloat(histo[moisStr].cpPris) || 0;
-    // Si ce mois avait été enregistré à 0 ou avec l'ancien calcul non arrondi (.5) avant la mise à jour, on applique la bascule arrondie
-    const besoinMajAuto = (sauveAcquis === 0 && sauvePris === 0 && soldeN1Auto > 0)
-      || (sauveAcquis % 1 !== 0 && Math.ceil(sauveAcquis) === soldeN1Auto);
-    g('a7-cp-acquis').value = besoinMajAuto ? soldeN1Auto : sauveAcquis;
-    g('a7-cp-pris').value   = sauvePris;
-    g('a7-regul').value     = histo[moisStr].regul ?? 0;
-  } else {
-    const moisPrec = Object.keys(histo).filter(k => k < moisStr).sort();
-    if (moisPrec.length) {
-      const dernierCle = moisPrec[moisPrec.length - 1];
-      const dernier = histo[dernierCle];
-      const soldePrec = parseFloat(dernier.cpSolde) || 0;
-      g('a7-cp-acquis').value = (dernierCle >= cleDebutCP && (soldePrec > 0 || (parseFloat(dernier.cpPris) || 0) > 0))
-        ? soldePrec
-        : soldeN1Auto;
-      g('a7-regul').value = dernier.regul ?? 0;
-    } else {
-      g('a7-cp-acquis').value = soldeN1Auto;
-    }
-    g('a7-cp-pris').value = 0;
+  let soldeReporte = acquisN1Auto;
+  if (dernier && dernierCle >= cleDebutCP) {
+    const soldePrec = parseFloat(dernier.cpSolde) || 0;
+    const acquisPrec = parseFloat(dernier.cpAcquis) || 0;
+    if (acquisPrec > 0 || soldePrec > 0) soldeReporte = soldePrec;
   }
+
+  g('a7-cp-acquis').value = soldeReporte;
+  g('a7-cp-pris').value   = sauveMois ? (sauveMois.cpPris ?? 0) : 0;
+  g('a7-regul').value     = sauveMois ? (sauveMois.regul ?? 0) : (dernier ? (dernier.regul ?? 0) : 0);
 
   let html = '<tr><th>Jour</th><th>Date</th><th>Accueil</th><th>Heures</th><th>Entretien (€)</th><th>Repas (€)</th><th>Horaire / Note</th><th>+/- (h)</th></tr>';
   lignes.forEach((l, i) => {
@@ -2565,10 +2565,10 @@ function chargerMoisA7(){
       <td>${l.dateTxt}</td>
       <td><select data-f="statut" onchange="majLigneA7(${i})">${opts.replace(`value="${l.statut}"`, `value="${l.statut}" selected`)}</select></td>
       <td><input type="number" data-f="h" step="0.25" value="${l.heures}" oninput="recalculerHeuresA7()" style="width:65px"></td>
-      <td><input type="number" data-f="ent" step="0.01" value="${l.entretien.toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
-      <td><input type="number" data-f="rep" step="0.01" value="${l.repas.toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
+      <td><input type="number" data-f="ent" step="0.01" value="${parseFloat(l.entretien).toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
+      <td><input type="number" data-f="rep" step="0.01" value="${parseFloat(l.repas).toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
       <td><input type="text" data-f="hor" value="${esc(l.horaire)}" oninput="majAnnexe7()"></td>
-      <td><input type="number" data-f="delta" step="0.25" value="0" oninput="recalculerHeuresA7()" style="width:62px"></td>
+      <td><input type="number" data-f="delta" step="0.25" value="${l.delta || 0}" oninput="recalculerHeuresA7()" style="width:62px"></td>
     </tr>`;
   });
   g('a7-jours-table').innerHTML = html;
@@ -2582,8 +2582,19 @@ async function sauverMoisA7(){
 
   const moisStr = g('a7-mois-pick').value;
   let nbMaladieMois = 0;
+  const lignesSauve = [];
+
   g('a7-jours-table').querySelectorAll('tr[data-idx]').forEach(tr => {
-    if (tr.querySelector('[data-f="statut"]').value === 'abs_maladie_enfant') nbMaladieMois++;
+    const st = tr.querySelector('[data-f="statut"]').value;
+    if (st === 'abs_maladie_enfant') nbMaladieMois++;
+    lignesSauve.push({
+      statut: st,
+      heures: parseFloat(tr.querySelector('[data-f="h"]').value) || 0,
+      entretien: parseFloat(tr.querySelector('[data-f="ent"]').value) || 0,
+      repas: parseFloat(tr.querySelector('[data-f="rep"]').value) || 0,
+      horaire: tr.querySelector('[data-f="hor"]').value,
+      delta: parseFloat(tr.querySelector('[data-f="delta"]').value) || 0
+    });
   });
 
   const cpAcquis      = parseFloat(g('a7-cp-acquis').value) || 0;
@@ -2598,7 +2609,10 @@ async function sauverMoisA7(){
     cpAcquis,
     cpPris,
     cpSolde: Math.max(0, cpAcquis - cpPris),
-    regul
+    regul,
+    entDef: g('a7-ent-def') ? g('a7-ent-def').value : undefined,
+    repDef: g('a7-rep-def') ? g('a7-rep-def').value : undefined,
+    lignes: lignesSauve
   };
 
   if (utilisateurActuel && sb) {
@@ -2614,7 +2628,7 @@ async function sauverMoisA7(){
   }
 
   if (g('a7-save-ok')) {
-    g('a7-save-ok').textContent = '✔️ Compteurs enregistrés pour ce mois !';
+    g('a7-save-ok').textContent = '✔️ Relevé et compteurs enregistrés pour ce mois !';
     setTimeout(() => { if (g('a7-save-ok')) g('a7-save-ok').textContent = ''; }, 3500);
   }
 }
