@@ -2339,8 +2339,8 @@ function genererLignesMoisA7(c, moisStr){
   const nbJours = new Date(annee, mois, 0).getDate();
   const joursSemContrat = Math.min(6, Math.max(1, parseInt(c.joursSemaine) || 4));
   const heuresJourDefaut = c.heures ? (parseFloat(c.heures) / joursSemContrat) : 10;
-  const entDefaut = c.entretien ? parseFloat(c.entretien) : 0;
-  const repDefaut = (c.repasOption || '1') !== '2' && c.repas ? parseFloat(c.repas) : 0;
+  const entDefaut = g('a7-ent-def') ? (parseFloat(g('a7-ent-def').value) || 0) : (c.entretien ? parseFloat(c.entretien) : 0);
+  const repDefaut = g('a7-rep-def') ? (parseFloat(g('a7-rep-def').value) || 0) : ((c.repasOption || '1') !== '2' && c.repas ? parseFloat(c.repas) : 0);
   const nomsJours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 
   const lignes = [];
@@ -2373,6 +2373,8 @@ function imprimerAnnexe7(id){
   const joursSem = c.joursSemaine ? parseFloat(c.joursSemaine) : 4;
   const joursMoy = Math.round(joursSem * 52 / 12);
   const datePaiementDefaut = new Date(now.getFullYear(), now.getMonth() + 1, 5).toISOString().slice(0, 10);
+  const entDefVal = c.entretien ? parseFloat(c.entretien).toFixed(2) : '0.00';
+  const repDefVal = ((c.repasOption || '1') !== '2' && c.repas) ? parseFloat(c.repas).toFixed(2) : '0.00';
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
@@ -2396,7 +2398,18 @@ function imprimerAnnexe7(id){
         </div>
       </div>
 
-      <details open style="margin-bottom:18px">
+      <div class="grid" style="margin-bottom:14px">
+        <div>
+          <label for="a7-ent-def">Indemnité d'entretien / jour (€)</label>
+          <input type="number" id="a7-ent-def" step="0.01" min="0" value="${entDefVal}" oninput="majIndemnitesDefautA7()">
+        </div>
+        <div>
+          <label for="a7-rep-def">Indemnité de repas / jour (€)</label>
+          <input type="number" id="a7-rep-def" step="0.01" min="0" value="${repDefVal}" oninput="majIndemnitesDefautA7()">
+        </div>
+      </div>
+	  
+	  <details open style="margin-bottom:18px">
         <summary>📆 Tableau journalier du mois (modifier les absences, heures ou indemnités)</summary>
         <div style="overflow-x:auto;margin-top:10px;max-height:360px;overflow-y:auto">
           <table class="adapt-form-table" id="a7-jours-table"></table>
@@ -2605,6 +2618,20 @@ async function sauverMoisA7(){
   }
 }
 
+function majIndemnitesDefautA7(){
+  const entDef = (parseFloat(g('a7-ent-def')?.value) || 0).toFixed(2);
+  const repDef = (parseFloat(g('a7-rep-def')?.value) || 0).toFixed(2);
+  g('a7-jours-table').querySelectorAll('tr[data-idx]').forEach(tr => {
+    const st = tr.querySelector('[data-f="statut"]').value;
+    const h = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
+    if (st === '1' && h > 0) {
+      tr.querySelector('[data-f="ent"]').value = entDef;
+      tr.querySelector('[data-f="rep"]').value = repDef;
+    }
+  });
+  majAnnexe7();
+}
+
 function majLigneA7(i){
   const tr = g('a7-jours-table').querySelector(`tr[data-idx="${i}"]`);
   const st = tr.querySelector('[data-f="statut"]').value;
@@ -2624,10 +2651,8 @@ function majLigneA7(i){
     tr.querySelector('[data-f="ent"]').value = '0.00';
     tr.querySelector('[data-f="rep"]').value = '0.00';
   } else if (st === '1') {
-    const idC = g('form-a7').dataset.id;
-    const ctr = lireContrats().find(x => x.id === idC) || {};
-    const entDef = ctr.entretien ? parseFloat(ctr.entretien) : 0;
-    const repDef = (ctr.repasOption || '1') !== '2' && ctr.repas ? parseFloat(ctr.repas) : 0;
+    const entDef = parseFloat(g('a7-ent-def')?.value) || 0;
+    const repDef = parseFloat(g('a7-rep-def')?.value) || 0;
     tr.querySelector('[data-f="h"]').value = prev;
     tr.querySelector('[data-f="ent"]').value = entDef.toFixed(2);
     tr.querySelector('[data-f="rep"]').value = repDef.toFixed(2);
