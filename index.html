@@ -2406,6 +2406,7 @@ function imprimerAnnexe7(id){
       <h4 style="margin-bottom:12px">2. Éléments de paie, congés payés &amp; déclaration Pajemploi</h4>
       <div class="grid">
         <div><label for="a7-base">Salaire net de base (€)</label><input type="number" id="a7-base" step="0.01" value="${r.salaireNet.toFixed(2)}" oninput="majAnnexe7()"></div>
+		<div><label for="a7-deduc">Déductions absences (€ net)</label><input type="number" id="a7-deduc" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-hc-net">Heures complémentaires en net (€)</label><input type="number" id="a7-hc-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
 		<div><label for="a7-hmaj-net">Heures majorées en net (€)</label><input type="number" id="a7-hmaj-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-exo">Exonération cotisations (€)</label><input type="number" id="a7-exo" step="0.01" value="0" oninput="majAnnexe7()"></div>
@@ -2437,9 +2438,10 @@ function chargerMoisA7(){
 
   const opts = `
     <option value="1">1 (Présent)</option>
+    <option value="abs_maladie_enfant">Abs. maladie enfant (certif.)</option>
+    <option value="abs_impr_enfant">Abs. imprévue enfant (payée)</option>
+    <option value="abs_assmat">Abs. assmat (déduite)</option>
     <option value="abs_prev_assmat">Abs. prévue assmat</option>
-    <option value="abs_impr_enfant">Abs. imprévue enfant</option>
-    <option value="abs_assmat">Abs. assmat</option>
     <option value="ferie">Jour férié</option>
     <option value="cp">Congés payés</option>
     <option value="repos">Repos / Non prévu</option>
@@ -2465,16 +2467,26 @@ function chargerMoisA7(){
 function majLigneA7(i){
   const tr = g('a7-jours-table').querySelector(`tr[data-idx="${i}"]`);
   const st = tr.querySelector('[data-f="statut"]').value;
-  if (st === 'abs_prev_assmat' || st === 'abs_assmat' || st === 'cp' || st === 'repos' || st === 'ferie') {
-    if (st === 'abs_prev_assmat' || st === 'abs_assmat' || st === 'repos') tr.querySelector('[data-f="h"]').value = 0;
+  const prev = parseFloat(tr.dataset.prev) || 0;
+
+  if (st === 'abs_maladie_enfant' || st === 'abs_assmat' || st === 'abs_prev_assmat' || st === 'repos') {
+    tr.querySelector('[data-f="h"]').value = 0;
     tr.querySelector('[data-f="ent"]').value = '0.00';
     tr.querySelector('[data-f="rep"]').value = '0.00';
-    if (st === 'abs_prev_assmat') tr.querySelector('[data-f="hor"]').value = 'Abs. prévue assmat';
-    if (st === 'abs_assmat') tr.querySelector('[data-f="hor"]').value = 'Abs. assmat';
-    if (st === 'abs_impr_enfant') tr.querySelector('[data-f="hor"]').value = 'Abs. imprévue enfant';
-    if (st === 'ferie') tr.querySelector('[data-f="hor"]').value = 'Jour férié';
-    if (st === 'cp') tr.querySelector('[data-f="hor"]').value = 'Congés payés';
+  } else if (st === 'abs_impr_enfant' || st === 'cp' || st === 'ferie') {
+    tr.querySelector('[data-f="ent"]').value = '0.00';
+    tr.querySelector('[data-f="rep"]').value = '0.00';
+  } else if (st === '1') {
+    tr.querySelector('[data-f="h"]').value = prev;
   }
+
+  if (st === 'abs_maladie_enfant') tr.querySelector('[data-f="hor"]').value = 'Abs. maladie enfant (certif.)';
+  if (st === 'abs_impr_enfant')    tr.querySelector('[data-f="hor"]').value = 'Abs. imprévue enfant';
+  if (st === 'abs_assmat')         tr.querySelector('[data-f="hor"]').value = 'Abs. assmat';
+  if (st === 'abs_prev_assmat')    tr.querySelector('[data-f="hor"]').value = 'Abs. prévue assmat';
+  if (st === 'ferie')              tr.querySelector('[data-f="hor"]').value = 'Jour férié';
+  if (st === 'cp')                 tr.querySelector('[data-f="hor"]').value = 'Congés payés';
+
   recalculerHeuresA7();
 }
 
@@ -2487,14 +2499,24 @@ function recalculerHeuresA7(){
   const tNet = tauxNetContrat(c);
   const majPct = parseFloat(c.maj) || 10;
   const tMajNet = tNet * (1 + majPct / 100);
+  const base = parseFloat(g('a7-base').value) || 0;
 
   let hSem = 0, hPrevuesSem = 0, nbJoursSem = 0, totHC = 0, totHM = 0;
+  let hPotentiellesMois = 0, hAbsenceDeductibles = 0;
+
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
 
   trs.forEach((tr, idx) => {
+    const st = tr.querySelector('[data-f="statut"]').value;
     const h = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
     const delta = parseFloat(tr.querySelector('[data-f="delta"]').value) || 0;
     const prev = parseFloat(tr.dataset.prev) || 0;
+
+    // Calcul des heures potentielles et des heures d'absence déductibles (en heures, art. 111 CCN)
+    hPotentiellesMois += prev;
+    if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
+      hAbsenceDeductibles += Math.max(0, prev - h);
+    }
 
     hSem += Math.max(0, h + delta);
     hPrevuesSem += prev;
@@ -2504,7 +2526,6 @@ function recalculerHeuresA7(){
     const estDernierJour = (idx === trs.length - 1);
 
     if (estDimanche || estDernierJour) {
-      // Si la semaine est à cheval sur 2 mois (< 7 jours), on complète avec les jours hors mois
       const hSemComplete = (nbJoursSem < 7 && hContrat > hPrevuesSem)
         ? hSem + (hContrat - hPrevuesSem)
         : hSem;
@@ -2517,6 +2538,12 @@ function recalculerHeuresA7(){
     }
   });
 
+  // Retenue Cour de cassation en heures : (Salaire mensualisé × Heures d'absence) ÷ Heures potentielles du mois
+  const retenue = (hPotentiellesMois > 0 && hAbsenceDeductibles > 0)
+    ? (base * hAbsenceDeductibles / hPotentiellesMois)
+    : 0;
+
+  g('a7-deduc').value = retenue.toFixed(2);
   g('a7-hc-nb').value = totHC;
   g('a7-hc-net').value = (totHC * tNet).toFixed(2);
   g('a7-hmaj-net').value = (totHM * tMajNet).toFixed(2);
@@ -2537,9 +2564,10 @@ function majAnnexe7(){
 
   const libStatuts = {
     '1': '1',
-    'abs_prev_assmat': '<span style="color:#b7791f">Abs. prévue assmat</span>',
+    'abs_prev_assmat': '<span style="color:#b7791f">Abs. prévue assmat</span>'
+	'abs_assmat': '<span style="color:#e17055">Abs. assmat</span>',,
     'abs_impr_enfant': '<span style="color:#b7791f">Abs. imprévue enfant</span>',
-    'abs_assmat': '<span style="color:#e17055">Abs. assmat</span>',
+	'abs_maladie_enfant': '<span style="color:#e17055">Abs. maladie enfant</span>',
     'ferie': 'Férié',
     'cp': 'CP',
     'repos': ''
@@ -2561,7 +2589,7 @@ function majAnnexe7(){
     const estWk = tr.dataset.wk === '1';
     const estSam = tr.dataset.sam === '1';
 
-    if (st === '1' || st === 'abs_impr_enfant') totJours += (h > 0 ? 1 : 0);
+    if (st === '1' && h > 0) totJours += 1;
     totH += h; totEnt += ent; totRep += rep; totDelta += delta;
     hSemaine += Math.max(0, h + delta);
 
@@ -2583,12 +2611,13 @@ function majAnnexe7(){
   });
 
   const base = v('a7-base');
+  const deduc = v('a7-deduc');
   const hcNet = v('a7-hc-net');
   const hMajNet = v('a7-hmaj-net');
   const exo = v('a7-exo');
-  const salaireNetTotal = base + hcNet + hMajNet + exo;
+  const salaireNetTotal = Math.max(0, base - deduc) + hcNet + hMajNet + exo;
   const netAPayer = salaireNetTotal + totEnt + totRep;
-  const netPajemploi = base + hcNet + hMajNet;
+  const netPajemploi = Math.max(0, base - deduc) + hcNet + hMajNet;
 
   const cpAcquis = v('a7-cp-acquis');
   const cpPris = v('a7-cp-pris');
@@ -2634,6 +2663,7 @@ function majAnnexe7(){
         <div class="a7-bloc-titre">💶 Récapitulatif de la paie</div>
         <table>
           <tr><td>Salaire net de base</td><td style="text-align:right">${euro(base)}</td></tr>
+		  <tr><td>Déductions absences (Cour de cassation)</td><td style="text-align:right">${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
           <tr><td>Heures complémentaires en net</td><td style="text-align:right">${euro(hcNet)}</td></tr>
           <tr><td>Heures majorées en net</td><td style="text-align:right">${euro(hMajNet)}</td></tr>
 		  <tr><td>Heures majorées en net</td><td style="text-align:right">${euro(hMajNet)}</td></tr>
