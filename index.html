@@ -822,11 +822,11 @@
         <div>
           <label for="cmg-enfants">Nombre d'enfants à charge</label>
           <select id="cmg-enfants" onchange="calcCMG()">
-            <option value="0.000619">1 enfant (taux 0,0619 %)</option>
-            <option value="0.000516">2 enfants (taux 0,0516 %)</option>
-            <option value="0.000413">3 enfants (taux 0,0413 %)</option>
-            <option value="0.000310">4 à 7 enfants (taux 0,0310 %)</option>
-            <option value="0.000206">8 enfants ou plus (taux 0,0206 %)</option>
+            <option value="1">1 enfant (taux 0,0619 %)</option>
+            <option value="2">2 enfants (taux 0,0516 %)</option>
+            <option value="3">3 enfants (taux 0,0413 %)</option>
+            <option value="4">4 à 7 enfants (taux 0,0310 %)</option>
+            <option value="8">8 enfants ou plus (taux 0,0206 %)</option>
           </select>
         </div>
       </div>
@@ -1469,6 +1469,13 @@
 		<div><label for="adm-entretien">Indemnité entretien min. (€/jour)</label><input type="number" id="adm-entretien" step="0.01"></div>
 		<div><label for="adm-cmg-ref">CMG : Coût horaire de référence (€)</label><input type="number" id="adm-cmg-ref" step="0.01"></div>
         <div><label for="adm-cmg-plafond">CMG : Plafond horaire max (€)</label><input type="number" id="adm-cmg-plafond" step="0.01"></div>
+        <div><label for="adm-cmg-rev-min">CMG : Plancher revenu mensuel (€)</label><input type="number" id="adm-cmg-rev-min" step="0.01"></div>
+        <div><label for="adm-cmg-rev-max">CMG : Plafond revenu mensuel (€)</label><input type="number" id="adm-cmg-rev-max" step="1"></div>
+        <div><label for="adm-cmg-t1">CMG : Taux d'effort 1 enfant (%)</label><input type="number" id="adm-cmg-t1" step="0.0001"></div>
+        <div><label for="adm-cmg-t2">CMG : Taux d'effort 2 enfants (%)</label><input type="number" id="adm-cmg-t2" step="0.0001"></div>
+        <div><label for="adm-cmg-t3">CMG : Taux d'effort 3 enfants (%)</label><input type="number" id="adm-cmg-t3" step="0.0001"></div>
+        <div><label for="adm-cmg-t4">CMG : Taux d'effort 4 à 7 enfants (%)</label><input type="number" id="adm-cmg-t4" step="0.0001"></div>
+        <div><label for="adm-cmg-t8">CMG : Taux d'effort 8 enfants et + (%)</label><input type="number" id="adm-cmg-t8" step="0.0001"></div>
 	  </div>
       <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <button type="button" class="btn" onclick="sauverConfigAdmin()">💾 Enregistrer les taux</button>
@@ -2461,6 +2468,9 @@ let TAUX_MIN_ASSMAT = 0.281 * SMIC_HORAIRE; // Salaire horaire minimum par enfan
 let COEFF_NET = 0.7812;             // Conversion indicative brut -> net (hors Alsace-Moselle)
 let CMG_REF = 4.91;
 let CMG_PLAFOND = 8.09;
+let CMG_REV_MIN = 814.02;
+let CMG_REV_MAX = 8500;
+let CMG_TAUX = { 1: 0.0619, 2: 0.0516, 3: 0.0413, 4: 0.0310, 8: 0.0206 };
 let ENTRETIEN_MIN = 2.65;
 let modeUnite = 'brut';
 
@@ -2725,7 +2735,8 @@ function calcCMG(){
   const joursSem  = parseFloat(g('cmg-jours').value) || 4;
   const indemniteJour = parseFloat(g('cmg-indemnites').value) || 0;
   const revenuBrut = parseFloat(g('cmg-revenu').value) || 0;
-  const tauxEffort = parseFloat(g('cmg-enfants').value) || 0.000619;
+  const cleEnfant = g('cmg-enfants').value || '1';
+  const tauxEffort = (CMG_TAUX[cleEnfant] || 0.0619) / 100;
 
   if (!heuresSem || !semaines || !joursSem) {
     return erreur('r-cmg', 'Merci de renseigner les heures, les semaines et les jours par semaine.');
@@ -2751,7 +2762,7 @@ function calcCMG(){
   const coutMensuelRetenu = coutHoraireRetenu * heuresMois;
 
   // Bornage du revenu mensuel (814,02 € à 8 500 €)
-  const revenuBorne = Math.min(8500, Math.max(814.02, revenuBrut));
+  const revenuBorne = Math.min(CMG_REV_MAX, Math.max(CMG_REV_MIN, revenuBrut));
 
   // Formule officielle CMG linéaire
   const coeffCMG = Math.max(0, 1 - (revenuBorne * tauxEffort / CMG_REF));
@@ -3213,6 +3224,31 @@ async function chargerConfigSupabase(){
 	if (data.entretien_min) ENTRETIEN_MIN = parseFloat(data.entretien_min);
 	if (data.cmg_ref) CMG_REF = parseFloat(data.cmg_ref);
 	if (data.cmg_plafond) CMG_PLAFOND = parseFloat(data.cmg_plafond);
+	if (data.cmg_rev_min) CMG_REV_MIN = parseFloat(data.cmg_rev_min);
+    if (data.cmg_rev_max) CMG_REV_MAX = parseFloat(data.cmg_rev_max);
+    if (data.cmg_taux_1)  CMG_TAUX[1] = parseFloat(data.cmg_taux_1);
+    if (data.cmg_taux_2)  CMG_TAUX[2] = parseFloat(data.cmg_taux_2);
+    if (data.cmg_taux_3)  CMG_TAUX[3] = parseFloat(data.cmg_taux_3);
+    if (data.cmg_taux_4)  CMG_TAUX[4] = parseFloat(data.cmg_taux_4);
+    if (data.cmg_taux_8)  CMG_TAUX[8] = parseFloat(data.cmg_taux_8);
+
+    // Met à jour l'affichage des taux dans la liste déroulante du simulateur
+    const sel = g('cmg-enfants');
+    if (sel) {
+      const noms = { 1:'1 enfant', 2:'2 enfants', 3:'3 enfants', 4:'4 à 7 enfants', 8:'8 enfants ou plus' };
+      Array.from(sel.options).forEach(opt => {
+        opt.textContent = `${noms[opt.value]} (taux ${num(CMG_TAUX[opt.value], 4)} %)`;
+      });
+    }
+    calcCMG();
+Dans chargerDonneesAdmin() (faites Ctrl + F sur g('adm-cmg-plafond').value), ajoutez juste en dessous :
+    if (g('adm-cmg-rev-min')) g('adm-cmg-rev-min').value = cfg.cmg_rev_min || 814.02;
+    if (g('adm-cmg-rev-max')) g('adm-cmg-rev-max').value = cfg.cmg_rev_max || 8500;
+    if (g('adm-cmg-t1'))      g('adm-cmg-t1').value      = cfg.cmg_taux_1 || 0.0619;
+    if (g('adm-cmg-t2'))      g('adm-cmg-t2').value      = cfg.cmg_taux_2 || 0.0516;
+    if (g('adm-cmg-t3'))      g('adm-cmg-t3').value      = cfg.cmg_taux_3 || 0.0413;
+    if (g('adm-cmg-t4'))      g('adm-cmg-t4').value      = cfg.cmg_taux_4 || 0.0310;
+    if (g('adm-cmg-t8'))      g('adm-cmg-t8').value      = cfg.cmg_taux_8 || 0.0206;
   }
 }
 
@@ -3526,9 +3562,20 @@ async function sauverConfigAdmin(){
   const entretien = parseFloat(g('adm-entretien').value) || 2.65;
   const cmg_ref = parseFloat(g('adm-cmg-ref').value) || 4.91;
   const cmg_plafond = parseFloat(g('adm-cmg-plafond').value) || 8.09;
+  const cmg_rev_min = parseFloat(g('adm-cmg-rev-min').value) || 814.02;
+  const cmg_rev_max = parseFloat(g('adm-cmg-rev-max').value) || 8500;
+  const cmg_taux_1 = parseFloat(g('adm-cmg-t1').value) || 0.0619;
+  const cmg_taux_2 = parseFloat(g('adm-cmg-t2').value) || 0.0516;
+  const cmg_taux_3 = parseFloat(g('adm-cmg-t3').value) || 0.0413;
+  const cmg_taux_4 = parseFloat(g('adm-cmg-t4').value) || 0.0310;
+  const cmg_taux_8 = parseFloat(g('adm-cmg-t8').value) || 0.0206;
+
   const { error } = await sb.from('config').update({
-    smic_horaire: smic, coeff_net: coeff, reduc_hc: reduc, entretien_min: entretien, cmg_ref, cmg_plafond
+    smic_horaire: smic, coeff_net: coeff, reduc_hc: reduc, entretien_min: entretien,
+    cmg_ref, cmg_plafond, cmg_rev_min, cmg_rev_max,
+    cmg_taux_1, cmg_taux_2, cmg_taux_3, cmg_taux_4, cmg_taux_8
   }).eq('id', 1);
+
   if (error) return alert('Erreur : ' + error.message);
   await chargerConfigSupabase();
   g('adm-cfg-ok').textContent = '✔️ Enregistré !';
