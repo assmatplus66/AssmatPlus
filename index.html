@@ -2634,10 +2634,10 @@ function majLigneA7(i){
   if (st === 'ferie')              tr.querySelector('[data-f="hor"]').value = 'Jour férié';
   if (st === 'cp')                 tr.querySelector('[data-f="hor"]').value = 'Congés payés';
 
-  recalculerHeuresA7();
+  recalculerHeuresA7(true);
 }
 
-function recalculerHeuresA7(){
+function recalculerHeuresA7(majCP = false){
   const id = g('form-a7').dataset.id;
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
@@ -2651,7 +2651,7 @@ function recalculerHeuresA7(){
   let hSem = 0, hPrevuesSem = 0, nbJoursSem = 0, totHC = 0, totHM = 0;
   let hPotentiellesMois = 0, hAbsenceDeductibles = 0;
   let nbMaladieMois = 0;
-  let nbOuvrablesMois = 0;
+  let nbCPMois = 0;
 
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
 
@@ -2668,6 +2668,7 @@ function recalculerHeuresA7(){
     const estDimancheJour = (tr.children[0].textContent === 'Dim');
     const estJourDeduit = (st === 'abs_maladie_enfant' || st === 'abs_assmat' || st === 'abs_prev_assmat');
     if (!estDimancheJour && !estJourDeduit) nbOuvrablesMois++;
+	if (st === 'cp' && !estDimancheJour) nbCPMois++;
     if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
       if (st === 'abs_maladie_enfant') nbMaladieMois++;
 	  hAbsenceDeductibles += Math.max(0, prev - h);
@@ -2705,6 +2706,7 @@ function recalculerHeuresA7(){
     : 0;
 
   g('a7-deduc').value = retenue.toFixed(2);
+  if (majCP && g('a7-cp-pris')) g('a7-cp-pris').value = nbCPMois;
   if (g('a7-ouvrables')) g('a7-ouvrables').value = nbOuvrablesMois;
   g('a7-hc-nb').value = totHC;
   g('a7-hc-net').value = (totHC * tNet).toFixed(2);
