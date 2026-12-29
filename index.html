@@ -2512,12 +2512,19 @@ function chargerMoisA7(){
   });
   const acquisN1Auto = Math.min(30, Math.floor(ouvrablesN1 / 24) * 2.5);
 
+  // Jours N-1 déjà posés sur la période en cours (avant ce mois)
+  let prisAvantN1 = 0;
+  Object.keys(histo).forEach(k => {
+    if (k >= cleDebutCP && k < moisStr) prisAvantN1 += (parseFloat(histo[k].cpPris) || 0);
+  });
+  const soldeN1Auto = Math.max(0, acquisN1Auto - prisAvantN1);
+
   if (histo[moisStr]) {
     const sauveAcquis = parseFloat(histo[moisStr].cpAcquis) || 0;
     const sauvePris   = parseFloat(histo[moisStr].cpPris) || 0;
-    // Si juin avait été enregistré à 0 par erreur avant la mise à jour, on applique la bascule auto
-    g('a7-cp-acquis').value = (numMois === 6 && sauveAcquis === 0 && sauvePris === 0 && acquisN1Auto > 0)
-      ? acquisN1Auto
+    // Si ce mois avait été enregistré à 0 avant la mise à jour, on applique la bascule auto
+    g('a7-cp-acquis').value = (sauveAcquis === 0 && sauvePris === 0 && soldeN1Auto > 0)
+      ? soldeN1Auto
       : sauveAcquis;
     g('a7-cp-pris').value   = sauvePris;
     g('a7-regul').value     = histo[moisStr].regul ?? 0;
@@ -2526,10 +2533,13 @@ function chargerMoisA7(){
     if (moisPrec.length) {
       const dernierCle = moisPrec[moisPrec.length - 1];
       const dernier = histo[dernierCle];
-      g('a7-cp-acquis').value = (dernierCle >= cleDebutCP) ? (dernier.cpSolde ?? 0) : acquisN1Auto;
-      g('a7-regul').value     = dernier.regul ?? 0;
+      const soldePrec = parseFloat(dernier.cpSolde) || 0;
+      g('a7-cp-acquis').value = (dernierCle >= cleDebutCP && (soldePrec > 0 || (parseFloat(dernier.cpPris) || 0) > 0))
+        ? soldePrec
+        : soldeN1Auto;
+      g('a7-regul').value = dernier.regul ?? 0;
     } else {
-      g('a7-cp-acquis').value = acquisN1Auto;
+      g('a7-cp-acquis').value = soldeN1Auto;
     }
     g('a7-cp-pris').value = 0;
   }
