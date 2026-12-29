@@ -3241,14 +3241,6 @@ async function chargerConfigSupabase(){
       });
     }
     calcCMG();
-Dans chargerDonneesAdmin() (faites Ctrl + F sur g('adm-cmg-plafond').value), ajoutez juste en dessous :
-    if (g('adm-cmg-rev-min')) g('adm-cmg-rev-min').value = cfg.cmg_rev_min || 814.02;
-    if (g('adm-cmg-rev-max')) g('adm-cmg-rev-max').value = cfg.cmg_rev_max || 8500;
-    if (g('adm-cmg-t1'))      g('adm-cmg-t1').value      = cfg.cmg_taux_1 || 0.0619;
-    if (g('adm-cmg-t2'))      g('adm-cmg-t2').value      = cfg.cmg_taux_2 || 0.0516;
-    if (g('adm-cmg-t3'))      g('adm-cmg-t3').value      = cfg.cmg_taux_3 || 0.0413;
-    if (g('adm-cmg-t4'))      g('adm-cmg-t4').value      = cfg.cmg_taux_4 || 0.0310;
-    if (g('adm-cmg-t8'))      g('adm-cmg-t8').value      = cfg.cmg_taux_8 || 0.0206;
   }
 }
 
@@ -3503,6 +3495,13 @@ async function chargerDonneesAdmin(){
 	if (g('adm-entretien')) g('adm-entretien').value = cfg.entretien_min || 2.65;
 	if (g('adm-cmg-ref')) g('adm-cmg-ref').value = cfg.cmg_ref || 4.91;
 	if (g('adm-cmg-plafond')) g('adm-cmg-plafond').value = cfg.cmg_plafond || 8.09;
+	if (g('adm-cmg-rev-min')) g('adm-cmg-rev-min').value = cfg.cmg_rev_min || 814.02;
+    if (g('adm-cmg-rev-max')) g('adm-cmg-rev-max').value = cfg.cmg_rev_max || 8500;
+    if (g('adm-cmg-t1'))      g('adm-cmg-t1').value      = cfg.cmg_taux_1 || 0.0619;
+    if (g('adm-cmg-t2'))      g('adm-cmg-t2').value      = cfg.cmg_taux_2 || 0.0516;
+    if (g('adm-cmg-t3'))      g('adm-cmg-t3').value      = cfg.cmg_taux_3 || 0.0413;
+    if (g('adm-cmg-t4'))      g('adm-cmg-t4').value      = cfg.cmg_taux_4 || 0.0310;
+    if (g('adm-cmg-t8'))      g('adm-cmg-t8').value      = cfg.cmg_taux_8 || 0.0206;
   }
   afficherFichesAdmin(); afficherFaqAdmin(); afficherRevalorisationsAdmin();
 
