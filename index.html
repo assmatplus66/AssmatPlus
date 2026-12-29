@@ -3149,7 +3149,9 @@ function ouvrirCalculCP31Mai(id){
       </div>
     </div>
 
-    <div class="contrat-doc" id="cp31-apercu-doc"></div>
+    <div class="result show no-print" id="cp31-res-direct" style="margin-bottom:20px"></div>
+	
+	<div class="contrat-doc" id="cp31-apercu-doc"></div>
   `;
 
   g('cp31-methode').value = methDef;
@@ -3198,16 +3200,15 @@ function majCalculCP31Mai(){
   if (!c) return;
   const v = k => parseFloat(g(k).value) || 0;
 
-  const anneeFin   = parseInt(g('cp31-annee').value) || new Date().getFullYear();
+  const anneeFin    = parseInt(g('cp31-annee').value) || new Date().getFullYear();
   const estComplete = (c.type === 'complete');
-  const tauxNet    = v('cp31-taux');
-  const tauxBrut   = tauxNet / COEFF_NET;
-  const heures     = v('cp31-heures');
+  const tauxNet     = v('cp31-taux');
+  const tauxBrut    = tauxNet / COEFF_NET;
+  const heures      = v('cp31-heures');
 
   const joursBase  = Math.min(30, Math.ceil(v('cp31-jours')));
   const joursEnf   = v('cp31-enf');
   const joursFract = v('cp31-fract');
-  // Enfants à charge plafonnés à 30 j au total (art. 48.1.3.3 CCN)
   const joursAvecEnf = Math.min(30, joursBase + joursEnf);
   const joursTotalAcquis = joursAvecEnf + joursFract;
 
@@ -3217,7 +3218,7 @@ function majCalculCP31Mai(){
   const totalNet  = v('cp31-total-net');
   const totalBrut = totalNet / COEFF_NET;
 
-  // 1. Méthode du maintien de salaire (formule URSSAF/Pajemploi)
+  // 1. Méthode du maintien de salaire (URSSAF/Pajemploi)
   const maintienNet  = (joursRestants / 6) * heures * tauxNet;
   const maintienBrut = (joursRestants / 6) * heures * tauxBrut;
   const valJourMaintienNet  = joursRestants > 0 ? (maintienNet / joursRestants) : 0;
@@ -3234,12 +3235,30 @@ function majCalculCP31Mai(){
   const valJourDixBrut = joursRestants > 0 ? (dixRestantBrut / joursRestants) : 0;
 
   const dixPlusFavorable = dixRestantNet > maintienNet;
+  const egalite = Math.abs(dixRestantNet - maintienNet) < 0.01;
   const retenuNet  = Math.max(maintienNet, dixRestantNet);
   const retenuBrut = Math.max(maintienBrut, dixRestantBrut);
   const valJourRetenuNet  = joursRestants > 0 ? (retenuNet / joursRestants) : 0;
   const valJourRetenuBrut = joursRestants > 0 ? (retenuBrut / joursRestants) : 0;
-  const methode    = dixPlusFavorable ? 'Règle du dixième (10 %)' : 'Maintien de salaire';
-  const enfant     = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
+  const methode = egalite
+    ? 'Égalité (Maintien = 10 %)'
+    : (dixPlusFavorable ? 'Règle du dixième (10 %)' : 'Maintien de salaire');
+  const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
+
+  // Affichage immédiat dans le formulaire (comparatif + gagnant)
+  if (g('cp31-res-direct')) {
+    const complementNet = Math.max(0, dixRestantNet - maintienNet);
+    g('cp31-res-direct').innerHTML = `
+      <div style="font-weight:700;color:var(--primary);margin-bottom:8px">
+        🏆 Méthode la plus favorable pour l'assistante maternelle : ${methode}
+      </div>
+      <div class="res-duo">
+        <div><small>1. Maintien de salaire</small><div class="big" style="font-size:1.35rem;color:${!dixPlusFavorable ? 'var(--ok)' : 'var(--muted)'}">${euro(maintienNet)} net</div><span style="font-size:.82rem;color:var(--muted)">(${euro(maintienBrut)} brut)</span></div>
+        <div><small>2. Règle des 10 %</small><div class="big" style="font-size:1.35rem;color:${dixPlusFavorable ? 'var(--ok)' : 'var(--muted)'}">${euro(dixRestantNet)} net</div><span style="font-size:.82rem;color:var(--muted)">(${euro(dixRestantBrut)} brut)</span></div>
+        <div><small>Montant retenu</small><div class="big" style="font-size:1.35rem">${euro(retenuNet)} net</div><span style="font-size:.82rem;color:var(--muted)">${estComplete ? (dixPlusFavorable ? 'Dont complément dû : ' + euro(complementNet) + ' net' : 'Inclus dans la mensualisation') : 'Versé en + du salaire'}</span></div>
+      </div>
+    `;
+  }
 
   // Détail de la modalité de versement adaptée au contrat
   let texteVersement = '';
@@ -3280,20 +3299,20 @@ function majCalculCP31Mai(){
         <th>Total Brut (estimé)</th>
         <th>Valeur / jour ouvrable</th>
       </tr>
-      <tr>
+      <tr style="${!dixPlusFavorable ? 'background:#f9fffc;font-weight:600' : ''}">
         <td>1. Maintien de salaire (${joursRestants} j ÷ 6 × ${num(heures)} h × ${euro(tauxNet)})</td>
         <td>${euro(maintienNet)}</td>
         <td>${euro(maintienBrut)}</td>
         <td>${euro(valJourMaintienNet)} net <small>(${euro(valJourMaintienBrut)} brut)</small></td>
       </tr>
-      <tr>
-        <td>2. Règle du dixième (10 % de la période${(joursEnf > 0 || joursFract > 0) ? ' avec prorata supp.' : ''})</td>
+      <tr style="${dixPlusFavorable ? 'background:#f9fffc;font-weight:600' : ''}">
+        <td>2. Règle du dixième (${euro(totalNet)} × 10 %${(joursEnf > 0 || joursFract > 0) ? ' avec prorata supp.' : ''}${joursAntic > 0 ? ' au prorata des j. restants' : ''})</td>
         <td>${euro(dixRestantNet)}</td>
         <td>${euro(dixRestantBrut)}</td>
         <td>${euro(valJourDixNet)} net <small>(${euro(valJourDixBrut)} brut)</small></td>
       </tr>
       <tr style="background:#f0faf6;font-weight:700">
-        <td>MÉTHODE RETENUE : ${methode.toUpperCase()}</td>
+        <td>🏆 MÉTHODE LA PLUS FAVORABLE : ${methode.toUpperCase()}</td>
         <td>${euro(retenuNet)}</td>
         <td>${euro(retenuBrut)}</td>
         <td>${euro(valJourRetenuNet)} net / j</td>
