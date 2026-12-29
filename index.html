@@ -2447,7 +2447,7 @@ function chargerMoisA7(){
 
   let html = '<tr><th>Jour</th><th>Date</th><th>Accueil</th><th>Heures</th><th>Entretien (€)</th><th>Repas (€)</th><th>Horaire / Note</th><th>+/- (h)</th></tr>';
   lignes.forEach((l, i) => {
-    html += `<tr data-idx="${i}" data-wk="${l.estWeekend ? 1 : 0}" data-sam="${l.estSamedi ? 1 : 0}" style="${l.estWeekend ? 'background:#f4f6f7' : ''}">
+    html += `<tr data-idx="${i}" data-wk="${l.estWeekend ? 1 : 0}" data-sam="${l.estSamedi ? 1 : 0}" data-prev="${l.heures}" style="${l.estWeekend ? 'background:#f4f6f7' : ''}">
       <td><strong>${l.jourNom.slice(0,3)}</strong></td>
       <td>${l.dateTxt}</td>
       <td><select data-f="statut" onchange="majLigneA7(${i})">${opts.replace(`value="${l.statut}"`, `value="${l.statut}" selected`)}</select></td>
@@ -2488,23 +2488,32 @@ function recalculerHeuresA7(){
   const majPct = parseFloat(c.maj) || 10;
   const tMajNet = tNet * (1 + majPct / 100);
 
-  let hSem = 0, totHC = 0, totHM = 0;
+  let hSem = 0, hPrevuesSem = 0, nbJoursSem = 0, totHC = 0, totHM = 0;
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
 
   trs.forEach((tr, idx) => {
     const h = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
     const delta = parseFloat(tr.querySelector('[data-f="delta"]').value) || 0;
+    const prev = parseFloat(tr.dataset.prev) || 0;
+
     hSem += Math.max(0, h + delta);
+    hPrevuesSem += prev;
+    nbJoursSem++;
 
     const estDimanche = (tr.children[0].textContent === 'Dim');
     const estDernierJour = (idx === trs.length - 1);
 
     if (estDimanche || estDernierJour) {
-      if (hContrat > 0 && hSem > hContrat) {
-        totHC += Math.max(0, Math.min(hSem, 45) - hContrat);
-        totHM += Math.max(0, hSem - Math.max(45, hContrat));
+      // Si la semaine est à cheval sur 2 mois (< 7 jours), on complète avec les jours hors mois
+      const hSemComplete = (nbJoursSem < 7 && hContrat > hPrevuesSem)
+        ? hSem + (hContrat - hPrevuesSem)
+        : hSem;
+
+      if (hContrat > 0 && hSemComplete > hContrat) {
+        totHC += Math.max(0, Math.min(hSemComplete, 45) - hContrat);
+        totHM += Math.max(0, hSemComplete - Math.max(45, hContrat));
       }
-      hSem = 0;
+      hSem = 0; hPrevuesSem = 0; nbJoursSem = 0;
     }
   });
 
