@@ -2406,7 +2406,8 @@ function imprimerAnnexe7(id){
       <h4 style="margin-bottom:12px">2. Éléments de paie, congés payés &amp; déclaration Pajemploi</h4>
       <div class="grid">
         <div><label for="a7-base">Salaire net de base (€)</label><input type="number" id="a7-base" step="0.01" value="${r.salaireNet.toFixed(2)}" oninput="majAnnexe7()"></div>
-        <div><label for="a7-hmaj-net">Heures majorées en net (€)</label><input type="number" id="a7-hmaj-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
+        <div><label for="a7-hc-net">Heures complémentaires en net (€)</label><input type="number" id="a7-hc-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
+		<div><label for="a7-hmaj-net">Heures majorées en net (€)</label><input type="number" id="a7-hmaj-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-exo">Exonération cotisations (€)</label><input type="number" id="a7-exo" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-hnorm">Pajemploi : Heures normales</label><input type="number" id="a7-hnorm" step="0.25" value="${Math.round(r.heuresMensu)}" oninput="majAnnexe7()"></div>
         <div><label for="a7-jact">Pajemploi : Jours d'activité</label><input type="number" id="a7-jact" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
@@ -2450,15 +2451,15 @@ function chargerMoisA7(){
       <td><strong>${l.jourNom.slice(0,3)}</strong></td>
       <td>${l.dateTxt}</td>
       <td><select data-f="statut" onchange="majLigneA7(${i})">${opts.replace(`value="${l.statut}"`, `value="${l.statut}" selected`)}</select></td>
-      <td><input type="number" data-f="h" step="0.25" value="${l.heures}" oninput="majAnnexe7()" style="width:65px"></td>
+      <td><input type="number" data-f="h" step="0.25" value="${l.heures}" oninput="recalculerHeuresA7()" style="width:65px"></td>
       <td><input type="number" data-f="ent" step="0.01" value="${l.entretien.toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
       <td><input type="number" data-f="rep" step="0.01" value="${l.repas.toFixed(2)}" oninput="majAnnexe7()" style="width:72px"></td>
       <td><input type="text" data-f="hor" value="${esc(l.horaire)}" oninput="majAnnexe7()"></td>
-      <td><input type="number" data-f="delta" step="0.25" value="0" oninput="majAnnexe7()" style="width:62px"></td>
+      <td><input type="number" data-f="delta" step="0.25" value="0" oninput="recalculerHeuresA7()" style="width:62px"></td>
     </tr>`;
   });
   g('a7-jours-table').innerHTML = html;
-  majAnnexe7();
+  recalculerHeuresA7();
 }
 
 function majLigneA7(i){
@@ -2474,6 +2475,44 @@ function majLigneA7(i){
     if (st === 'ferie') tr.querySelector('[data-f="hor"]').value = 'Jour férié';
     if (st === 'cp') tr.querySelector('[data-f="hor"]').value = 'Congés payés';
   }
+  recalculerHeuresA7();
+}
+
+function recalculerHeuresA7(){
+  const id = g('form-a7').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+
+  const hContrat = parseFloat(c.heures) || 0;
+  const tNet = tauxNetContrat(c);
+  const majPct = parseFloat(c.maj) || 10;
+  const tMajNet = tNet * (1 + majPct / 100);
+
+  let hSem = 0, totHC = 0, totHM = 0;
+  const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
+
+  trs.forEach((tr, idx) => {
+    const h = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
+    const delta = parseFloat(tr.querySelector('[data-f="delta"]').value) || 0;
+    hSem += Math.max(0, h + delta);
+
+    const estDimanche = (tr.children[0].textContent === 'Dim');
+    const estDernierJour = (idx === trs.length - 1);
+
+    if (estDimanche || estDernierJour) {
+      if (hContrat > 0 && hSem > hContrat) {
+        totHC += Math.max(0, Math.min(hSem, 45) - hContrat);
+        totHM += Math.max(0, hSem - Math.max(45, hContrat));
+      }
+      hSem = 0;
+    }
+  });
+
+  g('a7-hc-nb').value = totHC;
+  g('a7-hc-net').value = (totHC * tNet).toFixed(2);
+  g('a7-hmaj-net').value = (totHM * tMajNet).toFixed(2);
+  g('a7-hmaj-txt').value = totHM > 0 ? `${num(totHM)} h à ${euro(tMajNet)}` : '0';
+
   majAnnexe7();
 }
 
@@ -2515,7 +2554,7 @@ function majAnnexe7(){
 
     if (st === '1' || st === 'abs_impr_enfant') totJours += (h > 0 ? 1 : 0);
     totH += h; totEnt += ent; totRep += rep; totDelta += delta;
-    hSemaine += h;
+    hSemaine += Math.max(0, h + delta);
 
     const noteAffiche = estSam && !hor ? `<strong>Total semaine : ${num(hSemaine)} h</strong>` : esc(hor);
     if (tr.children[0].textContent === 'Dim') hSemaine = 0;
@@ -2535,11 +2574,12 @@ function majAnnexe7(){
   });
 
   const base = v('a7-base');
+  const hcNet = v('a7-hc-net');
   const hMajNet = v('a7-hmaj-net');
   const exo = v('a7-exo');
-  const salaireNetTotal = base + hMajNet + exo;
+  const salaireNetTotal = base + hcNet + hMajNet + exo;
   const netAPayer = salaireNetTotal + totEnt + totRep;
-  const netPajemploi = base + hMajNet;
+  const netPajemploi = base + hcNet + hMajNet;
 
   const cpAcquis = v('a7-cp-acquis');
   const cpPris = v('a7-cp-pris');
@@ -2585,7 +2625,9 @@ function majAnnexe7(){
         <div class="a7-bloc-titre">💶 Récapitulatif de la paie</div>
         <table>
           <tr><td>Salaire net de base</td><td style="text-align:right">${euro(base)}</td></tr>
+          <tr><td>Heures complémentaires en net</td><td style="text-align:right">${euro(hcNet)}</td></tr>
           <tr><td>Heures majorées en net</td><td style="text-align:right">${euro(hMajNet)}</td></tr>
+		  <tr><td>Heures majorées en net</td><td style="text-align:right">${euro(hMajNet)}</td></tr>
           <tr><td>Exonération cotisations (HC/HM)</td><td style="text-align:right">${euro(exo)}</td></tr>
           <tr><td><strong>Salaire net total</strong></td><td style="text-align:right"><strong>${euro(salaireNetTotal)}</strong></td></tr>
           <tr><td>Indemnités d'entretien</td><td style="text-align:right">${euro(totEnt)}</td></tr>
