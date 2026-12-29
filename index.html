@@ -2344,23 +2344,24 @@ function genererLignesMoisA7(c, moisStr){
   const nomsJours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 
   const lignes = [];
-  for (let d = 1; d <= nbJours; d++){
-    const dt = new Date(annee, mois - 1, d);
-    const js = dt.getDay(); // 0=Dim, 1=Lun..6=Sam
-    const estTravail = (js >= 1 && js <= joursSemContrat);
-    lignes.push({
-      jourNom: nomsJours[js],
-      dateTxt: dt.toLocaleDateString('fr-FR'),
-      estWeekend: (js === 0 || js === 6),
-      estSamedi: (js === 6),
-      statut: estTravail ? '1' : 'repos',
-      heures: estTravail ? heuresJourDefaut : 0,
-      entretien: estTravail ? entDefaut : 0,
-      repas: estTravail ? repDefaut : 0,
-      horaire: estTravail ? '8h00-18h00' : '',
-      delta: 0
-    });
-  }
+	for (let d = 1; d <= nbJours; d++){
+		const dt = new Date(annee, mois - 1, d);
+		const js = dt.getDay(); // 0=Dim, 1=Lun..6=Sam
+		const estTravail = (js >= 1 && js <= joursSemContrat);
+		lignes.push({
+		  jourNom: nomsJours[js],
+		  js: js,
+		  dateTxt: dt.toLocaleDateString('fr-FR'),
+		  estWeekend: (js === 0 || js === 6),
+		  estSamedi: (js === 6),
+		  statut: estTravail ? '1' : 'repos',
+		  heures: estTravail ? heuresJourDefaut : 0,
+		  entretien: estTravail ? entDefaut : 0,
+		  repas: estTravail ? repDefaut : 0,
+		  horaire: estTravail ? '8h00-18h00' : '',
+		  delta: 0
+		});
+	  }
   return lignes;
 }
 
@@ -2559,7 +2560,7 @@ function chargerMoisA7(){
 
   let html = '<tr><th>Jour</th><th>Date</th><th>Accueil</th><th>Heures</th><th>Entretien (€)</th><th>Repas (€)</th><th>Horaire / Note</th><th>+/- (h)</th></tr>';
   lignes.forEach((l, i) => {
-    html += `<tr data-idx="${i}" data-wk="${l.estWeekend ? 1 : 0}" data-sam="${l.estSamedi ? 1 : 0}" data-prev="${l.heures}" style="${l.estWeekend ? 'background:#f4f6f7' : ''}">
+    html += `<tr data-idx="${i}" data-js="${l.js}" data-wk="${l.estWeekend ? 1 : 0}" data-sam="${l.estSamedi ? 1 : 0}" data-prev="${l.heures}" style="${l.estWeekend ? 'background:#f4f6f7' : ''}">
       <td><strong>${l.jourNom.slice(0,3)}</strong></td>
       <td>${l.dateTxt}</td>
       <td><select data-f="statut" onchange="majLigneA7(${i})">${opts.replace(`value="${l.statut}"`, `value="${l.statut}" selected`)}</select></td>
@@ -2633,21 +2634,58 @@ function majIndemnitesDefautA7(){
 }
 
 function majLigneA7(i){
-  const tr = g('a7-jours-table').querySelector(`tr[data-idx="${i}"]`);
+  const trs = Array.from(g('a7-jours-table').querySelectorAll('tr[data-idx]'));
+  const tr = trs[i];
+  if (!tr) return;
   const st = tr.querySelector('[data-f="statut"]').value;
   const prev = parseFloat(tr.dataset.prev) || 0;
-  
-  if (st === 'cp' && (parseFloat(g('a7-cp-acquis')?.value) || 0) <= 0) {
-    alert("Aucun CP N-1 disponible : les jours en cours d'acquisition (période N) ne peuvent pas être posés avant la fin de la période de référence (31 mai).\n\nPour des congés sans solde ou une semaine non travaillée, sélectionnez « Abs. prévue assmat » ou « Abs. assmat (déduite) ».");
-    tr.querySelector('[data-f="statut"]').value = 'abs_prev_assmat';
-    return majLigneA7(i);
+  const js = parseInt(tr.dataset.js);
+
+  if (st === 'cp') {
+    if (js === 0) {
+      alert("Le dimanche est un jour de repos hebdomadaire : il ne se décompte pas en congés payés.");
+      tr.querySelector('[data-f="statut"]').value = 'repos';
+      return majLigneA7(i);
+    }
+    if ((parseFloat(g('a7-cp-acquis')?.value) || 0) <= 0) {
+      alert("Aucun CP N-1 disponible : les jours en cours d'acquisition (période N) ne peuvent pas être posés avant la fin de la période de référence (31 mai).\n\nPour des congés sans solde ou une semaine non travaillée, sélectionnez « Abs. prévue assmat » ou « Abs. assmat (déduite) ».");
+      tr.querySelector('[data-f="statut"]').value = 'abs_prev_assmat';
+      return majLigneA7(i);
+    }
+
+    // Repérer le lundi et le samedi de cette semaine dans le mois
+    const debSem = Math.max(0, i - (js - 1));
+    const finSem = Math.min(trs.length - 1, i + (6 - js));
+    const dejaSemaineComplete = trs.slice(debSem, finSem + 1).every(r => {
+      const s = r.querySelector('[data-f="statut"]').value;
+      return s === 'cp' || s === 'ferie';
+    });
+
+    if (!dejaSemaineComplete && confirm("Poser la semaine complète de congés payés (6 jours ouvrables du lundi au samedi, hors jours fériés) ?\n\n• OK = Semaine complète (règle générale)\n• Annuler = Ce jour uniquement (autorisé uniquement pour un reliquat dû à un jour férié)")) {
+      for (let k = debSem; k <= finSem; k++) {
+        const r = trs[k];
+        const sK = r.querySelector('[data-f="statut"]').value;
+        if (sK !== 'ferie') {
+          r.querySelector('[data-f="statut"]').value = 'cp';
+          r.querySelector('[data-f="h"]').value = parseFloat(r.dataset.prev) || 0;
+          r.querySelector('[data-f="ent"]').value = '0.00';
+          r.querySelector('[data-f="rep"]').value = '0.00';
+          r.querySelector('[data-f="hor"]').value = 'Congés payés';
+        }
+      }
+      return recalculerHeuresA7(true);
+    }
   }
 
   if (st === 'abs_maladie_enfant' || st === 'abs_assmat' || st === 'abs_prev_assmat' || st === 'repos') {
     tr.querySelector('[data-f="h"]').value = 0;
     tr.querySelector('[data-f="ent"]').value = '0.00';
     tr.querySelector('[data-f="rep"]').value = '0.00';
-  } else if (st === 'abs_impr_enfant' || st === 'cp' || st === 'ferie') {
+  } else if (st === 'abs_impr_enfant' || st === 'ferie') {
+    tr.querySelector('[data-f="ent"]').value = '0.00';
+    tr.querySelector('[data-f="rep"]').value = '0.00';
+  } else if (st === 'cp') {
+    tr.querySelector('[data-f="h"]').value = prev;
     tr.querySelector('[data-f="ent"]').value = '0.00';
     tr.querySelector('[data-f="rep"]').value = '0.00';
   } else if (st === '1') {
@@ -2685,6 +2723,7 @@ function recalculerHeuresA7(majCP = false){
   let nbMaladieMois = 0;
   let nbOuvrablesMois = 0;
   let nbCPMois = 0;
+  let cpSem = 0, ferieSem = 0, ouvrSem = 0, cpPartielSansFerie = false, nbFeriePendantCP = 0;
 
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
 
@@ -2702,6 +2741,11 @@ function recalculerHeuresA7(majCP = false){
     const estJourDeduit = (st === 'abs_maladie_enfant' || st === 'abs_assmat' || st === 'abs_prev_assmat');
     if (!estDimancheJour && !estJourDeduit) nbOuvrablesMois++;
 	if (st === 'cp' && !estDimancheJour) nbCPMois++;
+	if (!estDimancheJour) {
+      ouvrSem++;
+      if (st === 'cp') cpSem++;
+      if (st === 'ferie') ferieSem++;
+    }
     if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
       if (st === 'abs_maladie_enfant') nbMaladieMois++;
 	  hAbsenceDeductibles += Math.max(0, prev - h);
@@ -2729,7 +2773,10 @@ function recalculerHeuresA7(majCP = false){
         totHC += Math.max(0, Math.min(hSemComplete, 45) - hContrat);
         totHM += Math.max(0, hSemComplete - Math.max(45, hContrat));
       }
-      hSem = 0; hPrevuesSem = 0; nbJoursSem = 0;
+      if (cpSem > 0 && ferieSem > 0) nbFeriePendantCP += ferieSem;
+      if (ouvrSem === 6 && cpSem > 0 && cpSem < 6 && ferieSem === 0) cpPartielSansFerie = true;
+      cpSem = 0; ferieSem = 0; ouvrSem = 0;
+	  hSem = 0; hPrevuesSem = 0; nbJoursSem = 0;
     }
   });
 
@@ -2750,15 +2797,27 @@ function recalculerHeuresA7(majCP = false){
   const totMaladieAn = malAnt + nbMaladieMois;
   const alerteZone = g('a7-alerte-maladie');
   if (alerteZone) {
+    let htmlAlertes = '';
     if (totMaladieAn > 5) {
-      alerteZone.innerHTML = `
-        <div class="avert" style="background:#fff5f2;border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:.9rem">
+      htmlAlertes += `
+        <div class="avert" style="background:#fff5f2;border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:.9rem;margin-bottom:8px">
           <strong>⚠️ Plafond annuel dépassé (art. 105 CCN) :</strong> vous totalisez <strong>${totMaladieAn} jours</strong> d'absence pour maladie de l'enfant sur l'année contractuelle (dont ${nbMaladieMois} ce mois-ci).<br>
           La limite déductible est de <strong>5 jours par an</strong> (hors cas d'absence de 14 jours calendaires consécutifs). Au-delà, les jours suivants restent dus : pensez à les passer en <em>« Abs. imprévue enfant (payée) »</em>.
         </div>`;
-    } else {
-      alerteZone.innerHTML = '';
     }
+    if (nbFeriePendantCP > 0) {
+      htmlAlertes += `
+        <div class="avert" style="background:#f0faf6;border-left:4px solid var(--ok);padding:12px 16px;border-radius:8px;font-size:.9rem;margin-bottom:8px">
+          <strong>ℹ️ Jour férié pendant les CP :</strong> ${nbFeriePendantCP} jour(s) férié(s) dans une semaine de CP ne sont pas décomptés — vous conservez <strong>${nbFeriePendantCP} jour(s) de reliquat</strong> que vous pourrez poser isolément à la journée.
+        </div>`;
+    }
+    if (cpPartielSansFerie) {
+      htmlAlertes += `
+        <div class="avert" style="background:#fff8e1;border-left:4px solid #f39c12;padding:12px 16px;border-radius:8px;font-size:.9rem">
+          <strong>⚠️ Pose de CP isolée détectée :</strong> les congés payés doivent obligatoirement être posés en <strong>semaine complète (6 jours ouvrables du lundi au samedi)</strong>. La pose à la journée n'est autorisée que s'il s'agit d'un <strong>reliquat suite à un jour férié</strong>.
+        </div>`;
+    }
+    alerteZone.innerHTML = htmlAlertes;
   }
   
   majAnnexe7();
