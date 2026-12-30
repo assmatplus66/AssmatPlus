@@ -2442,6 +2442,19 @@ async function genererHtmlContrat(c){
     }
   });
 
+  const naPeriodes = (c.nonAccueilPeriodes || []).filter(p => p.deb && p.fin);
+  let naHtml = '';
+  if (naPeriodes.length) {
+    let totNa = 0;
+    const lignesNa = naPeriodes.map(p => {
+      const s = Math.round((compterOuvrablesEntre(p.deb, p.fin, 0) / 6) * 10) / 10;
+      totNa += s;
+      return `<li>${esc(p.type)} : du <strong>${fmtDate(p.deb)}</strong> au <strong>${fmtDate(p.fin)}</strong> (${num(s, 1)} sem.)</li>`;
+    }).join('');
+    naHtml = `<ul style="margin:4px 0 6px 20px">${lignesNa}</ul><strong>Total non-accueil :</strong> ${num(totNa, 1)} semaines (52 − ${num(totNa, 1)} = ${num(52 - totNa, 1)} semaines d'accueil)`;
+  } else {
+    naHtml = c.semainesNonAccueil ? esc(c.semainesNonAccueil).replace(/\n/g, '<br>') : 'À préciser';
+  }
   
   const vars = {
     employeur: champ(c.employeur),
@@ -2511,7 +2524,7 @@ async function genererHtmlContrat(c){
     jours_mensu_pajemploi: joursMensuPaj,
     bloc_non_accueil_art9: estComplete
       ? ''
-      : `<br><em>Semaines sans accueil programmées :</em> ${c.semainesNonAccueil ? esc(c.semainesNonAccueil).replace(/\n/g, '<br>') : 'À préciser'}<br><strong>Régularisation annuelle :</strong> établie par écrit à chaque date anniversaire (CCN art. 109.2) et liquidée en fin de contrat.`,
+      : `<br><em>Semaines sans accueil programmées :</em> ${naHtml}<br><strong>Régularisation annuelle :</strong> établie par écrit à chaque date anniversaire (CCN art. 109.2) et liquidée en fin de contrat.`,
     maj_pct: num(+(c.maj || 10)),
     taux_maj_brut: euro(tauxMajBrut),
     bloc_clauses_art10: (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé', 'Tout quart d\'heure de dépassement entamé au départ tardif est dû.') : '')
