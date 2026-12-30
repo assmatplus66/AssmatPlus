@@ -2321,7 +2321,7 @@ async function genererHtmlContrat(c){
       ? ''
       : `<br><em>Semaines sans accueil programmées :</em> ${c.semainesNonAccueil ? esc(c.semainesNonAccueil).replace(/\n/g, '<br>') : 'À préciser'}<br><strong>Régularisation annuelle :</strong> établie par écrit à chaque date anniversaire (CCN art. 109.2) et liquidée en fin de contrat.`,
     maj_pct: num(+(c.maj || 10)),
-    taux_maj_brut: euro(tMajBrut),
+    taux_maj_brut: euro(tauxMajBrut),
     bloc_clauses_art10: (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé', 'Tout quart d\'heure de dépassement entamé au départ tardif est dû.') : '')
       + (c.clMajFerie ? clBox('Clause retenue — Maintien des heures majorées', 'Les heures majorées prévues au contrat restent dues même en cas de semaine comportant un jour férié ou une absence du parent.') : ''),
     entretien: c.entretien ? euro(+c.entretien) + ' / jour' : 'Barème légal en vigueur',
