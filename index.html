@@ -628,7 +628,7 @@
 	<div class="unite-switch">
       <span>Saisie et résultats en :</span>
       <button type="button" class="unite-btn on" id="btnBrut" onclick="setUnite('brut')">Brut</button>
-      <button type="button" class="unite-btn" id="btnNet" onclick="setUnite('net')">Net (estimé)</button>
+      <button type="button" class="unite-btn" id="btnNet" onclick="setUnite('net')">Net</button>
     </div>
 	
 	<div class="tabs">
@@ -3516,8 +3516,8 @@ function majCalculCP31Mai(){
     <table>
       <tr>
         <th>Méthode la plus favorable retenue (après comparaison Maintien / 10 %)</th>
-        <th>Total Net (estimé)</th>
-        <th>Total Brut (estimé)</th>
+        <th>Total Net</th>
+        <th>Total Brut</th>
         <th>Valeur / jour ouvrable</th>
       </tr>
       <tr style="background:#f0faf6;font-weight:700">
@@ -4112,7 +4112,7 @@ function resBrutNet(v){
   const net  = modeUnite === 'net' ? v : v * COEFF_NET;
   return `
     <div class="res-duo">
-      <div><small>Net (estimé)</small><div class="big">${euro(net)}</div></div>
+      <div><small>Net</small><div class="big">${euro(net)}</div></div>
       <div><small>Brut</small><div class="big">${euro(brut)}</div></div>
     </div>
     <div class="note" style="margin:0 0 10px">Conversion indicative à ${num(COEFF_NET * 100)} % (hors Alsace-Moselle).</div>`;
