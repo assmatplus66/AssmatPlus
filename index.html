@@ -4868,7 +4868,7 @@ async function chargerProfilAssmat(){
     g('prof-resilier-box').style.display = 'none';
   }
 
-  const { data } = await sb.from('profil_assmat').select('donnees').eq('id', utilisateurActuel.id)..maybeSingle();
+  const { data } = await sb.from('profil_assmat').select('donnees').eq('id', utilisateurActuel.id).maybeSingle();
   profilAssmat = (data && data.donnees) ? data.donnees : {};
   CHAMPS_PROFIL.forEach(k => { if (g('p-' + k)) g('p-' + k).value = profilAssmat[k] || ''; });
   if (!profilAssmat.typeLieu) g('p-typeLieu').value = 'Au domicile du salarié';
