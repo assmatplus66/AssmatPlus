@@ -1,260 +1,557 @@
-<div class="avert no-print">
-  ⚠️ <strong>Projet indicatif — à relire avant signature :</strong> pré-rempli avec les données de votre fiche. Les zones avec pointillés sont à compléter à la main.
-</div>
+<style>
+  .mc-doc{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2d3436;line-height:1.5;font-size:.9rem}
+  .mc-header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2c5e5b;padding-bottom:10px;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+  .mc-header img{height:52px;width:auto;object-fit:contain}
+  .mc-header-right{text-align:right;font-size:.78rem;color:#636e72;font-weight:600;text-transform:uppercase}
+  .mc-cover-title{text-align:center;margin:18px 0 8px}
+  .mc-cover-title h1{font-size:2rem;color:#2c5e5b;margin:0;letter-spacing:.5px}
+  .mc-pill{display:inline-block;background:#c86446;color:#fff;font-weight:700;padding:5px 20px;border-radius:999px;font-size:1rem;margin:8px 0}
+  .mc-box{background:#f8f9fa;border:1px solid #b2bec3;border-radius:10px;padding:14px 18px;margin:14px 0;page-break-inside:avoid}
+  .mc-box-title{text-align:center;font-weight:700;color:#2c5e5b;font-size:1rem;margin-bottom:10px;text-transform:uppercase}
+  .mc-box-warn{background:#fdf6f3;border:1.5px solid #c86446;border-radius:10px;padding:14px 18px;margin:14px 0;page-break-inside:avoid}
+  .mc-art-head{display:flex;align-items:center;gap:12px;margin:22px 0 10px;page-break-after:avoid;break-after:avoid;flex-wrap:wrap}
+  .mc-badge{background:#c86446;color:#fff;font-weight:700;font-size:.82rem;padding:4px 14px;border-radius:999px;white-space:nowrap}
+  .mc-art-title{color:#2c5e5b;font-size:1.1rem;font-weight:800;text-transform:uppercase;margin:0}
+  .mc-ref{font-size:.78rem;color:#636e72;font-style:italic;margin:-6px 0 10px;page-break-after:avoid;break-after:avoid}
+  .mc-sub{color:#2c5e5b;font-weight:700;font-size:.95rem;margin:14px 0 6px;page-break-after:avoid;break-after:avoid}
+  .mc-doc ul{margin:4px 0 10px 20px}
+  .mc-doc li{margin-bottom:4px}
+  .mc-doc p{margin-bottom:7px}
+  .mc-doc table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:.84rem}
+  .mc-doc th{background:#2c5e5b !important;color:#fff !important;padding:6px 8px;text-align:left;font-weight:600}
+  .mc-doc td{border:1px solid #cfd8dc;padding:5px 8px;vertical-align:top}
+  .mc-doc tr:nth-child(even) td{background:#f8fafa}
+  .mc-clause{background:#f9f8f6;border:1px solid #d5d0c8;border-left:4px solid #c86446;border-radius:8px;padding:10px 14px;margin:10px 0;page-break-inside:avoid}
+  .mc-clause-titre{font-weight:700;color:#2c5e5b;margin-bottom:4px}
+  .mc-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px;page-break-inside:avoid}
+  .mc-sig-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px;page-break-inside:avoid}
+  .mc-sig-box{border-top:1px solid #b2bec3;padding-top:8px;min-height:75px;font-size:.82rem}
+  .mc-avoid{page-break-inside:avoid;break-inside:avoid}
+</style>
 
-<div class="contrat-entete">
-  <div>
-    <strong style="font-size:1.15rem;color:#1b4d3e">ÉVEIL &amp; CADRE</strong>
+<div class="mc-doc">
+  <div class="avert no-print">
+    ⚠️ <strong>Projet indicatif — à relire avant signature :</strong> ce document est pré-rempli avec les données de votre fiche contrat. Les zones avec pointillés sont à compléter à la main.
   </div>
-  <div style="text-align:right">
-    <strong style="font-size:1.1rem;color:#1b4d3e">CONTRAT DE TRAVAIL À DURÉE INDÉTERMINÉE</strong>
-    <div style="font-size:.85rem;color:#636e72">Accueil d'un enfant au domicile d'un(e) assistant(e) maternel(le) agréé(e)</div>
+
+  <!-- ================= PAGE DE GARDE ================= -->
+  <div class="mc-header">
+    <img src="logo.jpg" alt="Assmat +" onerror="this.style.display='none'">
+    <div class="mc-header-right">
+      Accueil d'un enfant à domicile · Particulier employeur<br>
+      <span style="font-weight:400">Contrat de travail à durée indéterminée (IDCC 3239)</span>
+    </div>
   </div>
+
+  <div class="mc-cover-title">
+    <h1>CONTRAT DE TRAVAIL</h1>
+    <div class="mc-pill">À DURÉE INDÉTERMINÉE</div>
+    <div style="color:#2c5e5b;font-weight:600;margin-top:4px">Assistant maternel agréé employé par un particulier employeur</div>
+  </div>
+
+  <div class="mc-box">
+    <div class="mc-box-title">Informations générales</div>
+    <p><strong>Employeur :</strong> {{employeur}}{{employeur2_sig}}</p>
+    <p><strong>Assistant(e) maternel(le) :</strong> {{assmat}}</p>
+    <p><strong>Enfant accueilli :</strong> {{enfant_complet}}</p>
+    <p style="margin-bottom:0"><strong>Date de prise d'effet :</strong> {{debut}}</p>
+  </div>
+
+  <div class="mc-box-warn">
+    <div class="mc-box-title">Cadre juridique applicable</div>
+    <p>Ce contrat de travail est conclu conformément aux dispositions légales et réglementaires en vigueur.</p>
+    <p style="color:#c86446;font-weight:700;margin-bottom:4px">Textes fondant le présent contrat :</p>
+    <ul>
+      <li>Convention collective nationale des particuliers employeurs et de l'emploi à domicile (IDCC 3239)</li>
+      <li>Code de l'action sociale et des familles (CASF) — agrément, accueil, droits et obligations</li>
+      <li>Code du travail — dispositions applicables aux assistants maternels et particuliers employeurs</li>
+      <li>Clauses particulières plus favorables au salarié, convenues, acceptées et signées par les deux parties</li>
+    </ul>
+    <p style="color:#c86446;font-weight:700;margin:8px 0 4px">Autres textes applicables à l'exercice de l'assistant(e) maternel(le) :</p>
+    <ul style="margin-bottom:0">
+      <li>Code civil — responsabilité civile et obligations contractuelles des parties</li>
+      <li>Code pénal — atteintes à l'intégrité des personnes et non-assistance à personne en danger</li>
+      <li>Code de la sécurité sociale — protection sociale, prestations familiales et prévoyance de branche</li>
+    </ul>
+  </div>
+
+  <!-- ================= FORME DU CONTRAT ================= -->
+  <div class="saut-page"></div>
+  <h3 style="color:#2c5e5b;text-align:center">FORME DU CONTRAT DE TRAVAIL</h3>
+  <p style="text-align:center;color:#636e72;margin-bottom:16px">Ce que la loi et la convention collective imposent pour le contrat, et ce qui s'applique en cas de litige.</p>
+
+  <div class="mc-sub">● Un contrat écrit, obligatoire <small style="font-weight:400;color:#636e72">(Conv. coll. art. 41.1 et 90.1)</small></div>
+  <p>Le contrat est conclu par écrit, au plus tard le jour de la date d'effet de l'embauche. Il est établi en deux exemplaires datés, signés et paraphés par les parties, et chacun en conserve un. Le contrat de travail des assistants maternels est un contrat écrit (CASF art. L. 423-3) : l'écrit n'est pas une simple précaution, c'est une condition de l'existence même du contrat.</p>
+
+  <div class="mc-sub">● Un contrat distinct par enfant accueilli <small style="font-weight:400;color:#636e72">(Conv. coll. art. 90.1)</small></div>
+  <p>Un contrat écrit est conclu pour chaque enfant accueilli, y compris lorsqu'il s'agit d'enfants de la même famille. Lorsqu'un contrat est déjà en cours pour un autre enfant de la même famille, le nouveau contrat reprend l'ancienneté acquise au titre du plus ancien, sans reprise des autres droits acquis, comme les congés payés.</p>
+
+  <div class="mc-sub">● Toute modification passe par un avenant écrit et accepté <small style="font-weight:400;color:#636e72">(Conv. coll. art. 41.1)</small></div>
+  <p>Les horaires, la durée du travail, la rémunération et les conditions d'accueil de l'enfant ne peuvent être modifiés ni verbalement, ni unilatéralement : la modification suppose l'accord des deux parties. Chacune des parties — le particulier employeur comme l'assistant maternel — peut être à l'origine de la demande de modification et de la demande d'avenant. La partie qui reçoit la demande dispose d'un délai de réflexion avant la signature de l'avenant, de quinze jours en règle générale.</p>
+
+  <div class="mc-sub">● Les mentions obligatoires du contrat <small style="font-weight:400;color:#636e72">(CASF art. D. 423-5)</small></div>
+  <p>Le contrat doit mentionner, dans le respect de l'agrément délivré : l'identité des parties et la qualité d'assistant maternel du salarié ; l'agrément du conseil départemental ; le lieu de travail, soit le domicile de l'assistant(e) maternel(le) ; l'assurance souscrite ; la date de début ; la période d'essai ; le type de contrat et sa durée s'il s'agit d'un CDD ; la convention collective ; les horaires d'accueil, la durée du travail et sa répartition ; les cas de modification occasionnelle ; le jour de repos ; la rémunération et son mode de calcul ; les fournitures, l'entretien, les repas et l'indemnité de nourriture ; les congés ; et la durée du préavis de rupture.</p>
+
+  <div class="mc-box-warn">
+    <strong>En cas de litige, le contrat écrit fait la preuve</strong><br>
+    Le contrat écrit et ses avenants constituent le document de référence des droits et obligations de chacun. Seul un écrit signé par les deux parties permet de faire valoir ce qui a été convenu : horaires, durée du travail, rémunération et conditions d'accueil de l'enfant. Un accord verbal ne peut pas être invoqué. En cas de différend, la section des activités diverses du conseil de prud'hommes est compétente (CASF art. L. 423-2, 5°).
+  </div>
+
+  <!-- ================= OBLIGATIONS DES PARTIES ================= -->
+  <div class="saut-page"></div>
+  <h3 style="color:#2c5e5b;text-align:center">OBLIGATIONS DES PARTIES ET CADRE RELATIONNEL</h3>
+  <p style="text-align:center;color:#636e72;font-size:.82rem;margin-bottom:14px">Réf. CCN IDCC 3239 · Code de l'action sociale et des familles · Code du travail</p>
+
+  <div class="mc-box" style="background:#fdf8f3;border-color:#e6ccb2">
+    <strong>● Dialogue, respect mutuel et communication (cadre relationnel) :</strong><br>
+    <em>La réussite de l'accueil repose sur une relation de confiance, le respect mutuel de chacun, l'écoute et une communication claire, transparente et bienveillante. Employeur et salarié s'engagent à instaurer un dialogue régulier et constructif pour assurer le bien-être de l'enfant, respecter le rôle et les limites professionnelles de chacun, et aborder sereinement les ajustements du quotidien.</em>
+  </div>
+
+  <div class="mc-sub">● Obligations du salarié (assistant(e) maternel(le) agréé(e)) :</div>
+  <ul>
+    <li><strong>Discrétion professionnelle et confidentialité :</strong> respect strict de la vie privée de la famille, secret professionnel et confidentialité absolue concernant les informations confiées et les situations personnelles partagées (CASF art. L. 421-1 et L. 423-9 ; code pénal art. 226-13).</li>
+    <li><strong>Agrément et capacité d'accueil :</strong> maintien en cours de validité de l'agrément délivré par le Président du conseil départemental. Respect strict de la capacité d'accueil et du nombre d'enfants autorisé (CASF). Communication immédiate de toute modification, suspension ou retrait d'agrément (CASF art. L. 421-1, L. 421-3 et R. 421-1 ; CCN art. 91.3).</li>
+    <li><strong>Santé, sécurité et épanouissement :</strong> accueil de l'enfant dans des conditions garantissant sa santé, sa sécurité physique et affective, son bien-être et son épanouissement harmonieux (CASF art. L. 421-1 et L. 423-1 ; R. 421-1).</li>
+    <li><strong>Assurance responsabilité civile professionnelle :</strong> souscription et maintien d'une assurance professionnelle couvrant l'activité d'accueil et tous les dommages corporels ou matériels éventuels. Remise annuelle de l'attestation à l'employeur (CASF art. L. 421-3 ; CCN art. 91.3 et 90.1).</li>
+    <li><strong>Règles d'hygiène, de couchage et de sécurité :</strong> respect rigoureux des normes de sécurité, d'hygiène, d'alimentation et de couchage sécurisé (au domicile ou en MAM) (CASF art. L. 421-3 et R. 421-1 ; CCN art. 90 et 91).</li>
+    <li><strong>Transmissions quotidiennes :</strong> transmission d'informations indispensables sur le déroulement de la journée de l'enfant (sommeil, repas, soins, activités, état général et observations particulières) (CCN art. 90.4).</li>
+  </ul>
+
+  <div class="mc-sub">● Obligations de l'employeur (particulier employeur) :</div>
+  <ul>
+    <li><strong>Informations médicales, protocoles et autorisations :</strong> fourniture des éléments indispensables au suivi de l'enfant : vaccinations obligatoires, carnet de santé, allergies, régimes ou protocoles médicaux éventuels, ordonnances valides, autorisations de soins d'urgence et de sorties (CSP art. L. 3111-1 et L. 3111-2 ; CASF art. L. 421-1).</li>
+    <li><strong>Transmissions et temps d'accueil :</strong> les échanges et transmissions fonctionnent des deux côtés et font pleinement partie du temps d'accueil de l'enfant, devant être intégrés dans l'heure d'arrivée et surtout dans l'heure de départ de l'employeur (CCN art. 96 et 90.4).</li>
+    <li><strong>Rémunération et congés :</strong> versement ponctuel de la rémunération mensualisée, des indemnités dues (entretien, repas) et des congés payés conformément à la CCN IDCC 3239 (CCN art. 108.1 et 109.1 ; CASF art. L. 423-15).</li>
+    <li><strong>Déclarations sociales et équipements :</strong> déclaration mensuelle des salaires sur les plateformes officielles (Pajemploi / Urssaf) et fourniture des équipements, fournitures ou matériels convenus d'un commun accord (CSS art. L. 133-5-8 ; CCN art. 41.1).</li>
+  </ul>
+
+  <div class="mc-sub">● Suivi de la santé au travail et visites médicales périodiques :</div>
+  <p>Le suivi individuel de l'état de santé et les visites médicales périodiques de l'assistant(e) maternel(le) sont obligatoires. Depuis le 1<sup>er</sup> janvier 2025, ce suivi est assuré par le service de prévention et de santé au travail national (SPSTN), l'employeur y adhérant par mandat donné à l'APNI. La visite ne coûte rien à l'employeur, le temps passé étant indemnisé par l'APNI sur une base forfaitaire (CCN IDCC 3239 ; code du travail, art. R. 4624-39).</p>
+
+  <!-- ================= ARTICLE 1 ================= -->
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 1</span><h4 class="mc-art-title">— Identification des parties et de l'enfant accueilli</h4></div>
+  <div class="mc-ref">CCN art. 41.1 et 90.1 ; CASF art. D. 423-5 et D. 423-14</div>
+
+  <div class="mc-box">
+    <div class="mc-sub" style="margin-top:0">1.1 Le particulier employeur <small style="font-weight:400;color:#636e72">(parent qui emploie et déclare l'assistant maternel auprès de Pajemploi)</small></div>
+    <p><strong>Employeur 1 :</strong> {{employeur}} · Adresse : {{adresse_employeur}}<br>
+    Téléphone : {{tel_employeur}} · Email : {{email_employeur}} · N° Pajemploi / URSSAF : {{num_pajemploi}}</p>
+    <p style="margin-bottom:0"><strong>Employeur 2 (le cas échéant) :</strong> {{employeur2}} · Adresse : {{adresse_employeur2}}<br>
+    Téléphone : {{tel_employeur2}} · Email : {{email_employeur2}}</p>
+  </div>
+
+  <div class="mc-box">
+    <div class="mc-sub" style="margin-top:0">1.2 L'assistant(e) maternel(le) agréé(e) (le salarié)</div>
+    <p><strong>Nom et prénom(s) :</strong> {{assmat}} · Date et lieu de naissance : ________________________<br>
+    Adresse du domicile : {{adresse_assmat}}<br>
+    Téléphone : {{tel_assmat}} · Email : {{email_assmat}}<br>
+    N° de Sécurité Sociale : ________________________ · N° de déclaration URSSAF : ________________________<br>
+    Assurance RC Pro : {{assurance_rc}} · Assurance automobile : {{assurance_auto}}</p>
+  </div>
+
+  <div class="mc-box">
+    <div class="mc-sub" style="margin-top:0">1.3 L'enfant accueilli</div>
+    <p style="margin-bottom:0"><strong>Nom et prénom de l'enfant :</strong> {{enfant_complet}} · Date de naissance : <strong>{{naissance_enfant}}</strong> · Qualité du parent employeur : ________________</p>
+  </div>
+
+  <div class="mc-box">
+    <div class="mc-sub" style="margin-top:0">1.4 Agrément de l'assistant(e) maternel(le) <small style="font-weight:400;color:#636e72">(Réf. CCN art. 91.3 ; CASF art. D. 423-5, 3° et R. 421-1)</small></div>
+    <p style="margin-bottom:0">Délivré par le Président du Conseil Départemental de : ________________ · Référence : <strong>{{agrement}}</strong><br>
+    Date de délivrance / renouvellement : <strong>{{date_agrement}}</strong> · Date d'échéance : ___/___/___ · Capacité d'accueil autorisée : <strong>{{capacite}}</strong> enfants</p>
+  </div>
+  <p><em>Les parties s'engagent à signaler sans délai toute modification des informations ci-dessus.</em></p>
+
+  <!-- ================= ARTICLE 2 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 2</span><h4 class="mc-art-title">— Nature du contrat, date d'effet et reprise d'ancienneté</h4></div>
+  <div class="mc-ref">CCN art. 41.1 et 90.1 ; CASF art. D. 423-5, 6° et 8°</div>
+  <p>Le présent contrat est un contrat de travail à durée indéterminée (CDI) conclu entre le particulier employeur et l'assistant maternel pour l'accueil de l'enfant désigné à l'article 1. Date d'effet du contrat (début de l'accueil) : <strong>{{debut}}</strong> (premier jour d'accueil effectif : <strong>{{premier_jour}}</strong>).</p>
+  <p><strong>Reprise d'ancienneté :</strong> [ ☐ oui / ☐ non ] (possible uniquement s'il n'y a pas de coupure entre le départ du dernier enfant accueilli et l'arrivée du nouvel enfant). Durée d'ancienneté reprise : ________________.<br>
+  <em>La reprise ne porte que sur l'ancienneté, et non sur les autres droits acquis, notamment les congés payés.</em></p>
+
+  <!-- ================= ARTICLE 3 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 3</span><h4 class="mc-art-title">— Mode et lieu d'accueil</h4></div>
+  <div class="mc-ref">CCN art. 90.1 ; CASF art. L. 421-3 et L. 424-1 à L. 424-7</div>
+  <p><strong>Mode d'accueil :</strong> [ {{coche_domicile}} domicile de l'assistant maternel / {{coche_mam}} maison d'assistants maternels (MAM) ]<br>
+  Adresse exacte du lieu d'accueil : <strong>{{lieu_accueil}}</strong> · En MAM, nom de la maison : ________________________<br>
+  <em>Toute modification du lieu d'accueil fait l'objet d'un avenant écrit, daté et signé par les deux parties avant sa mise en œuvre.</em></p>
+  <p><strong>Délégation d'accueil en MAM :</strong> chaque parent peut autoriser l'assistant maternel à déléguer l'accueil à un ou plusieurs assistants maternels de la même maison ; il peut retirer son accord à tout moment (voir Annexe 5). La délégation n'ouvre droit à aucune rémunération supplémentaire et ne peut conduire le délégataire à dépasser sa capacité d'agrément ni à manquer à ses propres heures contractuelles (CASF art. L. 424-2 à L. 424-4).</p>
+
+  <!-- ================= ARTICLE 4 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 4</span><h4 class="mc-art-title">— Principe de la mensualisation</h4></div>
+  <div class="mc-ref">CCN art. 97.1, 108.1, 109.1 et 109.2</div>
+  <p>La mensualisation est obligatoire sur 12 mois : le salaire est versé chaque mois, quels que soient le nombre d'heures et de semaines travaillées dans l'année, afin d'assurer à l'assistant maternel un salaire régulier.</p>
+  <ul>
+    <li><strong>Accueil sur 52 semaines :</strong> 5 semaines de congés annuels prises en même temps et 47 semaines de travail effectif. Les 5 semaines de congés payés sont comprises dans la mensualisation.<br>
+    <em>Calcul : heures de travail par semaine × 52 semaines ÷ 12 mois × salaire horaire</em></li>
+    <li><strong>Accueil sur 46 semaines ou moins (année incomplète) :</strong> il convient de déduire des 52 semaines toutes les semaines où l'enfant n'est pas accueilli (5 semaines de congés + semaines décalées). Les congés payés s'ajoutent, calculés au 31 mai et payés selon les conditions prévues au contrat.<br>
+    <em>Calcul : heures par semaine × nombre de semaines programmées ÷ 12 mois × salaire horaire</em></li>
+  </ul>
+  <p><strong>Type d'accueil retenu :</strong> [ {{coche_complete}} 52 semaines ] &nbsp; [ {{coche_incomplete}} 46 semaines ou moins (<strong>{{semaines_prog}}</strong> semaines programmées) ]</p>
+
+  <!-- ================= ARTICLE 5 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 5</span><h4 class="mc-art-title">— Période d'adaptation</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 — art. 94 (adaptation), 95 (essai) et 111 (déduction) • CASF art. L. 423-1 et suiv.</div>
+  <p>Une période d'adaptation progressive permet d'introduire l'enfant en douceur dans son nouveau cadre d'accueil. Elle est comprise dans l'éventuelle période d'essai prévue au contrat (CCN art. 94), débute dès la date d'effet et ne peut excéder 30 jours calendaires.<br>
+  <em>Modalités prévues :</em> {{adaptation}}</p>
+  <table>
+    <tr><th>Jour</th><th>Date</th><th>Horaires prévus</th><th>Présence / Modalités</th><th>Rémunération / Indemnités</th></tr>
+    {{lignes_adaptation}}
+  </table>
+  <div class="mc-avoid">
+    <p><strong>Indemnité d'entretien pendant la période d'adaptation :</strong></p>
+    <p>[ {{coche_adapt_legal}} ] <strong>Option A — Minimum conventionnel :</strong> indemnité calculée selon le barème en vigueur, proratisée au nombre d'heures de la journée, sans jamais pouvoir être inférieure à 2,65 € par jour d'accueil, et majorée au-delà de 9 heures (précision : {{adapt_precision}}).<br>
+    [ {{coche_adapt_contrat}} ] <strong>Option B — Indemnité contractuelle dès le 1<sup>er</sup> jour / montant supérieur :</strong> {{adapt_precision}} (en tout état de cause au moins égal au minimum conventionnel).</p>
+    <p><strong>Modalités horaires et déduction sur le 1<sup>er</sup> mois :</strong> les heures du tableau d'adaptation servent au suivi de l'accueil, comme toute heure effectuée avant l'arrivée ou après le départ prévu. Les heures prévues au contrat mais non effectuées pendant l'adaptation sont déduites du salaire mensuel de base du premier mois selon la formule dite « Cour de cassation » (CCN art. 111).</p>
+  </div>
+
+  <!-- ================= ARTICLE 6 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 6</span><h4 class="mc-art-title">— Période d'essai</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 — art. 95 • art. L. 423-1 et suiv. du CASF • Code du travail</div>
+  <p>La période d'essai n'est pas obligatoire : elle ne se présume pas et doit être expressément prévue au contrat.</p>
+  <p><strong>Durée maximale et choix des parties (cocher l'option retenue) :</strong><br>
+  [ {{coche_essai_ccn}} ] Accueil prévu sur 1, 2 ou 3 jours calendaires par semaine : durée maximale de 3 mois (ou 4 jours/sem. ou plus : durée maximale de 2 mois) — Durée retenue : <strong>{{essai}}</strong>.<br>
+  [ ☐ ] Accueil d'une fratrie (enfant supplémentaire alors que le salarié accueille déjà un enfant de la famille) : durée max. 30 jours calendaires.<br>
+  [ {{coche_essai_reduite}} ] Durée plus courte convenue d'un commun accord : <strong>{{essai_duree_reduite}}</strong>.<br>
+  [ {{coche_essai_aucune}} ] Absence de période d'essai.<br>
+  Date de début : <strong>{{debut}}</strong> · Date de fin prévisionnelle : ___/___/___</p>
+  <p><strong>Clause optionnelle — Délai de prévenance en cas de rupture :</strong> [ ☐ Aucun délai / ☐ 24 heures / ☐ 48 heures / ☐ 2 semaines / ☐ 1 mois ].<br>
+  <em>La période d'essai n'est pas renouvelable. Toute suspension du contrat en cours d'essai (maladie, accident) en prolonge la durée d'autant.</em></p>
+
+  <!-- ================= ARTICLE 7 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 7</span><h4 class="mc-art-title">— Durée, planning et organisation de l'accueil</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 — art. 90.1, 96 à 100 • CASF art. L. 423-21 et L. 423-22</div>
+  <p>La durée hebdomadaire conventionnelle est de 45 heures (max. 48 h en moyenne sur 4 mois / 2 250 h par an).<br>
+  [ ☐ ] Accueil régulier à planning / horaire fixe : <strong>{{heures_sem}} heures/semaine</strong> sur <strong>{{jours_sem}} jours</strong>.<br>
+  [ ☐ ] Accueil régulier à planning variable : <strong>{{heures_sem}} heures/semaine</strong> de référence, selon planning périodique transmis.<br>
+  [ ☐ ] Accueil non régulier / ponctuel ou à plage horaire encadrée : ____ heures estimées/semaine.</p>
+  <p><strong>Planning habituel renseigné au contrat :</strong><br>{{planning}}</p>
+  <table>
+    <tr><th>Jour</th><th>Accueil prévu (Oui / Non)</th><th>Créneaux horaires prévus</th><th>Total heures / jour</th></tr>
+    <tr><td>Lundi</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h ____ à ____ h ____</td><td>____ h</td></tr>
+    <tr><td>Mardi</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h ____ à ____ h ____</td><td>____ h</td></tr>
+    <tr><td>Mercredi</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h ____ à ____ h ____</td><td>____ h</td></tr>
+    <tr><td>Jeudi</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h ____ à ____ h ____</td><td>____ h</td></tr>
+    <tr><td>Vendredi</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h ____ à ____ h ____</td><td>____ h</td></tr>
+    <tr><td>Samedi</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h ____ à ____ h ____</td><td>____ h</td></tr>
+    <tr><td>Dimanche</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h ____ à ____ h ____</td><td>____ h</td></tr>
+    <tr style="font-weight:700;background:#eef7f4"><td colspan="3">Total heures hebdomadaires de base :</td><td><strong>{{heures_sem}} h / semaine</strong></td></tr>
+  </table>
+  <p><strong>Remise et modification du planning :</strong> délai de prévenance convenu : <strong>{{delai_prevenance}}</strong> (en accueil sur 46 semaines ou moins, les semaines non travaillées non connues à la signature sont communiquées au moins 2 mois à l'avance).<br>
+  <strong>Décompte des heures :</strong> l'accueil est décompté à partir de l'heure prévue (ou plus tôt si arrivée anticipée), jusqu'à l'heure prévue (ou plus tard si départ tardif). Toute absence non prévue décidée par le parent reste rémunérée.<br>
+  <strong>Jour de repos hebdomadaire :</strong> [ ☑ dimanche / ☐ samedi / ☐ autre : ________ ]. Travail exceptionnel de ce jour (avec accord écrit) : [ ☐ majoration de 25 % du salaire dû / ☐ repos rémunéré majoré de 25 % / ☐ non prévu au contrat ].</p>
+
+  <!-- ================= ARTICLE 8 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 8</span><h4 class="mc-art-title">— Jours fériés</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 — art. 47, 47.1, 47.2 et 101 • CASF art. L. 423-2</div>
+  <ul>
+    <li><strong>1<sup>er</sup> mai :</strong> {{premier_mai}} (si travaillé exceptionnellement avec accord : majoré à 100 %).</li>
+    <li><strong>Journée de solidarité :</strong> non applicable aux assistants maternels employés par des particuliers employeurs.</li>
+    <li><strong>Jours fériés ordinaires :</strong> chômés sans perte de salaire s'ils tombent un jour habituellement travaillé et sous réserve d'avoir travaillé le dernier jour prévu avant et le premier jour prévu après (sauf absence autorisée ou CP). En année incomplète, un férié tombant sur une semaine de non-accueil n'ouvre droit à aucune récupération ni paiement supplémentaire.</li>
+  </ul>
+  <div class="mc-clause">
+    <div class="mc-clause-titre">Clause facultative — Suppression de la condition d'activité encadrant le férié : [ ☐ Clause retenue / ☐ Clause non retenue ]</div>
+    Par clause contractuelle supérieure consentie d'un commun accord, les parties conviennent de supprimer, pour les jours fériés ordinaires, la condition tenant au jour d'accueil précédant le férié et à celui qui le suit.
+  </div>
+  <p><strong>Planning variable sans jours fixes :</strong> lorsqu'un contrat prévoit un nombre de jours sans jours fixes, l'employeur ne peut pas placer systématiquement les jours d'absence sur les jours fériés : il définit et planifie uniquement les jours restants de la semaine.<br>
+  <strong>Jours fériés ordinaires pouvant être travaillés :</strong> <strong>{{jours_feries}}</strong> (majoration convenue : <strong>{{maj_feries}} %</strong>, minimum 10 %).<br>
+  [ ☐ 1<sup>er</sup> janvier · ☐ Lundi de Pâques · ☐ 8 mai · ☐ Ascension · ☐ Lundi de Pentecôte · ☐ 14 juillet · ☐ 15 août · ☐ 1<sup>er</sup> novembre · ☐ 11 novembre · ☐ 25 décembre ]</p>
+
+  <!-- ================= ARTICLE 9 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 9</span><h4 class="mc-art-title">— Taux horaire et mensualisation</h4></div>
+  <div class="mc-ref">CCN art. 97, 107, 108.1 et 109.1</div>
+  <p>À la date de signature, le salaire horaire de base est fixé à <strong>{{taux_brut}} brut / heure</strong> (soit <strong>{{taux_net}} net / heure</strong> à titre indicatif).</p>
+  <div class="mc-clause">
+    <div class="mc-clause-titre">Clause — Réexamen à chaque date anniversaire : [ ☐ Clause retenue / ☐ Clause non retenue ]</div>
+    Les parties conviennent de faire un point à chaque date anniversaire du contrat pour envisager une éventuelle revalorisation (ancienneté, coût de la vie, formations suivies).<br>
+    <strong>Réexamen en cas de baisse du temps d'accueil :</strong> si la durée d'accueil est modifiée à la baisse par avenant, les parties réexaminent le taux horaire.
+  </div>
+  <div class="mc-box">
+    <p><strong>Calcul de la mensualisation retenue :</strong><br>
+    • Option A (52 semaines) : {{calcul_option_a}}<br>
+    • Option B (46 semaines ou moins) : {{calcul_option_b}}</p>
+    <p style="margin-bottom:0"><strong>À déclarer chaque mois sur Pajemploi :</strong> heures normales : <strong>{{heures_mensu_pajemploi}} h</strong> | jours d'activité : <strong>{{jours_mensu_pajemploi}} jours</strong><br>
+    <em>Semaines de non-accueil prévues (année incomplète) :</em> {{semaines_non_accueil}}<br>
+    <strong>Régularisation (année incomplète) :</strong> établie par écrit chaque année à la date anniversaire (CCN art. 109.2) et liquidée définitivement en fin de contrat (CCN art. 124).</p>
+  </div>
+
+  <!-- ================= ARTICLE 10 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 10</span><h4 class="mc-art-title">— Heures complémentaires et heures majorées</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 96.1 à 96.4, 99 et 108.1 • CASF : art. L. 423-1 et suiv.</div>
+  <ul>
+    <li><strong>Heures complémentaires :</strong> au-delà de l'horaire contractuel et jusqu'à 45 h par semaine civile, payées au taux normal.</li>
+    <li><strong>Heures majorées :</strong> au-delà de 45 heures, à compter de la 46<sup>e</sup> heure, majorées de <strong>+ {{maj_pct}} %</strong> (minimum 10 %), soit <strong>{{taux_maj_brut}} brut/h</strong>.</li>
+    <li><strong>Déclenchement :</strong> le temps court de l'arrivée réelle au départ réel. Toute arrivée anticipée ou dépassement demandé nécessite l'accord du salarié.</li>
+  </ul>
+  <div class="mc-clause">
+    <div class="mc-clause-titre">Clause facultative — Quart d'heure commencé (départ tardif) : [ ☐ retenue / ☐ non retenue ]</div>
+    Si retenue, le dépassement de l'heure de départ fixée au contrat est décompté par quart d'heure entier, tout quart d'heure commencé étant dû.
+  </div>
+  <p><strong>Seuil de tolérance (CCN art. 96.4) :</strong> si les heures complémentaires excèdent le tiers du contrat pendant 16 semaines consécutives (ou de façon répétée selon accord des parties), les parties se rencontrent pour envisager un avenant.<br>
+  <strong>Contrats de plus de 45 h :</strong> la mensualisation est calée sur 45 h au taux normal ; les heures majorées au-delà de 45 h s'ajoutent chaque mois pour les semaines où elles ont été réellement accomplies.<br>
+  <strong>Clause facultative — Maintien des heures majorées en cas de férié ou absence du parent :</strong> [ ☐ retenue / ☐ non retenue ].<br>
+  <strong>Pajemploi :</strong> les heures complémentaires/majorées sont déclarées distinctement pour bénéficier de l'exonération de cotisations salariales et d'impôt dans les limites légales.</p>
+
+  <!-- ================= ARTICLE 11 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 11</span><h4 class="mc-art-title">— Indemnité d'entretien</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 114.1 • CASF : art. D. 423-7 et L. 423-18 • Code du travail : art. L. 3231-12</div>
+  <p>Versée par jour de présence effective de l'enfant (non due en cas d'absence, hors salaire et hors CP), elle couvre les frais d'accueil (eau, électricité, chauffage, matériel d'éveil, couchage). Minimum conventionnel : 90 % du minimum garanti pour 9 h, proratisé au-delà et en dessous sans jamais pouvoir descendre sous <strong>2,65 € par jour</strong>.<br>
+  <strong>Montant convenu au contrat :</strong> <strong>{{entretien}}</strong>.<br>
+  [ ☐ Au minimum applicable (barème en vigueur) · ☐ Forfait journalier supérieur : {{entretien}} · ☐ À l'heure au-dessus du minimum (sans descendre sous 2,65 €/j) ].</p>
+
+  <!-- ================= ARTICLE 12 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 12</span><h4 class="mc-art-title">— Indemnité de repas</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 114.2 • CASF : art. D. 423-8</div>
+  <p><strong>Option choisie :</strong> [ {{coche_repas_1}} Option 1 : fournis par l'assmat · {{coche_repas_2}} Option 2 : fournis par les parents · {{coche_repas_3}} Option 3 : mixte ({{repas_mixte}}) ].</p>
+  <table>
+    <tr><th>Repas</th><th>Fourni par les parents</th><th>Fourni par l'assistant(e) maternel(le) — Tarif</th></tr>
+    <tr><td>Collation du matin / Petit-déj.</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — <strong>{{repas_pt_dej}}</strong></td></tr>
+    <tr><td>Déjeuner</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — <strong>{{repas_dej}}</strong></td></tr>
+    <tr><td>Goûter</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — <strong>{{repas_gouter}}</strong></td></tr>
+    <tr><td>Dîner</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — <strong>{{repas_diner}}</strong></td></tr>
+  </table>
+  <p><strong>Repas fournis par l'employeur (avantage en nature à déclarer) :</strong> valeur globale évaluée au contrat : <strong>{{repas_val_jour}}</strong> (Avant 1 an : ____ €/j · 1 à 3 ans : ____ €/j · 3 à 6 ans : ____ €/j). L'eau est comprise dans l'entretien.</p>
+
+  <!-- ================= ARTICLE 13 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 13</span><h4 class="mc-art-title">— Indemnité kilométrique (frais de déplacement)</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 57 et 113 • Barèmes de l'administration et fiscal en vigueur</div>
+  <p>Due uniquement lorsque l'employeur demande un déplacement avec le véhicule du salarié et que celui-ci accepte (trajets listés en Annexe 3).<br>
+  [ ☐ Non concerné · ☐ Concerné : tarif convenu : <strong>{{km}}</strong> (entre barème minimum administratif et barème fiscal, majoré de 20 % si véhicule 100 % électrique) ].<br>
+  <em>Décomptée au réel chaque mois (partagée au prorata du nombre d'enfants transportés simultanément). Permis valide, assurance auto et dispositifs homologués obligatoires.</em></p>
+
+  <!-- ================= ARTICLE 14 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 14</span><h4 class="mc-art-title">— Modalités de paiement du salaire et déclaration Pajemploi</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 56.1 et 112 • Code du travail : art. L. 3242-1</div>
+  <ul>
+    <li><strong>Date de paiement :</strong> versé une fois par mois, à terme échu, le <strong>{{date_paiement}}</strong> (ou le dernier jour ouvré précédent si week-end/férié).</li>
+    <li><strong>Relevé mensuel :</strong> remis au parent avant la déclaration Pajemploi (entre le 25 du mois et le 5 du mois suivant).</li>
+    <li><strong>Mode de règlement :</strong> [ ☐ Virement bancaire · ☐ Chèque bancaire · {{coche_pajemploi_plus}} Pajemploi+ (recommandé : {{pajemploi_plus}}) ].</li>
+    <li><strong>Titres CESU préfinancés :</strong> [ ☐ Sans titres · ☐ CESU papier · ☐ e-CESU dématérialisés ].</li>
+  </ul>
+
+  <!-- ================= ARTICLE 15 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 15</span><h4 class="mc-art-title">— Absences pour maladie de l'enfant et retenues sur salaire</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 105 et 111 • CASF : art. L. 423-20 • HCSP avis du 28 septembre 2012</div>
+  <p>Les temps d'absence de l'enfant non prévus au contrat sont rémunérés. Sur présentation d'un certificat médical (ou bulletin d'hospitalisation), l'employeur peut déduire : jusqu'à <strong>5 jours par an</strong> (consécutifs ou non) pour courtes absences, et jusqu'à <strong>14 jours calendaires consécutifs</strong> (au-delà, reprise du paiement ou rupture du contrat).</p>
+  <div class="mc-clause">
+    <div class="mc-clause-titre">Clause 1 — Refus d'accueil pour maladie ou éviction et maintien du salaire : [ ☐ retenue / ☐ non retenue ]</div>
+    Si retenue, l'accueil peut être refusé en cas de fièvre mal tolérée, vomissements/diarrhées répétés ou maladie contagieuse listée par le HCSP ; l'employeur renonce à l'article L. 423-20 du CASF et maintient le salaire (hors indemnités d'entretien/repas).
+  </div>
+  <div class="mc-clause">
+    <div class="mc-clause-titre">Clause 2 — Renonciation à la déduction des cinq jours (art. 105) : [ ☐ retenue / ☐ non retenue ]</div>
+    Si retenue, le salaire est maintenu pendant les 5 jours d'absence maladie justifiée par certificat médical. Si non retenue, déduction selon la formule de la Cour de cassation (art. 111 CCN). Nombre de jours déduits retenu : ____ sur les 5 conventionnels.
+  </div>
+
+  <!-- ================= ARTICLE 16 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 16</span><h4 class="mc-art-title">— Absences de l'assistant(e) maternel(le)</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 43, 48-1-3-1, 48-2-1, 48-2-2, 49, 102.2, 104 et 111 • CASF art. L. 423-23-1</div>
+  <p><strong>Absences sans maintien de salaire :</strong> maladie, accident, congés sans solde/convenance personnelle, congé enfant malade (3 j/an, ou 5 j si enfant &lt; 1 an ou 3 enfants &lt; 16 ans), grève. Déduction proportionnelle (art. 111 CCN).</p>
+  <div class="mc-clause">
+    <div class="mc-clause-titre">Clause — Maintien du salaire en cas de force majeure ou crise sanitaire : [ ☐ retenue / ☐ non retenue ]</div>
+    En cas d'impossibilité d'accueil par décision des pouvoirs publics ou événement climatique, maintien du salaire mensualisé dans la limite de ____ jours par épisode (ou « sans plafond »).
+  </div>
+  <p><strong>Congés pour événements familiaux (art. 48-1-3-1 — rémunérés en jours ouvrables, sans condition d'ancienneté) :</strong></p>
+  <table>
+    <tr><th>Événement familial</th><th style="width:28%">Durée conventionnelle</th></tr>
+    <tr><td>Mariage ou PACS du salarié</td><td><strong>4 jours</strong></td></tr>
+    <tr><td>Mariage ou PACS d'un enfant</td><td><strong>1 jour</strong></td></tr>
+    <tr><td>Naissance ou arrivée d'un enfant placé en vue d'adoption</td><td><strong>3 jours</strong></td></tr>
+    <tr><td>Décès d'un enfant (ou &lt; 25 ans / enfant à charge)</td><td><strong>12 jours</strong> (ou <strong>14 jours</strong> + <strong>8 jours</strong> de congé de deuil)</td></tr>
+    <tr><td>Annonce d'un handicap, pathologie chronique ou cancer d'un enfant</td><td><strong>5 jours</strong> (10 jours en droit du travail)</td></tr>
+    <tr><td>Décès du conjoint, partenaire PACS, concubin, père, mère, beau-parent, frère ou sœur</td><td><strong>3 jours</strong></td></tr>
+    <tr><td>Décès d'un grand-parent, petit-enfant, gendre ou belle-fille</td><td><strong>1 jour</strong></td></tr>
+  </table>
+  <p><em>Formation professionnelle sur le temps de travail (art. 104) et visites médicales SPSTN/APNI : maintien intégral du salaire.</em></p>
+
+  <!-- ================= ARTICLE 17 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 17</span><h4 class="mc-art-title">— Congés payés, droits et prise</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 48.1.1.1 à 48.1.1.5, 48.1.3.3, 102.1.1 et 102.1.2</div>
+  <ul>
+    <li><strong>Période de référence et acquisition :</strong> du 1<sup>er</sup> juin N-1 au 31 mai N, à raison de 2,5 jours ouvrables par mois de travail effectif ou période équivalente (max. 30 jours ouvrables, arrondi à l'entier supérieur).</li>
+    <li><strong>Congés supplémentaires :</strong> +2 jours ouvrables par enfant à charge de moins de 15 ans au 30 avril (plafonné à 30 j au total pour les 21 ans et +). Jours de fractionnement (+1 j ou +2 j) si prise d'une partie du congé principal entre le 1<sup>er</sup> nov. et le 30 avril (hors 5<sup>e</sup> semaine).</li>
+    <li><strong>Fixation des dates et décompte :</strong> au plus tard le 1<sup>er</sup> mars (en multi-employeurs, à défaut d'accord, le salarié fixe 4 semaines en été et 1 semaine en hiver). Décompte du 1<sup>er</sup> jour d'absence à la veille de la reprise (6 jours ouvrables par semaine, 5 jours si férié chômé).</li>
+    <li><strong>Report en cas d'arrêt maladie / accident :</strong> les jours de CP coïncidant avec un arrêt maladie ne sont pas perdus et sont reportés (délai de report de 15 mois si impossibilité de prise).</li>
+    <li><strong>Rémunération :</strong> comparaison obligatoire au 31 mai entre le <strong>maintien de salaire</strong> et le <strong>1/10<sup>e</sup></strong> des salaires bruts (la plus favorable s'applique).<br>
+    <em>En 52 semaines :</em> versés au moment de la prise (complément éventuel du 10 % versé en juin).<br>
+    <em>En 46 semaines ou moins :</em> versés en plus selon la modalité retenue : [ {{coche_modalite_juin}} en 1 fois au mois de juin · {{coche_modalite_principale}} lors de la prise principale · {{coche_modalite_fur}} au fur et à mesure de la prise ].</li>
+  </ul>
+
+  <!-- ================= ARTICLE 18 ================= -->
+  <div class="mc-art-head"><span class="mc-badge">ARTICLE 18</span><h4 class="mc-art-title">— Rupture de contrat</h4></div>
+  <div class="mc-ref">Réf. CCN IDCC 3239 : art. 44.1.3, 62 à 69, 118 à 125 • CASF art. L. 423-24 à L. 423-27</div>
+  <ul>
+    <li><strong>Modes de rupture :</strong> retrait de l'enfant (LRAR ou remise en main propre contre décharge, sans motif discriminatoire ni illicite), démission, départ à la retraite, suspension ou retrait d'agrément.</li>
+    <li><strong>Préavis (hors essai et faute grave/lourde) :</strong> &lt; 3 mois d'ancienneté : <strong>8 jours calendaires</strong> · 3 mois à &lt; 1 an : <strong>15 jours calendaires</strong> · 1 an et plus : <strong>1 mois calendaire</strong> (point de départ à la 1<sup>re</sup> présentation de la LRAR ou remise en main propre).</li>
+    <li><strong>Solde de tout compte (dans l'ordre) :</strong> 1. Dernier salaire (Art. 111 si mois incomplet) · 2. Régularisation définitive (année incomplète) · 3. Indemnité compensatrice de CP (ICCP, comparaison 10 % / maintien) · 4. Indemnité de rupture (1/80<sup>e</sup> du total des salaires bruts perçus dès 9 mois d'ancienneté en cas de retrait d'enfant, exonérée de cotisations et d'impôt).</li>
+  </ul>
+  <div class="mc-clause">
+    <div class="mc-clause-titre">Clauses facultatives relatives à l'indemnité de rupture (art. 121.1) :</div>
+    Clause 1 — Suppression de la condition des 9 mois (indemnité due dès le 1<sup>er</sup> jour) : [ ☐ retenue / ☐ non retenue ]<br>
+    Clause 2 — Montant majoré à 1/40<sup>e</sup> des salaires bruts perçus (au lieu de 1/80<sup>e</sup>) : [ ☐ retenue / ☐ non retenue ]
+  </div>
+  <p><strong>Documents obligatoires remis à la fin du contrat :</strong> dernier bulletin de salaire (Pajemploi, après déclaration de fin de contrat), certificat de travail, attestation employeur France Travail, reçu pour solde de tout compte (en double exemplaire).</p>
+
+  <h4>Dispositions particulières</h4>
+  <p>{{notes}}</p>
+
+  <!-- ================= CONCLUSION & SIGNATURES (non coupées) ================= -->
+  <div class="mc-avoid" style="margin-top:20px;border-top:2px solid #c86446;padding-top:14px">
+    <h4 style="color:#c86446;margin-bottom:8px">CONCLUSION DU CONTRAT</h4>
+    <p>Toute modification des éléments essentiels du présent contrat doit faire l'objet d'un avenant écrit, daté et signé par les parties. Le présent contrat est établi en deux exemplaires originaux datés et paraphés à chaque page, dont un remis au particulier employeur et un à l'assistant(e) maternel(le).</p>
+    <p>Fait à ________________________, le ____ / ____ / ________.<br><small>(Chaque signature est précédée de la mention manuscrite « Lu et approuvé »)</small></p>
+    <div class="mc-sig-grid">
+      <div class="mc-sig-box"><strong>LE(S) PARTICULIER(S) EMPLOYEUR(S)</strong><br>Nom et prénom : {{employeur}}{{employeur2_sig}}<br><br>Signature(s) :</div>
+      <div class="mc-sig-box"><strong>L'ASSISTANT(E) MATERNEL(LE)</strong><br>Nom et prénom : {{assmat}}<br><br>Signature :</div>
+    </div>
+  </div>
+
+  <!-- ================= ANNEXES (1 par page) ================= -->
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ANNEXE 1</span><h4 class="mc-art-title">— Informations relatives à l'enfant</h4></div>
+  <p><small>Feuillet à compléter avant le premier jour d'accueil, couvert par le secret professionnel.</small></p>
+  <div class="mc-box">
+    <p><strong>1. Santé de l'enfant :</strong><br>
+    Médecin traitant — nom : ________________________ · Tél. : ________________<br>
+    Allergies ou intolérances connues : ________________________________________<br>
+    Régime alimentaire ou éviction : ________________________________________<br>
+    Traitement en cours ou pathologie : ________________________________________<br>
+    Vaccinations à jour (copies des pages vaccinales jointes) : [ ☐ oui / ☐ non ]</p>
+    <p style="margin-bottom:0"><strong>2. Numéros d'urgence :</strong> SAMU : 15 • Pompiers : 18 • Urgence européen : 112 • Centre antipoison : ________________<br>
+    N° d'urgence du particulier employeur : ________________ · Second n° joignable : ________________</p>
+  </div>
+  <div class="mc-box">
+    <p><strong>3. Personnes autorisées à venir chercher l'enfant</strong> <small>(pièce d'identité exigée)</small> :<br>
+    Représentants légaux titulaires de l'autorité parentale : ________________________________________<br>
+    1. Nom, prénom et lien : ________________________ · Tél. : ____________ · Habilitée : [ ☐ ]<br>
+    2. Nom, prénom et lien : ________________________ · Tél. : ____________ · Habilitée : [ ☐ ]<br>
+    3. Nom, prénom et lien : ________________________ · Tél. : ____________ · Habilitée : [ ☐ ]</p>
+    <p style="margin-bottom:0"><strong>4. Autres personnes à contacter en cas d'urgence</strong> <small>(si parents injoignables)</small> :<br>
+    1. Nom, prénom et lien : ________________________ · Tél. : ____________<br>
+    2. Nom, prénom et lien : ________________________ · Tél. : ____________</p>
+  </div>
+  <p><small>Dernière mise à jour notifiée le : ___/___/___ · Accusé de réception du salarié : ________________ · Fait à ____________, le ___/___/___</small></p>
+  <div class="mc-sig-grid-3">
+    <div class="mc-sig-box"><strong>PARTICULIER EMPLOYEUR</strong><br>Nom : {{employeur}}<br>Signature :</div>
+    <div class="mc-sig-box"><strong>SECOND REPRÉSENTANT LÉGAL</strong><br>Nom : {{employeur2}}<br>Signature :</div>
+    <div class="mc-sig-box"><strong>ASSISTANT(E) MATERNEL(LE)</strong><br>Nom : {{assmat}}<br>Signature :</div>
+  </div>
+
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ANNEXE 2</span><h4 class="mc-art-title">— Autorisations médicales</h4></div>
+  <p><small>Complétée et signée avant le 1er jour d'accueil (art. 90.4 CCN IDCC 3239).</small></p>
+  <p><strong>1. Autorisation d'intervention médicale ou chirurgicale d'urgence :</strong><br>
+  Je soussigné(e), représentant légal de l'enfant accueilli, autorise l'assistant(e) maternel(le) à faire pratiquer, en cas d'urgence et si je ne peux être joint, les soins médicaux ou chirurgicaux nécessités par l'état de l'enfant.<br>
+  Autorisation accordée : [ ☐ oui / ☐ non ] · Personne à prévenir en priorité : ________________________ (Tél. : ____________)</p>
+  <p><strong>2. Aide aux soins et aux traitements (CSP art. L. 2111-3-1 et R. 2111-1) :</strong><br>
+  J'accepte de donner des soins et traitements aux enfants accueillis (sous réserve d'ordonnance médicale, médicament fourni avec notice et accord écrit des parents) : [ ☐ oui / ☐ non ].<br>
+  <strong>3. Registre :</strong> chaque geste de soin ou d'administration est inscrit immédiatement au registre dédié (date, heure, nature, dose).</p>
+  <p>Fait à ________________, le ___/___/___</p>
+  <div class="mc-sig-grid-3">
+    <div class="mc-sig-box"><strong>PARTICULIER EMPLOYEUR</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>SECOND REPRÉSENTANT LÉGAL</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>ASSISTANT(E) MATERNEL(LE)</strong><br>Signature :</div>
+  </div>
+
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ANNEXE 3</span><h4 class="mc-art-title">— Autorisations de sortie et de déplacement</h4></div>
+  <p><strong>1. Sorties et activités autorisées :</strong></p>
+  <ul>
+    <li>[ ☐ ] Sorties quotidiennes : promenades, parcs, ludothèque, relais petite enfance</li>
+    <li>[ ☐ ] Sorties en groupe avec d'autres assistants maternels</li>
+    <li>[ ☐ ] Participation à des activités d'éveil ou à des spectacles</li>
+    <li>[ ☐ ] Activités nécessitant une autorisation particulière (piscine, poney, etc.) : ________________</li>
+  </ul>
+  <p><strong>2. Déplacements et transport :</strong></p>
+  <ul>
+    <li>[ ☐ ] À pied ou en poussette, dans le voisinage du domicile</li>
+    <li>[ ☐ ] En véhicule personnel de l'assistant(e) maternel(le), équipé d'un dispositif homologué</li>
+    <li>[ ☐ ] En transport en commun</li>
+    <li>[ ☐ ] Conduite à l'école et aux activités extrascolaires — Jours/horaires : ________________________</li>
+  </ul>
+  <p>Fait à ________________, le ___/___/___</p>
+  <div class="mc-sig-grid-3">
+    <div class="mc-sig-box"><strong>PARTICULIER EMPLOYEUR</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>SECOND REPRÉSENTANT LÉGAL</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>ASSISTANT(E) MATERNEL(LE)</strong><br>Signature :</div>
+  </div>
+
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ANNEXE 4</span><h4 class="mc-art-title">— Droit à l'image</h4></div>
+  <p>Publier une photographie ou vidéo sur laquelle un enfant est reconnaissable nécessite l'accord de l'ensemble des titulaires de l'autorité parentale.</p>
+  <ul>
+    <li>[ ☐ ] Transmission d'images aux parents des enfants accueillis, par message privé uniquement</li>
+    <li>[ ☐ ] Diffusion dans un groupe fermé réunissant l'assistant(e) maternel(le) et les parents</li>
+    <li>[ ☐ ] Aucune diffusion d'image, quelle qu'en soit la forme</li>
+  </ul>
+  <p><em>Les images ne sont jamais publiées sur un réseau social ouvert, ni transmises à un tiers, et sont supprimées à la fin du contrat.</em></p>
+  <p>Fait à ________________, le ___/___/___</p>
+  <div class="mc-sig-grid-3">
+    <div class="mc-sig-box"><strong>PARTICULIER EMPLOYEUR</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>SECOND REPRÉSENTANT LÉGAL</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>ASSISTANT(E) MATERNEL(LE)</strong><br>Signature :</div>
+  </div>
+
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ANNEXE 5</span><h4 class="mc-art-title">— Délégation d'accueil en maison d'assistants maternels (MAM)</h4></div>
+  <p><strong>1. La MAM :</strong> Dénomination : ________________________ · Adresse : {{lieu_accueil}}<br>
+  Nb d'assistants maternels : ____ · Règlement intérieur remis aux parents : [ ☐ oui / ☐ non / ☐ sans objet ]</p>
+  <p><strong>2. Titulaire du contrat :</strong> {{assmat}} · Agrément : {{agrement}} (validité : ___/___/___)</p>
+  <p><strong>3. Assistants maternels pouvant accueillir l'enfant par délégation :</strong></p>
+  <table>
+    <tr><th>Nom et prénom</th><th>N° Agrément</th><th>Capacité</th><th>Enfants déjà accueillis</th><th>Places dispo</th></tr>
+    <tr><td>1. ____________________</td><td>____________</td><td>____</td><td>____</td><td>____</td></tr>
+    <tr><td>2. ____________________</td><td>____________</td><td>____</td><td>____</td><td>____</td></tr>
+    <tr><td>3. ____________________</td><td>____________</td><td>____</td><td>____</td><td>____</td></tr>
+    <tr><td>4. ____________________</td><td>____________</td><td>____</td><td>____</td><td>____</td></tr>
+  </table>
+  <p><strong>4. Accord :</strong> J'autorise l'accueil de mon enfant par un autre assistant maternel de la maison : [ ☐ oui / ☐ non ].</p>
+  <div class="mc-sig-grid-3">
+    <div class="mc-sig-box"><strong>PARTICULIER EMPLOYEUR</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>SECOND REPRÉSENTANT LÉGAL</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>ASSISTANT(E) MATERNEL(LE)</strong><br>Signature :</div>
+  </div>
+
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ANNEXE 6</span><h4 class="mc-art-title">— Tableau des fournitures</h4></div>
+  <p><small>Tableau à compléter et à cocher à la conclusion du contrat, puis à réviser à chaque changement.</small></p>
+  <table>
+    <tr><th>1. Alimentation</th><th style="width:16%;text-align:center">PARENT</th><th style="width:20%;text-align:center">ASSMAT</th></tr>
+    <tr><td>Lait infantile, biberons et tétines</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+    <tr><td>Vaisselle, couverts et gobelets adaptés</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+    <tr><td>Repas (selon modalités Article 12)</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+  </table>
+  <table>
+    <tr><th>2. Hygiène, change et puériculture</th><th style="width:16%;text-align:center">PARENT</th><th style="width:20%;text-align:center">ASSMAT</th></tr>
+    <tr><td>Couches, lingettes, crème de change, sérum physiologique</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+    <tr><td>Vêtements de rechange et chaussons</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+    <tr><td>Bavoirs et bavettes</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+    <tr><td>Turbulette / gigoteuse et linge de lit</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+    <tr><td>Doudou, tétine, objet transitionnel</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+    <tr><td>Poussette, lit, matériel de puériculture et jeux</td><td style="text-align:center">☐</td><td style="text-align:center">☐</td></tr>
+  </table>
+  <p><strong>Précisions et fournitures particulières :</strong> ________________________________________________________________</p>
+  <div class="mc-sig-grid-3">
+    <div class="mc-sig-box"><strong>PARTICULIER EMPLOYEUR</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>SECOND REPRÉSENTANT LÉGAL</strong><br>Signature :</div>
+    <div class="mc-sig-box"><strong>ASSISTANT(E) MATERNEL(LE)</strong><br>Signature :</div>
+  </div>
+
+  <div class="saut-page"></div>
+  <div class="mc-art-head"><span class="mc-badge">ANNEXE 7</span><h4 class="mc-art-title">— Ordonnance paracétamol et relevé de poids</h4></div>
+  <p><small>Lorsque l'ordonnance ne mentionne pas de poids, cette fiche permet de déterminer la dose selon le poids relevé au moins une fois par trimestre.</small></p>
+  <p><strong>1. Ordonnance et cadre :</strong> Médecin prescripteur : ________________________ · Date : ___/___/___ (valable jusqu'au : ___/___/___)<br>
+  Médicament et présentation : ________________________ · Posologie prescrite : ________________________<br>
+  Copie de l'ordonnance jointe : [ ☐ oui / ☐ non ]</p>
+  <p><strong>2. Relevés de poids :</strong> <small>(pesée au moins une fois par trimestre et à chaque changement notable — poids retenu daté de moins de 3 mois)</small></p>
+  <table>
+    <tr><th style="width:20%">DATE</th><th style="width:20%">ÂGE</th><th style="width:20%">POIDS</th><th>SIGNATURE DU PARENT</th></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+    <tr><td>___/___/___</td><td></td><td></td><td></td></tr>
+  </table>
 </div>
-
-<h4>Cadre juridique applicable</h4>
-<p>Le présent contrat de travail est conclu dans le respect des dispositions légales, réglementaires et conventionnelles régissant la profession d'assistant(e) maternel(le) employé(e) par un particulier employeur :</p>
-<ul>
-  <li><strong>Convention collective nationale (CCN IDCC 3239) :</strong> socle conventionnel spécifique applicable aux assistants maternels du particulier employeur (entrée en vigueur le 1er janvier 2022).</li>
-  <li><strong>Code de l'action sociale et des familles (CASF) :</strong> articles L. 421-1 et suivants (agrément, conditions d'accueil, capacité, sécurité, santé et épanouissement du mineur).</li>
-  <li><strong>Code du travail :</strong> dispositions expressément applicables (articles L. 423-1 et suivants du CASF).</li>
-  <li><strong>Code de la sécurité sociale et dispositifs dédiés :</strong> déclarations via Pajemploi / Urssaf, prévoyance et retraite complémentaire (IRCEM), et Assurance chômage (France Travail).</li>
-  <li><strong>Code civil et Code de la santé publique :</strong> autorité parentale, responsabilité civile, vaccinations obligatoires et accueil de l'enfant malade.</li>
-</ul>
-<div class="encadre-info">
-  <strong>Principe d'articulation des normes (hiérarchie protectrice) :</strong> les dispositions légales d'ordre public et la CCN IDCC 3239 s'imposent aux parties. Le contrat peut prévoir des clauses plus favorables au salarié.
-</div>
-
-<h4>Forme du contrat de travail, signature impérative et recours en cas de litige</h4>
-<ul>
-  <li><strong>Contrat écrit obligatoire :</strong> établi en autant d'exemplaires originaux que de parties (daté, paraphé à chaque page et signé).</li>
-  <li><strong>Un contrat par enfant accueilli :</strong> un contrat distinct est conclu pour chaque enfant, y compris en cas de fratrie.</li>
-  <li><strong>Modifications et avenants :</strong> toute modification durable d'un élément essentiel (horaires, jours, rémunération, lieu) fait l'objet d'un avenant écrit, daté et signé avant mise en œuvre.</li>
-</ul>
-<div class="encadre-info">
-  <strong>Signature impérative au plus tard le jour de l'embauche / premier jour d'accueil :</strong> le contrat (et ses annexes) doit être signé par les parties au plus tard le jour même de l'embauche, avant la prise effective de poste.
-</div>
-<p><strong>En cas de litige :</strong> recherche prioritaire d'une solution amiable écrite, puis recours aux services de la PMI, aux organisations syndicales ou au Conseil de prud'hommes compétent.</p>
-
-<h4>Rappel des obligations générales de chacun</h4>
-<p><strong>Parent employeur :</strong> déclarer et rémunérer aux échéances (Pajemploi / Urssaf), fournir le matériel spécifique et le carnet de santé à jour, respecter les horaires et délais de prévenance, assurer l'enfant en responsabilité civile.</p>
-<p><strong>Assistant(e) maternel(le) :</strong> accueillir dans les limites de l'agrément, maintenir un cadre sain et sécurisé, tenir à jour son assurance professionnelle, respecter les consignes parentales conformes et la confidentialité, prévenir rapidement de tout événement important.</p>
-<p><strong>Obligations conjointes :</strong> exécution loyale et de bonne foi, respect de la vie privée et mise à jour conjointe des documents dès qu'un changement intervient.</p>
-
-<div class="saut-page"></div>
-<h3>ARTICLES DU CONTRAT DE TRAVAIL</h3>
-
-<h4>Article 1 — Identification des parties et de l'enfant</h4>
-<table>
-  <tr><th style="width:28%">Partie / Objet</th><th>Informations à compléter</th></tr>
-  <tr>
-    <td><strong>Particulier employeur 1</strong></td>
-    <td>Nom / Prénom : <strong>{{employeur}}</strong><br>
-    Adresse : {{adresse_employeur}}<br>
-    Téléphone : {{tel_employeur}} · Courriel : {{email_employeur}} · N° Pajemploi : {{num_pajemploi}}</td>
-  </tr>
-  <tr>
-    <td><strong>Particulier employeur 2</strong><br><small>(Le cas échéant)</small></td>
-    <td>Nom / Prénom : <strong>{{employeur2}}</strong><br>
-    Adresse : {{adresse_employeur2}}<br>
-    Téléphone : {{tel_employeur2}} · Courriel : {{email_employeur2}}</td>
-  </tr>
-  <tr>
-    <td><strong>Assistant(e) maternel(le)</strong></td>
-    <td>Nom / Prénom : <strong>{{assmat}}</strong><br>
-    Adresse du lieu d'accueil : {{lieu_accueil}}<br>
-    N° d'agrément : {{agrement}} · Date : {{date_agrement}} · Capacité : <strong>{{capacite}}</strong> enfants<br>
-    Téléphone : {{tel_assmat}} · Courriel : {{email_assmat}}<br>
-    Assurance RC Pro : {{assurance_rc}} · Assurance auto : {{assurance_auto}}</td>
-  </tr>
-  <tr>
-    <td><strong>Enfant accueilli</strong></td>
-    <td>Nom / Prénom : <strong>{{enfant_complet}}</strong> · Date de naissance : {{naissance_enfant}}</td>
-  </tr>
-</table>
-
-<h4>Article 2 — Nature du contrat, prise d'effet et période d'essai</h4>
-<ul>
-  <li><strong>Nature et prise d'effet :</strong> CDI prenant effet le <strong>{{debut}}</strong> (premier jour d'accueil effectif : <strong>{{premier_jour}}</strong>).</li>
-  <li><strong>Durée de la période d'essai :</strong> {{essai}} (dans les limites de la CCN IDCC 3239 : max. 2 mois si 4 j/sem ou plus, 3 mois si moins de 4 j/sem).<br>
-  [ {{coche_essai_reduite}} Période d'essai réduite à {{essai_duree_reduite}} / {{coche_essai_aucune}} Absence de période d'essai / {{coche_essai_ccn}} Selon règles de la CCN ].</li>
-  <li><strong>Temps d'évaluation :</strong> à la demande d'une partie, un point d'étape est organisé à mi-parcours.</li>
-  <li><strong>Rupture en période d'essai :</strong> libre sous réserve du respect des délais de prévenance prévus par la CCN.</li>
-</ul>
-
-<h4>Article 3 — Période d'adaptation (familiarisation)</h4>
-<p>Modalités convenues : {{adaptation}}</p>
-<table>
-  <tr><th>Jour</th><th>Date</th><th>Horaires prévus</th><th>Présence / Modalités</th><th>Rémunération / Indemnités</th></tr>
-  {{lignes_adaptation}}
-</table>
-<div class="encadre-info">
-  <strong>Indemnité d'entretien pendant l'adaptation :</strong><br>
-  [ {{coche_adapt_legal}} ] Minimum légal (ou montant convenu : {{adapt_precision}}) jusqu'à ____ h/jour, puis contrat au-delà ;<br>
-  [ {{coche_adapt_conv}} ] Minimum conventionnel (2,65 € ou barème en vigueur : {{adapt_precision}}) ;<br>
-  [ {{coche_adapt_prorata}} ] Au prorata de l'heure ({{adapt_precision}}) ;<br>
-  [ {{coche_adapt_contrat}} ] Selon les conditions prévues au contrat dès le premier jour ;<br>
-  [ {{coche_adapt_autre}} ] Autre modalité convenue : {{adapt_precision}}
-</div>
-
-<h4>Article 4 — Lieu d'accueil et conditions matérielles</h4>
-<ul>
-  <li><strong>Lieu d'accueil :</strong> {{type_lieu}} — {{lieu_accueil}}.</li>
-  <li><strong>Fournitures et matériel :</strong> [ {{coche_fournitures_parents}} Couches et produits de change fournis par les parents / {{coche_fournitures_autre}} Autre accord : {{fournitures_autre}} ].</li>
-</ul>
-
-<h4>Article 5 — Durée de l'accueil, planning hebdomadaire et dépassements</h4>
-<ul>
-  <li><strong>Type d'accueil :</strong> [ {{coche_complete}} Accueil régulier sur 52 semaines / {{coche_incomplete}} Accueil régulier sur 46 semaines ou moins (<strong>{{semaines_prog}}</strong> semaines programmées) / ☐ Accueil occasionnel ].</li>
-  <li><strong>Amplitude :</strong> <strong>{{heures_sem}}</strong> heures sur <strong>{{jours_sem}}</strong> jours par semaine.</li>
-</ul>
-<p><strong>Planning habituel convenu :</strong><br>{{planning}}</p>
-<p><strong>Semaines sans accueil prévues :</strong><br>{{semaines_non_accueil}}</p>
-<ul>
-  <li><strong>Délai de prévenance pour modification du planning :</strong> {{delai_prevenance}} (min. 2 mois calendaires si planning variable).</li>
-  <li><strong>Acceptation de principe d'effectuer des dépassements horaires à titre exceptionnel</strong> (toujours soumis à accord préalable au cas par cas) : [ {{coche_depassement_oui}} Oui / {{coche_depassement_non}} Non ].</li>
-  <li><strong>Acceptation de principe d'effectuer des accueils / remplacements complémentaires à titre exceptionnel</strong> (toujours soumis à accord préalable au cas par cas) : [ {{coche_remplacement_oui}} Oui / {{coche_remplacement_non}} Non ].</li>
-</ul>
-
-<h4>Article 6 — Rémunération, indemnités (entretien &amp; repas) et modalités de paiement</h4>
-<p><strong>6.1 Tarif horaire et détail du calcul de la mensualisation :</strong></p>
-<ul>
-  <li><strong>Tarif horaire de base convenu :</strong> <strong>{{taux_brut}}</strong> brut/heure (soit <strong>{{taux_net}}</strong> net/heure).</li>
-  <li><strong>Taux de majoration des heures au-delà de 45 h/sem :</strong> + <strong>{{maj_pct}} %</strong> (min. 10 %), soit <strong>{{taux_maj_brut}}</strong> brut/heure.</li>
-</ul>
-<table>
-  <tr><th>Type d'accueil retenu</th><th>Formule de calcul</th><th>Calcul chiffré et montant mensuel</th></tr>
-  <tr>
-    <td><strong>{{coche_complete}} Option A — 52 semaines</strong><br><small>(47 sem. d'accueil + 5 sem. CP)</small></td>
-    <td>Tarif brut × Heures/sem × 52 ÷ 12<br><small>(CP inclus lorsqu'ils sont pris)</small></td>
-    <td>{{calcul_option_a}}</td>
-  </tr>
-  <tr>
-    <td><strong>{{coche_incomplete}} Option B — 46 sem. ou moins</strong><br><small>(Année incomplète : {{semaines_prog}} sem.)</small></td>
-    <td>Tarif brut × Heures/sem × Semaines ÷ 12<br><small>(CP versés en sus selon modalité choisie)</small></td>
-    <td>{{calcul_option_b}}<br><small>Modalité CP : <strong>{{modalite_cp}}</strong></small></td>
-  </tr>
-  <tr>
-    <td><strong>☐ Option C — Accueil irrégulier / variable</strong></td>
-    <td>Tarif brut × Heures moyennes × Semaines ÷ 12</td>
-    <td>____ € × ____ h × ____ sem. ÷ 12 = ____ €/mois</td>
-  </tr>
-  <tr>
-    <td><strong>☐ Option D — Accueil occasionnel</strong></td>
-    <td>Rémunération au réel chaque mois (+ 10 % CP)</td>
-    <td>____ € brut/heure</td>
-  </tr>
-</table>
-
-<p><strong>6.2 Indemnité d'entretien :</strong> montant convenu : <strong>{{entretien}}</strong> (min. légal : 90 % du minimum garanti pour 9 h, et jamais inférieur à 2,65 €/jour).</p>
-<p><strong>6.3 Indemnités de repas :</strong> fournis par <strong>{{repas_par}}</strong> sur une base de <strong>{{repas}}</strong>.<br>
-[ {{coche_repas_1}} Option 1 : fournis par l'assmat (Petit-déj : {{repas_pt_dej}} | Déj : {{repas_dej}} | Goûter : {{repas_gouter}} | Dîner : {{repas_diner}}) ·
-{{coche_repas_2}} Option 2 : fournis par les parents (valeur fiscale évaluée : {{repas_val_jour}}) ·
-{{coche_repas_3}} Option 3 : mixte ({{repas_mixte}}) ].</p>
-<p><strong>6.4 Frais de déplacement :</strong> {{km}} · <strong>Paiement mensuel :</strong> versé le <strong>{{date_paiement}}</strong> (Pajemploi+ : {{pajemploi_plus}}). Un relevé mensuel (Annexe 7) est remis chaque fin de mois.</p>
-
-<h4>Article 7 — Jours fériés, congés payés et journée de solidarité</h4>
-<ul>
-  <li><strong>1er mai :</strong> {{premier_mai}} · <strong>Jours fériés ordinaires travaillés :</strong> {{jours_feries}} (majoration de {{maj_feries}} %).</li>
-  <li><strong>Congés payés :</strong> acquis et pris selon la CCN IDCC 3239 (dates communiquées au plus tard le 1er mars, voir Annexe 6).</li>
-  <li><strong>Journée de solidarité :</strong> ne s'applique pas aux assistants maternels du particulier employeur.</li>
-</ul>
-
-<h4>Article 8 — Régularisation prévisionnelle / annuelle (année incomplète)</h4>
-<p>À chaque date anniversaire, un suivi comparatif est établi (Annexe 5) entre les heures réellement effectuées et les heures rémunérées par la mensualisation, sans paiement automatique en cours de contrat sauf accord exprès. Le solde éventuel est réglé en fin de contrat.</p>
-
-<h4>Article 9 — Absences de l'enfant, absences du salarié et force majeure</h4>
-<p>Les absences justifiées prévues par l'article 111 de la CCN IDCC 3239 sont déduites selon la méthode dite de la <strong>« Cour de cassation »</strong> : <em>Salaire mensuel × Heures d'absence ÷ Heures qui auraient dû être travaillées dans le mois</em>. En cas de force majeure ou crise sanitaire, la rémunération est intégralement maintenue.</p>
-
-<h4>Article 10 — Rupture du contrat de travail</h4>
-<ul>
-  <li><strong>Modes de rupture :</strong> retrait de l'enfant (LRAR ou remise contre décharge), démission, rupture d'un commun accord, départ à la retraite, suspension/retrait d'agrément.</li>
-  <li><strong>Préavis (sauf faute grave/lourde) :</strong> &lt; 3 mois : 8 jours calendaires · 3 mois à &lt; 1 an : 15 jours calendaires · 1 an et plus : 1 mois calendaire.</li>
-  <li><strong>Indemnité de rupture :</strong> 1/80e du total des salaires bruts perçus (hors indemnités), due dès 9 mois d'ancienneté en cas de retrait d'enfant.</li>
-  <li><strong>Documents de fin de contrat :</strong> dernier bulletin de salaire, certificat de travail, attestation France Travail, reçu pour solde de tout compte.</li>
-</ul>
-
-<h4>Dispositions particulières</h4>
-<p>{{notes}}</p>
-
-<div class="saut-page"></div>
-<h4>Article 11 — Signatures des parties</h4>
-<p>Fait en ____ exemplaires originaux à ________________________, le ____ / ____ / ________.<br>
-<small>(Mention manuscrite « Lu et approuvé » avant signature)</small></p>
-<div class="signatures">
-  <div><strong>Le / Les Particulier(s) Employeur(s)</strong><br>Nom &amp; Prénom : {{employeur}}{{employeur2_sig}}<br><br>Signature(s) :</div>
-  <div><strong>L'Assistant(e) Maternel(le) Agréé(e)</strong><br>Nom &amp; Prénom : {{assmat}}<br><br>Signature :</div>
-</div>
-
-<!-- ================= ANNEXES (1 par page) ================= -->
-<div class="saut-page"></div>
-<h3>Annexe 1 — Santé de l'enfant, vaccinations, urgence et médicaments</h3>
-<p><small>Références : Code de la santé publique (art. L. 2111-3-1, R. 2111-1, L. 3111-2), Loi n° 2021-611 et Décret n° 2021-1131, CCN IDCC 3239 (art. 105-1).</small></p>
-<table>
-  <tr><th style="width:30%">Rubrique médicale</th><th>Informations à renseigner</th></tr>
-  <tr><td>Médecin traitant / Pédiatre</td><td>Dr ________________________ · Tél. : ________________ · Cabinet : ________________________</td></tr>
-  <tr><td>Vaccinations obligatoires</td><td>[ ☐ À jour selon calendrier vaccinal légal (carnet de santé vérifié) ] Précisions : ________________________</td></tr>
-  <tr><td>Allergies / Antécédents / Régime</td><td>Allergies connues : ________________________ · Protocole particulier : ________________________</td></tr>
-  <tr><td>Autorisation d'hospitalisation d'urgence</td><td>Je / Nous soussigné(s), titulaires de l'autorité parentale, autorisons l'assistant(e) maternel(le) et les secours à faire transporter et hospitaliser l'enfant en urgence et à pratiquer tout acte médical indispensable.<br>Signature(s) : ________________________</td></tr>
-  <tr><td>Autorisation d'administration de médicaments</td><td>[ ☐ J'autorise / ☐ Je n'autorise pas ] l'assistant(e) maternel(le) à administrer les médicaments prescrits par ordonnance médicale jointe.<br>Signature(s) : ________________________</td></tr>
-</table>
-
-<div class="saut-page"></div>
-<h3>Annexe 2 — Autorité parentale, personnes habilitées et contacts d'urgence</h3>
-<table>
-  <tr><th style="width:30%">Catégorie</th><th>Identité complète, lien et coordonnées</th><th>Observations / Pièces</th></tr>
-  <tr><td>Titulaires de l'autorité parentale</td><td>Parent 1 : ________________________ Tél. : ____________<br>Parent 2 : ________________________ Tél. : ____________</td><td>[ ☐ Autorité conjointe / ☐ Autre ]</td></tr>
-  <tr><td>Personnes habilitées à venir chercher l'enfant</td><td>1. ____________________ Lien : ________ Tél. : ____________<br>2. ____________________ Lien : ________ Tél. : ____________<br>3. ____________________ Lien : ________ Tél. : ____________</td><td>Pièce d'identité exigée systématiquement au retrait.</td></tr>
-  <tr><td>Contacts d'urgence</td><td>Priorité 1 : ____________________ Tél. : ____________<br>Priorité 2 : ____________________ Tél. : ____________<br><small>Samu : 15 | Pompiers : 18 | Urgence européen : 112</small></td><td>À joindre si les parents sont injoignables.</td></tr>
-</table>
-
-<div class="saut-page"></div>
-<h3>Annexe 3 — Modes de déplacement avec l'enfant</h3>
-<ul>
-  <li><strong>Déplacements à pied :</strong> [ ☐ Autorisé ] (poussette, marche accompagnée, portage physiologique).</li>
-  <li><strong>Véhicule motorisé :</strong> [ ☐ Autorisé / ☐ Non autorisé ] — siège auto homologué fourni par : [ ☐ Parents / ☐ Assistant(e) maternel(le) ].</li>
-  <li><strong>Transports en commun :</strong> [ ☐ Autorisé / ☐ Non autorisé ] (bus, tramway, train).</li>
-</ul>
-
-<div class="saut-page"></div>
-<h3>Annexe 4 — Autorisation relative au droit à l'image</h3>
-<ul>
-  <li><strong>Remise exclusive aux parents employeurs :</strong> [ ☐ Autorisé / ☐ Refusé ] — photos/vidéos envoyées uniquement aux parents (cahier de vie, suivi de journée).</li>
-  <li><strong>Support de communication professionnelle / site / réseaux sociaux :</strong> [ ☐ Autorisé / ☐ Refusé ] — toute publication externe nécessite un accord exprès distinct.</li>
-</ul>
-
-<div class="saut-page"></div>
-<h3>Annexe 5 — Régularisation prévisionnelle à chaque date anniversaire (année incomplète)</h3>
-<table>
-  <tr><th>Date anniversaire / Période</th><th>Heures mensualisées payées</th><th>Heures réellement effectuées</th><th>Écart / Régularisation</th><th>Visa des parties</th></tr>
-  <tr><td>Année 1 : ___/___/___</td><td>____ h</td><td>____ h</td><td>____ h | ______ €</td><td>Emp. : _____ / Ass. mat. : _____</td></tr>
-  <tr><td>Année 2 : ___/___/___</td><td>____ h</td><td>____ h</td><td>____ h | ______ €</td><td>Emp. : _____ / Ass. mat. : _____</td></tr>
-  <tr><td>Année 3 : ___/___/___</td><td>____ h</td><td>____ h</td><td>____ h | ______ €</td><td>Emp. : _____ / Ass. mat. : _____</td></tr>
-</table>
-
-<div class="saut-page"></div>
-<h3>Annexe 6 — Déclaration annuelle des dates de congés payés (avant le 1er mars)</h3>
-<table>
-  <tr><th>Période / Type de congés</th><th>Date de début</th><th>Date de fin</th><th>Jours / Semaines</th><th>Validation / Signature</th></tr>
-  <tr><td>Congés d'été / principaux</td><td>___/___/202__</td><td>___/___/202__</td><td>____ j / ____ sem.</td><td>____________________</td></tr>
-  <tr><td>Congés d'hiver / fin d'année</td><td>___/___/202__</td><td>___/___/202__</td><td>____ j / ____ sem.</td><td>____________________</td></tr>
-  <tr><td>Autres congés convenus</td><td>___/___/202__</td><td>___/___/202__</td><td>____ j / ____ sem.</td><td>____________________</td></tr>
-</table>
-
-<div class="saut-page"></div>
-<h3>Annexe 7 — Relevé mensuel récapitulatif et aide à la déclaration Pajemploi</h3>
-<p><small>Enfant : <strong>{{enfant_complet}}</strong> — À remettre en fin de mois avant la déclaration Pajemploi, puis à retourner signé.</small></p>
-<table>
-  <tr><th>Éléments de paie et déclaration Pajemploi</th><th>Détail / Calcul</th><th>Montant (€)</th></tr>
-  <tr><td>Salaire mensuel de base (mensualisation)</td><td>Selon contrat ({{salaire_mensu_brut}} brut / {{salaire_mensu_net}} net)</td><td>________ €</td></tr>
-  <tr><td>Déductions (Cour de cassation — art. 111 CCN)</td><td>Absences justifiées / abs. salarié</td><td>- _______ €</td></tr>
-  <tr><td>Ajouts (heures complémentaires / majorées)</td><td>Selon heures effectuées</td><td>+ _______ €</td></tr>
-  <tr><td><strong>Salaire net à déclarer sur Pajemploi</strong></td><td>Total salaire net versé du mois</td><td><strong>________ €</strong></td></tr>
-  <tr><td>Nombre d'heures normales / majorées Pajemploi</td><td>À reporter sur la déclaration</td><td>____ h norm. / ____ h maj.</td></tr>
-  <tr><td>Nombre de jours d'activité / congés payés</td><td>À reporter sur la déclaration</td><td>____ j act. / ____ j CP</td></tr>
-  <tr><td>Indemnités d'entretien</td><td>____ jours × {{entretien}}</td><td>________ €</td></tr>
-  <tr><td>Indemnités de repas</td><td>____ repas × {{repas}}</td><td>________ €</td></tr>
-  <tr><td><strong>TOTAL VERSÉ À L'ASSISTANT(E) MATERNEL(LE)</strong></td><td>Salaire + indemnités d'entretien et de repas</td><td><strong>________ €</strong></td></tr>
-</table>
-<p>Relevé remis le : ___/___/___ — Retourné signé le : ___/___/___<br>
-Signature Employeur : ________________________ · Signature Assistant(e) Maternel(le) : ________________________</p>
