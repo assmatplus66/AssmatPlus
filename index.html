@@ -1056,9 +1056,11 @@
             <input type="number" id="k-majFeries" step="1" value="10">
           </div>
         </div>
-        <div style="margin-top:12px">
-          <label for="k-planning">Jours et horaires habituels d'accueil</label>
-          <textarea id="k-planning" placeholder="Lundi : 8 h 30 – 17 h 30&#10;Mardi : 8 h 30 – 17 h 30&#10;Jeudi : 8 h 30 – 17 h 30&#10;Vendredi : 8 h 30 – 17 h 30"></textarea>
+        <div style="margin-top:14px">
+          <label style="margin-bottom:6px">📅 Planning hebdomadaire d'accueil (Lundi à Dimanche)</label>
+          <div style="overflow-x:auto">
+            <table class="adapt-form-table" id="k-plan-table"></table>
+          </div>
         </div>
         <div style="margin-top:12px">
           <label for="k-semainesNonAccueil">Semaines sans accueil prévues (année incomplète)</label>
@@ -1896,6 +1898,63 @@ function lireTableAdaptForm(){
   return jours;
 }
 
+/* Tableau du planning hebdomadaire (Lundi à Dimanche) */
+const JOURS_PLANNING = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+function afficherTablePlanForm(jours = []){
+  let html = '<tr><th>Jour</th><th>Accueil prévu</th><th>De</th><th>À</th><th>Total heures / jour</th></tr>';
+  JOURS_PLANNING.forEach((nom, i) => {
+    const j = jours[i] || { oui: (i < 4), debut: '', fin: '', heures: '' };
+    const estOui = (j.oui !== false && j.oui !== 'Non');
+    html += `<tr>
+      <td><strong>${nom}</strong></td>
+      <td>
+        <select data-p="${i}" data-f="oui" onchange="majLignePlanForm(${i})">
+          <option value="Oui" ${estOui ? 'selected' : ''}>Oui</option>
+          <option value="Non" ${!estOui ? 'selected' : ''}>Non</option>
+        </select>
+      </td>
+      <td><input type="text" data-p="${i}" data-f="debut" placeholder="8h30" value="${esc(j.debut || '')}" oninput="calculerHeuresPlanForm(${i})"></td>
+      <td><input type="text" data-p="${i}" data-f="fin" placeholder="17h30" value="${esc(j.fin || '')}" oninput="calculerHeuresPlanForm(${i})"></td>
+      <td><input type="number" data-p="${i}" data-f="heures" step="0.25" min="0" placeholder="9" value="${esc(j.heures || '')}"></td>
+    </tr>`;
+  });
+  g('k-plan-table').innerHTML = html;
+}
+
+function majLignePlanForm(i){
+  const oui = g('k-plan-table').querySelector(`[data-p="${i}"][data-f="oui"]`).value === 'Oui';
+  if (!oui) {
+    g('k-plan-table').querySelector(`[data-p="${i}"][data-f="debut"]`).value = '';
+    g('k-plan-table').querySelector(`[data-p="${i}"][data-f="fin"]`).value = '';
+    g('k-plan-table').querySelector(`[data-p="${i}"][data-f="heures"]`).value = '';
+  }
+}
+
+function calculerHeuresPlanForm(i){
+  const deb = g('k-plan-table').querySelector(`[data-p="${i}"][data-f="debut"]`).value.trim();
+  const fin = g('k-plan-table').querySelector(`[data-p="${i}"][data-f="fin"]`).value.trim();
+  const parseH = s => {
+    const m = s.match(/^(\d{1,2})\s*[hH:]\s*(\d{0,2})$/);
+    if (!m) return null;
+    return parseInt(m[1], 10) + (parseInt(m[2] || '0', 10) / 60);
+  };
+  const h1 = parseH(deb), h2 = parseH(fin);
+  if (h1 !== null && h2 !== null && h2 > h1) {
+    g('k-plan-table').querySelector(`[data-p="${i}"][data-f="heures"]`).value = (Math.round((h2 - h1) * 100) / 100);
+    g('k-plan-table').querySelector(`[data-p="${i}"][data-f="oui"]`).value = 'Oui';
+  }
+}
+
+function lireTablePlanForm(){
+  const jours = [];
+  for (let i = 0; i < 7; i++){
+    const q = f => g('k-plan-table').querySelector(`[data-p="${i}"][data-f="${f}"]`).value.trim();
+    jours.push({ oui: q('oui') === 'Oui', debut: q('debut'), fin: q('fin'), heures: q('heures') });
+  }
+  return jours;
+}
+
 /* Formulaire */
 function majSemainesContrat(){
   g('k-semaines-box').style.display = g('k-type').value === 'incomplete' ? 'block' : 'none';
@@ -1932,6 +1991,7 @@ function ouvrirFormContrat(id){
   if (!c.premierMai)         g('k-premierMai').value = 'Chômé (inclus dans la mensualisation)';
   if (!c.modaliteCP)         g('k-modaliteCP').value = 'Non applicable (année complète)';
   afficherTableAdaptForm(c.adaptJours || []);
+  afficherTablePlanForm(c.planningJours || []);
   majSemainesContrat();
   majVisibiliteFormContrat();
   majBrutDepuisNet();
@@ -1947,6 +2007,7 @@ async function enregistrerContrat(){
   CHAMPS.forEach(k => { if (g('k-' + k)) c[k] = g('k-' + k).value.trim(); });
   CHAMPS_CHK.forEach(k => { if (g('k-' + k)) c[k] = g('k-' + k).checked; });
   c.adaptJours = lireTableAdaptForm();
+  c.planningJours = lireTablePlanForm();
 
   if (!c.prenom || !c.heures || !c.tauxNet)
     return alert("Merci d'indiquer au minimum le prénom, les heures par semaine et le taux horaire net.");
@@ -2251,6 +2312,22 @@ async function genererHtmlContrat(c){
   const aucunFerie = !jfTxt || jfTxt.toLowerCase() === 'aucun' || jfTxt.toLowerCase() === 'non' || jfTxt.toLowerCase() === 'néant';
   const clBox = (titre, txt) => `<div class="mc-clause"><div class="mc-clause-titre">✔️ ${titre}</div>${txt}</div>`;
 
+  const joursPlan = c.planningJours || [];
+  let lignesPlanning = '';
+  JOURS_PLANNING.forEach((nom, i) => {
+    const p = joursPlan[i];
+    if (p) {
+      const cocheOui = p.oui ? '☑' : '☐';
+      const cocheNon = p.oui ? '☐' : '☑';
+      const hor = p.oui && (p.debut || p.fin) ? `${esc(p.debut || '___')} à ${esc(p.fin || '___')}` : (p.oui ? '____ h à ____ h' : '—');
+      const totH = p.oui && p.heures ? `${num(+p.heures)} h` : (p.oui ? '____ h' : '—');
+      lignesPlanning += `<tr><td>${nom}</td><td>[ ${cocheOui} Oui ${cocheNon} Non ]</td><td>${hor}</td><td>${totH}</td></tr>`;
+    } else {
+      lignesPlanning += `<tr><td>${nom}</td><td>[ ☐ Oui ☐ Non ]</td><td>____ h à ____ h</td><td>____ h</td></tr>`;
+    }
+  });
+
+  
   const vars = {
     employeur: champ(c.employeur),
     adresse_employeur: champ(adresseEmp),
@@ -2296,7 +2373,7 @@ async function genererHtmlContrat(c){
       : `Période d'essai convenue : <strong>${champ(c.essai || 'Selon règles de la CCN')}</strong> (date de début : <strong>${fmtDate(c.debut)}</strong>). Non renouvelable.`,
     heures_sem: num(+c.heures),
     jours_sem: c.joursSemaine ? esc(c.joursSemaine) : '____',
-    planning: c.planning ? esc(c.planning).replace(/\n/g, '<br>') : '________________________',
+    lignes_planning: lignesPlanning,
     delai_prevenance: champ(c.delaiPrevenance || 'À définir entre les parties'),
     accord_depassement: esc(c.depassementAccord || 'Oui'),
     accord_remplacement: esc(c.remplacementAccord || 'Oui'),
