@@ -3891,7 +3891,12 @@ function ouvrirEngagementReciproque(){
         <div><label for="eng-jours">Jours d'accueil par semaine *</label><input type="number" id="eng-jours" max="6" value="4" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-heures">Heures d'accueil par semaine *</label><input type="number" id="eng-heures" step="0.25" placeholder="ex : 40" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-taux">Salaire horaire brut convenu (€) *</label><input type="number" id="eng-taux" step="0.01" placeholder="ex : 4.50" oninput="majEngagementReciproque()"></div>
-        <div style="grid-column:1/-1"><label for="eng-horaires">Horaires d'accueil (jours et heures)</label><input type="text" id="eng-horaires" placeholder="ex : Lundi, Mardi, Jeudi, Vendredi de 8h00 à 18h00" oninput="majEngagementReciproque()"></div>
+        <div style="grid-column:1/-1">
+          <label style="margin-bottom:6px">📅 Planning hebdomadaire d'accueil (Lundi à Dimanche)</label>
+          <div style="overflow-x:auto">
+            <table class="adapt-form-table" id="eng-plan-table"></table>
+          </div>
+        </div>
         <div><label for="eng-ville">Fait à (ville)</label><input type="text" id="eng-ville" placeholder="ex : Perpignan" oninput="majEngagementReciproque()"></div>
       </div>
     </div>
@@ -3899,9 +3904,57 @@ function ouvrirEngagementReciproque(){
     <div class="contrat-doc" id="eng-apercu-doc"></div>
   `;
 
+  afficherTablePlanEng();
+  
   majEngagementReciproque();
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function afficherTablePlanEng(){
+  let html = '<tr><th>Jour</th><th>Accueil prévu</th><th>De</th><th>À</th><th>Total heures / jour</th></tr>';
+  JOURS_PLANNING.forEach((nom, i) => {
+    const estOui = (i < 4);
+    html += `<tr>
+      <td><strong>${nom}</strong></td>
+      <td>
+        <select data-ep="${i}" data-f="oui" onchange="majLignePlanEng(${i})">
+          <option value="Oui" ${estOui ? 'selected' : ''}>Oui</option>
+          <option value="Non" ${!estOui ? 'selected' : ''}>Non</option>
+        </select>
+      </td>
+      <td><input type="text" data-ep="${i}" data-f="debut" placeholder="8h30" oninput="calculerHeuresPlanEng(${i})"></td>
+      <td><input type="text" data-ep="${i}" data-f="fin" placeholder="17h30" oninput="calculerHeuresPlanEng(${i})"></td>
+      <td><input type="number" data-ep="${i}" data-f="heures" step="0.25" min="0" placeholder="9" oninput="majEngagementReciproque()"></td>
+    </tr>`;
+  });
+  g('eng-plan-table').innerHTML = html;
+}
+
+function majLignePlanEng(i){
+  const oui = g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="oui"]`).value === 'Oui';
+  if (!oui) {
+    g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="debut"]`).value = '';
+    g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="fin"]`).value = '';
+    g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="heures"]`).value = '';
+  }
+  majEngagementReciproque();
+}
+
+function calculerHeuresPlanEng(i){
+  const deb = g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="debut"]`).value.trim();
+  const fin = g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="fin"]`).value.trim();
+  const parseH = s => {
+    const m = s.match(/^(\d{1,2})\s*[hH:]\s*(\d{0,2})$/);
+    if (!m) return null;
+    return parseInt(m[1], 10) + (parseInt(m[2] || '0', 10) / 60);
+  };
+  const h1 = parseH(deb), h2 = parseH(fin);
+  if (h1 !== null && h2 !== null && h2 > h1) {
+    g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="heures"]`).value = (Math.round((h2 - h1) * 100) / 100);
+    g('eng-plan-table').querySelector(`[data-ep="${i}"][data-f="oui"]`).value = 'Oui';
+  }
+  majEngagementReciproque();
 }
 
 function majEngagementReciproque(){
@@ -3918,6 +3971,16 @@ function majEngagementReciproque(){
   const qualHtml = ['père','mère','tuteur','autre'].map(q => `[ ${qual === q ? '☑' : '☐'} ] ${q}`).join(' &nbsp; ');
   const debStr = vTxt('eng-debut') ? new Date(vTxt('eng-debut') + 'T00:00:00').toLocaleDateString('fr-FR') : '____ / ____ / ________';
   const ch = val => val ? esc(val) : '________________________';
+  let lignesPlanEng = '';
+  JOURS_PLANNING.forEach((nom, i) => {
+    const rowOui = g('eng-plan-table')?.querySelector(`[data-ep="${i}"][data-f="oui"]`)?.value === 'Oui';
+    const deb = g('eng-plan-table')?.querySelector(`[data-ep="${i}"][data-f="debut"]`)?.value.trim() || '';
+    const fin = g('eng-plan-table')?.querySelector(`[data-ep="${i}"][data-f="fin"]`)?.value.trim() || '';
+    const hJ  = g('eng-plan-table')?.querySelector(`[data-ep="${i}"][data-f="heures"]`)?.value.trim() || '';
+    const hor = rowOui && (deb || fin) ? `${esc(deb || '___')} à ${esc(fin || '___')}` : (rowOui ? '____ h à ____ h' : '—');
+    const totH = rowOui && hJ ? `${num(+hJ)} h` : (rowOui ? '____ h' : '—');
+    lignesPlanEng += `<tr><td>${nom}</td><td>[ ${rowOui ? '☑' : '☐'} Oui ${!rowOui ? '☑' : '☐'} Non ]</td><td>${hor}</td><td>${totH}</td></tr>`;
+  });
 
   g('eng-apercu-doc').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2c5e5b;padding-bottom:10px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
@@ -3960,12 +4023,13 @@ function majEngagementReciproque(){
         <td>Heures d'accueil par semaine : <strong>${hSem ? num(hSem) + ' h' : '____'}</strong></td>
         <td>Salaire horaire brut convenu : <strong>${taux ? euro(taux) : '____ €'}</strong></td>
       </tr>
-      <tr>
-        <td colspan="2">Horaires d'accueil (jours et heures) : <strong>${ch(vTxt('eng-horaires'))}</strong></td>
-      </tr>
       <tr style="background:#f0faf6">
         <td colspan="2">Salaire mensuel brut de base : <strong>${salaireBrut > 0 ? euro(salaireBrut) + ' brut / mois' : '________________ €'}</strong></td>
       </tr>
+    </table>
+    <table>
+      <tr><th>Jour</th><th>Accueil prévu (Oui / Non)</th><th>Créneaux horaires prévus</th><th>Total heures / jour</th></tr>
+      ${lignesPlanEng}
     </table>
 
     <div class="saut-page"></div>
@@ -3975,7 +4039,7 @@ function majEngagementReciproque(){
     <strong>Montant de l'indemnité, en lettres :</strong> ${indem > 0 ? '<strong>' + esc(nombreEnLettresEuros(indem)) + '</strong>' : '________________________________________________'}</p>
 
     <h4 style="color:#c86446;border-bottom:none;margin:12px 0 6px">4. Exonérations et déclaration des parties</h4>
-    <p style="font-size:.86rem">Sur présentation d'un justificatif, l'indemnité n'est pas due si l'un des événements suivants survient entre la signature et la date d'effet de l'embauche : le décès de l'enfant du particulier employeur, ou le retrait, la suspension ou le non-renouvellement de l'agrément de l'assistant(e) maternel(le).<br>
+    <p style="font-size:.86rem">Sur présentation d'un justificatif, l'indemnité n'est pas due si l'un des événements suivants survient entre la signature et la date d'effet de l'embauche : le décès de l'enfant du particulier employeur, ou le retrait, la suspension ou le non-renouvellement de l'agrément de l'assistant(e) maternel(le).<br><br><br>
     Les parties déclarent avoir pris connaissance de l'article 93 de la convention collective IDCC 3239, s'engager à conclure un contrat de travail pour l'enfant désigné au plus tard le premier jour travaillé, et s'obliger l'une envers l'autre aux conditions du présent document.</p>
 
     <p style="margin-top:12px">Fait à <strong>${ch(vTxt('eng-ville'))}</strong>, le ____ / ____ / ________.</p>
