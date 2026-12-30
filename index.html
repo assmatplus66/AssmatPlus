@@ -3891,7 +3891,14 @@ function ouvrirEngagementReciproque(){
         <div><label for="eng-sem">Semaines d'accueil sur 12 mois *</label><input type="number" id="eng-sem" max="52" value="52" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-jours">Jours d'accueil par semaine *</label><input type="number" id="eng-jours" max="6" value="4" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-heures">Heures d'accueil par semaine *</label><input type="number" id="eng-heures" step="0.25" placeholder="ex : 40" oninput="majEngagementReciproque()"></div>
-        <div><label for="eng-taux">Salaire horaire brut convenu (€) *</label><input type="number" id="eng-taux" step="0.01" placeholder="ex : 4.50" oninput="majEngagementReciproque()"></div>
+        <div>
+          <label for="eng-taux-net">Salaire horaire net convenu (€) *</label>
+          <input type="number" id="eng-taux-net" step="0.01" placeholder="ex : 3.52" oninput="majBrutEngDepuisNet();majEngagementReciproque()">
+        </div>
+        <div>
+          <label for="eng-taux">Salaire horaire brut (€) <small style="font-weight:400;color:var(--muted)">(facultatif)</small></label>
+          <input type="number" id="eng-taux" step="0.01" placeholder="Calculé si vide" oninput="majEngagementReciproque()">
+        </div>
         <div style="grid-column:1/-1">
           <label style="margin-bottom:6px">📅 Planning hebdomadaire d'accueil (Lundi à Dimanche)</label>
           <div style="overflow-x:auto">
@@ -3958,13 +3965,22 @@ function calculerHeuresPlanEng(i){
   majEngagementReciproque();
 }
 
+function majBrutEngDepuisNet(){
+  const net = parseFloat(g('eng-taux-net')?.value) || 0;
+  if (g('eng-taux')) {
+    g('eng-taux').placeholder = net > 0 ? (net / COEFF_NET).toFixed(2) + ' (auto)' : 'Calculé si vide';
+  }
+}
+
 function majEngagementReciproque(){
   const vTxt = id => (g(id)?.value || '').trim();
   const vNum = id => parseFloat(g(id)?.value) || 0;
 
   const sem = vNum('eng-sem');
   const hSem = vNum('eng-heures');
-  const taux = vNum('eng-taux');
+  const tauxNet = vNum('eng-taux-net');
+  const tauxManuel = vNum('eng-taux');
+  const taux = tauxManuel > 0 ? tauxManuel : (tauxNet > 0 ? (tauxNet / COEFF_NET) : 0);
   const salaireBrut = (sem > 0 && hSem > 0 && taux > 0) ? (taux * hSem * sem / 12) : 0;
   const indem = salaireBrut / 2;
 
