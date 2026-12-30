@@ -1993,7 +1993,7 @@ function htmlLigneNonAccueilForm(p = {}){
         </select>
       </td>
       <td><input type="text" data-f="periode" value="${esc(p.periode || '')}" placeholder="ex : Juillet / Août, Avril, Noël..." oninput="verifierNonAccueilForm()"></td>
-      <td><input type="number" data-f="sem" step="0.5" min="0" value="${esc(p.sem || '')}" placeholder="ex : 3" oninput="verifierNonAccueilForm()"></td>
+      <td><input type="number" data-f="sem" step="1" min="0" value="${esc(p.sem || '')}" placeholder="ex : 3" oninput="verifierNonAccueilForm()"></td>
       <td style="text-align:center"><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove();verifierNonAccueilForm()" title="Supprimer">🗑️</button></td>
     </tr>`;
 }
