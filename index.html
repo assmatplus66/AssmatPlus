@@ -900,6 +900,7 @@
           <button class="btn btn-sm btn-outline" onclick="sauvegarderContrats()" title="Télécharger une copie de vos fiches">💾 Sauvegarder</button>
           <button class="btn btn-sm btn-outline" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
           <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
+		  <button class="btn btn-outline no-invite" onclick="ouvrirEngagementReciproque()">🤝 Engagement réciproque</button>
 		  <button class="btn no-invite" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
         </div>
       </div>
@@ -3697,6 +3698,179 @@ async function sauverDatesCP1erMars(){
     g('cp1m-save-ok').textContent = '✔️ Dates de congés enregistrées !';
     setTimeout(() => { if (g('cp1m-save-ok')) g('cp1m-save-ok').textContent = ''; }, 3500);
   }
+}
+
+/* ---------- Engagement réciproque (art. 93 CCN IDCC 3239) ---------- */
+function nombreEnLettres(n){
+  n = Math.floor(n);
+  if (n === 0) return 'zéro';
+  const u = ['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const d = ['','','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+  const conv99 = x => {
+    if (x < 20) return u[x];
+    const diz = Math.floor(x / 10), uni = x % 10;
+    if (diz === 7 || diz === 9) return d[diz] + (diz === 7 && uni === 1 ? ' et onze' : '-' + u[10 + uni]);
+    if (diz === 8) return 'quatre-vingt' + (uni === 0 ? 's' : '-' + u[uni]);
+    return d[diz] + (uni === 1 ? ' et un' : (uni > 1 ? '-' + u[uni] : ''));
+  };
+  const conv999 = x => {
+    const c = Math.floor(x / 100), r = x % 100;
+    let res = c === 0 ? '' : (c === 1 ? 'cent' : u[c] + ' cent' + (r === 0 ? 's' : ''));
+    if (r > 0) res += (res ? ' ' : '') + conv99(r);
+    return res;
+  };
+  const m = Math.floor(n / 1000), r = n % 1000;
+  let res = m === 0 ? '' : (m === 1 ? 'mille' : conv999(m) + ' mille');
+  if (r > 0) res += (res ? ' ' : '') + conv999(r);
+  return res;
+}
+
+function nombreEnLettresEuros(montant){
+  if (!montant || montant <= 0) return '';
+  const totalCts = Math.round(montant * 100);
+  const euros = Math.floor(totalCts / 100);
+  const cts = totalCts % 100;
+  let txt = nombreEnLettres(euros) + ' euro' + (euros > 1 ? 's' : '');
+  if (cts > 0) txt += ' et ' + nombreEnLettres(cts) + ' centime' + (cts > 1 ? 's' : '');
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
+
+function ouvrirEngagementReciproque(){
+  fermerFormContrat();
+  const p = profilAssmat || {};
+  const adrAss = [p.adresseAssmat, p.cpAssmat, p.villeAssmat].filter(Boolean).join(' ');
+  const lieuDef = p.lieuAccueil || adrAss;
+
+  g('apercu-contrat').innerHTML = `
+    <div class="apercu-actions no-print">
+      <strong>🤝 Préparer un Engagement réciproque (art. 93 CCN IDCC 3239)</strong>
+      <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
+    </div>
+    ${blocAvertissementDoc('dl-eng', '🖨️ Télécharger / Imprimer l\'engagement réciproque (PDF)', 'window.print()')}
+
+    <div class="form-contrat show no-print" id="form-eng">
+      <h4 style="margin-bottom:12px">1. Futur employeur, futur salarié &amp; enfant</h4>
+      <div class="grid">
+        <div><label for="eng-emp-nom">Futur employeur (Nom et prénom) *</label><input type="text" id="eng-emp-nom" placeholder="ex : Camille Martin" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-emp-adr">Adresse de l'employeur</label><input type="text" id="eng-emp-adr" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-emp-tel">Téléphone employeur</label><input type="tel" id="eng-emp-tel" oninput="majEngagementReciproque()"></div>
+        <div>
+          <label for="eng-emp-qual">En qualité de</label>
+          <select id="eng-emp-qual" onchange="majEngagementReciproque()">
+            <option value="mère">Mère</option>
+            <option value="père">Père</option>
+            <option value="tuteur">Tuteur</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+        <div><label for="eng-ass-nom">Futur salarié — Assmat (Nom et prénom)</label><input type="text" id="eng-ass-nom" value="${esc(p.assmat || '')}" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-ass-adr">Adresse personnelle de l'assmat</label><input type="text" id="eng-ass-adr" value="${esc(adrAss)}" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-ass-tel">Téléphone assmat</label><input type="tel" id="eng-ass-tel" value="${esc(p.telephoneAssmat || '')}" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-lieu">Adresse du lieu d'accueil</label><input type="text" id="eng-lieu" value="${esc(lieuDef)}" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-enf-nom">Nom et prénom de l'enfant</label><input type="text" id="eng-enf-nom" placeholder="ex : Léa Martin (ou À naître)" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-enf-nais">Date de naissance (ou terme prévu)</label><input type="text" id="eng-enf-nais" placeholder="ex : 15/03/2026" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-debut">Date d'effet d'embauche souhaitée *</label><input type="date" id="eng-debut" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-adapt">Période d'adaptation envisagée</label><input type="text" id="eng-adapt" placeholder="ex : 10 jours à compter du ..." oninput="majEngagementReciproque()"></div>
+      </div>
+
+      <h4 style="margin:20px 0 12px">2. Conditions d'accueil et conditions financières</h4>
+      <div class="grid">
+        <div><label for="eng-sem">Semaines d'accueil sur 12 mois *</label><input type="number" id="eng-sem" max="52" value="52" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-jours">Jours d'accueil par semaine *</label><input type="number" id="eng-jours" max="6" value="4" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-heures">Heures d'accueil par semaine *</label><input type="number" id="eng-heures" step="0.25" placeholder="ex : 40" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-taux">Salaire horaire brut convenu (€) *</label><input type="number" id="eng-taux" step="0.01" placeholder="ex : 4.50" oninput="majEngagementReciproque()"></div>
+        <div style="grid-column:1/-1"><label for="eng-horaires">Horaires d'accueil (jours et heures)</label><input type="text" id="eng-horaires" placeholder="ex : Lundi, Mardi, Jeudi, Vendredi de 8h00 à 18h00" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-ville">Fait à (ville)</label><input type="text" id="eng-ville" placeholder="ex : Perpignan" oninput="majEngagementReciproque()"></div>
+      </div>
+    </div>
+
+    <div class="contrat-doc" id="eng-apercu-doc"></div>
+  `;
+
+  majEngagementReciproque();
+  g('apercu-contrat').classList.add('show');
+  g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function majEngagementReciproque(){
+  const vTxt = id => (g(id)?.value || '').trim();
+  const vNum = id => parseFloat(g(id)?.value) || 0;
+
+  const sem = vNum('eng-sem');
+  const hSem = vNum('eng-heures');
+  const taux = vNum('eng-taux');
+  const salaireBrut = (sem > 0 && hSem > 0 && taux > 0) ? (taux * hSem * sem / 12) : 0;
+  const indem = salaireBrut / 2;
+
+  const qual = vTxt('eng-emp-qual');
+  const qualHtml = ['père','mère','tuteur','autre'].map(q => `[ ${qual === q ? '☑' : '☐'} ] ${q}`).join(' &nbsp; ');
+  const debStr = vTxt('eng-debut') ? new Date(vTxt('eng-debut') + 'T00:00:00').toLocaleDateString('fr-FR') : '____ / ____ / ________';
+  const ch = val => val ? esc(val) : '________________________';
+
+  g('eng-apercu-doc').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2c5e5b;padding-bottom:10px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <h3 style="margin:0;text-align:left;color:#c86446;font-size:1.5rem">ENGAGEMENT RÉCIPROQUE</h3>
+        <div style="font-size:.88rem;color:#2c5e5b;font-weight:600">Assistant maternel employé par un particulier employeur</div>
+      </div>
+      <img src="logo.jpg" alt="Assmat +" style="height:52px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+    </div>
+
+    <div style="background:#fdf6f3;border:1.5px solid #c86446;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:.86rem">
+      <strong>Document engageant (art. 93 CCN IDCC 3239) :</strong> sa signature oblige chacune des parties envers l'autre, et sa rupture emporte le versement d'une indemnité forfaitaire égale à un <strong>demi-mois de salaire mensuel brut</strong>, tel que défini à la partie 2 du présent document.<br>
+      <em>Les quatre éléments ci-dessous doivent être arrêtés avant signature : date de reprise de l'accueil, semaines de non-accueil sur les douze premiers mois, heures d'arrivée et de départ, taux horaire brut. Ils ne s'estiment pas : ils s'établissent.</em>
+    </div>
+
+    <h4 style="color:#c86446;border-bottom:none;margin:12px 0 6px">1. Parties et enfant à accueillir</h4>
+    <p style="margin-bottom:6px"><strong>A. Le futur employeur</strong> <small>(parent immatriculé Pajemploi)</small><br>
+    Nom et prénom : <strong>${ch(vTxt('eng-emp-nom'))}</strong><br>
+    Adresse personnelle : ${ch(vTxt('eng-emp-adr'))}<br>
+    Téléphone : ${ch(vTxt('eng-emp-tel'))} &nbsp;·&nbsp; Qualité : ${qualHtml}</p>
+
+    <p style="margin-bottom:6px"><strong>B. Le futur salarié — assistant maternel agréé</strong><br>
+    Nom et prénom : <strong>${ch(vTxt('eng-ass-nom'))}</strong><br>
+    Adresse personnelle : ${ch(vTxt('eng-ass-adr'))}<br>
+    Téléphone : ${ch(vTxt('eng-ass-tel'))}</p>
+
+    <p style="margin-bottom:10px"><strong>C. Lieu d'accueil de l'enfant</strong><br>
+    Adresse du lieu d'accueil de l'enfant : ${ch(vTxt('eng-lieu'))}<br>
+    Nom et prénom de l'enfant : <strong>${ch(vTxt('eng-enf-nom'))}</strong> &nbsp;·&nbsp; Date de naissance : ${ch(vTxt('eng-enf-nais'))}<br>
+    Date d'effet de l'embauche souhaitée : <strong>${debStr}</strong> &nbsp;·&nbsp; Période d'adaptation envisagée : ${ch(vTxt('eng-adapt'))}<br>
+    <small><em>La durée de la période d'adaptation est arrêtée d'un commun accord : son premier jour fixe le point de départ de l'accueil et du contrat.</em></small></p>
+
+    <h4 style="color:#c86446;border-bottom:none;margin:12px 0 6px">2. Conditions d'accueil et conditions financières</h4>
+    <table>
+      <tr>
+        <td>Semaines d'accueil sur 12 mois : <strong>${sem ? sem + ' semaines' : '____'}</strong></td>
+        <td>Jours d'accueil par semaine : <strong>${vNum('eng-jours') ? vNum('eng-jours') + ' jours' : '____'}</strong></td>
+      </tr>
+      <tr>
+        <td>Heures d'accueil par semaine : <strong>${hSem ? num(hSem) + ' h' : '____'}</strong></td>
+        <td>Salaire horaire brut convenu : <strong>${taux ? euro(taux) : '____ €'}</strong></td>
+      </tr>
+      <tr>
+        <td colspan="2">Horaires d'accueil (jours et heures) : <strong>${ch(vTxt('eng-horaires'))}</strong></td>
+      </tr>
+      <tr style="background:#f0faf6">
+        <td colspan="2">Salaire mensuel brut de base : <strong>${salaireBrut > 0 ? euro(salaireBrut) + ' brut / mois' : '________________ €'}</strong></td>
+      </tr>
+    </table>
+
+    <h4 style="color:#c86446;border-bottom:none;margin:12px 0 6px">3. Durée et rupture</h4>
+    <p style="font-size:.88rem">L'engagement vaut de sa signature à la date d'effet de l'embauche, sans rémunération avant celle-ci. La rupture peut venir du particulier employeur ou de l'assistant(e) maternel(le) : la partie qui rompt informe l'autre par lettre recommandée avec demande d'avis de réception, ou par lettre remise en main propre contre décharge, et lui verse l'indemnité forfaitaire prévue ci-dessus.<br>
+    <strong>Montant de l'indemnité, en chiffres :</strong> ${indem > 0 ? '<strong>' + euro(indem) + '</strong>' : '________________ €'}<br>
+    <strong>Montant de l'indemnité, en lettres :</strong> ${indem > 0 ? '<strong>' + esc(nombreEnLettresEuros(indem)) + '</strong>' : '________________________________________________'}</p>
+
+    <h4 style="color:#c86446;border-bottom:none;margin:12px 0 6px">4. Exonérations et déclaration des parties</h4>
+    <p style="font-size:.86rem">Sur présentation d'un justificatif, l'indemnité n'est pas due si l'un des événements suivants survient entre la signature et la date d'effet de l'embauche : le décès de l'enfant du particulier employeur, ou le retrait, la suspension ou le non-renouvellement de l'agrément de l'assistant(e) maternel(le).<br>
+    Les parties déclarent avoir pris connaissance de l'article 93 de la convention collective IDCC 3239, s'engager à conclure un contrat de travail pour l'enfant désigné au plus tard le premier jour travaillé, et s'obliger l'une envers l'autre aux conditions du présent document.</p>
+
+    <p style="margin-top:12px">Fait à <strong>${ch(vTxt('eng-ville'))}</strong>, le ____ / ____ / ________.</p>
+    <div class="signatures" style="margin-top:16px">
+      <div><strong>LE FUTUR EMPLOYEUR</strong><br>Nom et prénom : ${ch(vTxt('eng-emp-nom'))}<br><br>Signature :</div>
+      <div><strong>LE FUTUR(E) SALARIÉ(E)</strong><br>Nom et prénom : ${ch(vTxt('eng-ass-nom'))}<br><br>Signature :</div>
+    </div>
+  `;
 }
 
 function fermerApercu(){
