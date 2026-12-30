@@ -2206,6 +2206,11 @@ async function genererHtmlContrat(c){
   const repasParLabel = repasOpt === '1' ? "L'assistant(e) maternel(le)" : (repasOpt === '2' ? 'Le(s) particulier(s) employeur(s)' : 'Organisation mixte');
   const fmtEur = v => v ? euro(+v) : '____ €';
 
+  const joursSemNum = c.joursSemaine ? parseFloat(c.joursSemaine) : 4;
+  const heuresMensuPaj = Math.ceil(r.heuresMensu);
+  const joursMensuPaj  = Math.ceil(joursSemNum * r.semaines / 12);
+  const modCP = c.modaliteCP || '';
+  
   const vars = {
     employeur: champ(c.employeur),
     adresse_employeur: champ(adresseEmp),
@@ -2215,6 +2220,15 @@ async function genererHtmlContrat(c){
     employeur2: champ(c.employeur2),
     employeur2_sig: c.employeur2 ? ' / ' + esc(c.employeur2) : '',
     adresse_employeur2: champ(c.adresseEmployeur2),
+	adresse_assmat: champ(adresseAss),
+    coche_domicile: (!c.typeLieu || c.typeLieu.indexOf('MAM') === -1) ? '☑' : '☐',
+    coche_mam: (c.typeLieu && c.typeLieu.indexOf('MAM') !== -1) ? '☑' : '☐',
+    heures_mensu_pajemploi: heuresMensuPaj,
+    jours_mensu_pajemploi: joursMensuPaj,
+    coche_pajemploi_plus: (c.pajemploiPlus !== 'Non') ? '☑' : '☐',
+    coche_modalite_juin: (modCP.indexOf('juin') !== -1) ? '☑' : '☐',
+    coche_modalite_principale: (modCP.indexOf('principale') !== -1) ? '☑' : '☐',
+    coche_modalite_fur: (modCP.indexOf('mesure') !== -1) ? '☑' : '☐',
     tel_employeur2: champ(c.telephoneEmployeur2),
     email_employeur2: champ(c.emailEmployeur2),
     assmat: champ(c.assmat),
