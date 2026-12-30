@@ -990,7 +990,7 @@
           <div><label for="k-joursSemaine">Jours d'accueil / semaine</label><input type="number" id="k-joursSemaine" step="1" max="6" placeholder="ex : 4"></div>
           <div id="k-semaines-box" style="display:none">
             <label for="k-semaines">Semaines programmées / an *</label>
-            <input type="number" id="k-semaines" max="46" placeholder="ex : 42">
+            <input type="number" id="k-semaines" max="46" placeholder="ex : 42" oninput="verifierNonAccueilForm()">
           </div>
           <div>
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:26px">
@@ -1072,9 +1072,26 @@
             <table class="adapt-form-table" id="k-plan-table"></table>
           </div>
         </div>
-        <div style="margin-top:12px">
-          <label for="k-semainesNonAccueil">Semaines sans accueil prévues (année incomplète)</label>
-          <textarea id="k-semainesNonAccueil" placeholder="Distinguer les 5 semaines de congés de l'assmat et les semaines supplémentaires des parents."></textarea>
+        <div id="k-non-accueil-box" style="margin-top:14px;display:none">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+            <label style="margin:0">🏖️ Semaines sans accueil prévues (année incomplète)</label>
+            <button type="button" class="btn btn-sm btn-outline" onclick="ajouterLigneNonAccueilForm()">➕ Ajouter une période</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="adapt-form-table" id="k-non-accueil-table">
+              <thead>
+                <tr>
+                  <th style="min-width:170px">Type / Période</th>
+                  <th>Du</th>
+                  <th>Au</th>
+                  <th>Semaines</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="k-non-accueil-tbody"></tbody>
+            </table>
+          </div>
+          <div id="k-non-accueil-verif" style="margin-top:8px;font-size:.9rem"></div>
         </div>
 
         <h4 style="margin:24px 0 12px">Articles 11 à 14 — Indemnités, repas et paiement</h4>
@@ -1965,9 +1982,95 @@ function lireTablePlanForm(){
   return jours;
 }
 
+/* Tableau des semaines sans accueil (année incomplète) */
+function htmlLigneNonAccueilForm(p = {}){
+  const typeVal = p.type || 'Congés assmat';
+  return `
+    <tr class="na-row">
+      <td>
+        <select data-f="type" onchange="verifierNonAccueilForm()">
+          <option value="Congés assmat" ${typeVal === 'Congés assmat' ? 'selected' : ''}>Congés assmat (5 sem.)</option>
+          <option value="Absence parents" ${typeVal === 'Absence parents' ? 'selected' : ''}>Semaine d'absence parents</option>
+        </select>
+      </td>
+      <td><input type="date" data-f="deb" value="${esc(p.deb || '')}" onchange="verifierNonAccueilForm()"></td>
+      <td><input type="date" data-f="fin" value="${esc(p.fin || '')}" onchange="verifierNonAccueilForm()"></td>
+      <td class="na-sem" style="text-align:center;font-weight:700;min-width:70px">—</td>
+      <td style="text-align:center"><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove();verifierNonAccueilForm()" title="Supprimer">🗑️</button></td>
+    </tr>`;
+}
+
+function afficherTableNonAccueilForm(periodes = []){
+  const liste = (periodes && periodes.length) ? periodes : [
+    { type: 'Congés assmat', deb: '', fin: '' },
+    { type: 'Congés assmat', deb: '', fin: '' },
+    { type: 'Congés assmat', deb: '', fin: '' },
+    { type: 'Absence parents', deb: '', fin: '' }
+  ];
+  g('k-non-accueil-tbody').innerHTML = liste.map(p => htmlLigneNonAccueilForm(p)).join('');
+  verifierNonAccueilForm();
+}
+
+function ajouterLigneNonAccueilForm(){
+  g('k-non-accueil-tbody').insertAdjacentHTML('beforeend', htmlLigneNonAccueilForm({ type: 'Absence parents', deb: '', fin: '' }));
+  verifierNonAccueilForm();
+}
+
+function verifierNonAccueilForm(){
+  const zone = g('k-non-accueil-verif');
+  if (!zone) return;
+  let totSem = 0;
+
+  g('k-non-accueil-tbody').querySelectorAll('tr.na-row').forEach(tr => {
+    const deb = tr.querySelector('[data-f="deb"]').value;
+    const fin = tr.querySelector('[data-f="fin"]').value;
+    const ouv = compterOuvrablesEntre(deb, fin, 0);
+    const sem = ouv > 0 ? Math.round((ouv / 6) * 10) / 10 : 0;
+    totSem += sem;
+    tr.querySelector('.na-sem').textContent = sem > 0 ? `${num(sem, 1)} sem.` : '—';
+  });
+
+  const semContrat = parseFloat(g('k-semaines')?.value) || 0;
+  const semAccueilCalculees = Math.max(0, 52 - totSem);
+  const attenduNonAccueil = semContrat > 0 ? Math.max(0, 52 - semContrat) : 0;
+
+  if (totSem === 0) {
+    zone.innerHTML = semContrat > 0
+      ? `<span style="color:var(--muted)">ℹ️ Contrat de <strong>${semContrat} semaines</strong> programmées → vous devez renseigner <strong>${attenduNonAccueil} semaine(s)</strong> sans accueil au total (52 − ${semContrat}).</span>`
+      : '';
+    return;
+  }
+
+  if (semContrat > 0 && Math.abs(semAccueilCalculees - semContrat) > 0.1) {
+    zone.innerHTML = `
+      <div style="background:#fff5f2;border-left:4px solid var(--warn);padding:8px 12px;border-radius:6px;color:var(--warn)">
+        ⚠️ <strong>Incohérence détectée :</strong> vous avez saisi <strong>${num(totSem, 1)} sem.</strong> sans accueil → cela donne 52 − ${num(totSem, 1)} = <strong>${num(semAccueilCalculees, 1)} semaines d'accueil</strong>, alors que le contrat prévoit <strong>${semContrat} semaines</strong> (il faut <strong>${attenduNonAccueil} sem.</strong> sans accueil au total).
+      </div>`;
+  } else {
+    zone.innerHTML = `
+      <div style="background:#f0faf6;border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;color:var(--ok)">
+        ✔️ <strong>Cohérent :</strong> ${num(totSem, 1)} sem. sans accueil + ${semContrat} sem. d'accueil programmées = <strong>52 semaines</strong>.
+      </div>`;
+  }
+}
+
+function lireTableNonAccueilForm(){
+  const liste = [];
+  g('k-non-accueil-tbody').querySelectorAll('tr.na-row').forEach(tr => {
+    liste.push({
+      type: tr.querySelector('[data-f="type"]').value,
+      deb: tr.querySelector('[data-f="deb"]').value,
+      fin: tr.querySelector('[data-f="fin"]').value
+    });
+  });
+  return liste;
+}
+
 /* Formulaire */
 function majSemainesContrat(){
-  g('k-semaines-box').style.display = g('k-type').value === 'incomplete' ? 'block' : 'none';
+  const inc = (g('k-type').value === 'incomplete');
+  g('k-semaines-box').style.display = inc ? 'block' : 'none';
+  if (g('k-non-accueil-box')) g('k-non-accueil-box').style.display = inc ? 'block' : 'none';
 }
 
 function majVisibiliteFormContrat(){
@@ -2002,6 +2105,7 @@ function ouvrirFormContrat(id){
   if (!c.modaliteCP)         g('k-modaliteCP').value = 'Non applicable (année complète)';
   afficherTableAdaptForm(c.adaptJours || []);
   afficherTablePlanForm(c.planningJours || []);
+  afficherTableNonAccueilForm(c.nonAccueilPeriodes || []);
   majSemainesContrat();
   majVisibiliteFormContrat();
   majBrutDepuisNet();
@@ -2018,6 +2122,7 @@ async function enregistrerContrat(){
   CHAMPS_CHK.forEach(k => { if (g('k-' + k)) c[k] = g('k-' + k).checked; });
   c.adaptJours = lireTableAdaptForm();
   c.planningJours = lireTablePlanForm();
+  c.nonAccueilPeriodes = lireTableNonAccueilForm();
 
   if (!c.prenom || !c.heures || !c.tauxNet)
     return alert("Merci d'indiquer au minimum le prénom, les heures par semaine et le taux horaire net.");
