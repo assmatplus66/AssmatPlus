@@ -1081,11 +1081,10 @@
             <table class="adapt-form-table" id="k-non-accueil-table">
               <thead>
                 <tr>
-                  <th style="min-width:170px">Type / Période</th>
-                  <th>Du</th>
-                  <th>Au</th>
-                  <th>Semaines</th>
-                  <th></th>
+                  <th style="min-width:170px">Type</th>
+                  <th style="min-width:210px">Période envisagée</th>
+                  <th style="width:110px">Nb semaines</th>
+                  <th style="width:45px"></th>
                 </tr>
               </thead>
               <tbody id="k-non-accueil-tbody"></tbody>
@@ -1989,30 +1988,29 @@ function htmlLigneNonAccueilForm(p = {}){
     <tr class="na-row">
       <td>
         <select data-f="type" onchange="verifierNonAccueilForm()">
-          <option value="Congés assmat" ${typeVal === 'Congés assmat' ? 'selected' : ''}>Congés assmat</option>
+          <option value="Congés assmat" ${typeVal === 'Congés assmat' ? 'selected' : ''}>Congés assmat (5 sem.)</option>
           <option value="Absence parents" ${typeVal === 'Absence parents' ? 'selected' : ''}>Semaine d'absence parents</option>
         </select>
       </td>
-      <td><input type="date" data-f="deb" value="${esc(p.deb || '')}" onchange="verifierNonAccueilForm()"></td>
-      <td><input type="date" data-f="fin" value="${esc(p.fin || '')}" onchange="verifierNonAccueilForm()"></td>
-      <td class="na-sem" style="text-align:center;font-weight:700;min-width:70px">—</td>
+      <td><input type="text" data-f="periode" value="${esc(p.periode || '')}" placeholder="ex : Juillet / Août, Avril, Noël..." oninput="verifierNonAccueilForm()"></td>
+      <td><input type="number" data-f="sem" step="0.5" min="0" value="${esc(p.sem || '')}" placeholder="ex : 3" oninput="verifierNonAccueilForm()"></td>
       <td style="text-align:center"><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove();verifierNonAccueilForm()" title="Supprimer">🗑️</button></td>
     </tr>`;
 }
 
 function afficherTableNonAccueilForm(periodes = []){
   const liste = (periodes && periodes.length) ? periodes : [
-    { type: 'Congés assmat', deb: '', fin: '' },
-    { type: 'Congés assmat', deb: '', fin: '' },
-    { type: 'Congés assmat', deb: '', fin: '' },
-    { type: 'Absence parents', deb: '', fin: '' }
+    { type: 'Congés assmat', periode: '', sem: '' },
+    { type: 'Congés assmat', periode: '', sem: '' },
+    { type: 'Congés assmat', periode: '', sem: '' },
+    { type: 'Absence parents', periode: '', sem: '' }
   ];
   g('k-non-accueil-tbody').innerHTML = liste.map(p => htmlLigneNonAccueilForm(p)).join('');
   verifierNonAccueilForm();
 }
 
 function ajouterLigneNonAccueilForm(){
-  g('k-non-accueil-tbody').insertAdjacentHTML('beforeend', htmlLigneNonAccueilForm({ type: 'Absence parents', deb: '', fin: '' }));
+  g('k-non-accueil-tbody').insertAdjacentHTML('beforeend', htmlLigneNonAccueilForm({ type: 'Absence parents', periode: '', sem: '' }));
   verifierNonAccueilForm();
 }
 
@@ -2022,12 +2020,8 @@ function verifierNonAccueilForm(){
   let totSem = 0;
 
   g('k-non-accueil-tbody').querySelectorAll('tr.na-row').forEach(tr => {
-    const deb = tr.querySelector('[data-f="deb"]').value;
-    const fin = tr.querySelector('[data-f="fin"]').value;
-    const ouv = compterOuvrablesEntre(deb, fin, 0);
-    const sem = ouv > 0 ? Math.round((ouv / 6) * 10) / 10 : 0;
+    const sem = parseFloat(tr.querySelector('[data-f="sem"]').value) || 0;
     totSem += sem;
-    tr.querySelector('.na-sem').textContent = sem > 0 ? `${num(sem, 1)} sem.` : '—';
   });
 
   const semContrat = parseFloat(g('k-semaines')?.value) || 0;
@@ -2059,8 +2053,8 @@ function lireTableNonAccueilForm(){
   g('k-non-accueil-tbody').querySelectorAll('tr.na-row').forEach(tr => {
     liste.push({
       type: tr.querySelector('[data-f="type"]').value,
-      deb: tr.querySelector('[data-f="deb"]').value,
-      fin: tr.querySelector('[data-f="fin"]').value
+      periode: tr.querySelector('[data-f="periode"]').value.trim(),
+      sem: tr.querySelector('[data-f="sem"]').value.trim()
     });
   });
   return liste;
@@ -2442,14 +2436,14 @@ async function genererHtmlContrat(c){
     }
   });
 
-  const naPeriodes = (c.nonAccueilPeriodes || []).filter(p => p.deb && p.fin);
+    const naPeriodes = (c.nonAccueilPeriodes || []).filter(p => p.periode || (parseFloat(p.sem) || 0) > 0);
   let naHtml = '';
   if (naPeriodes.length) {
     let totNa = 0;
     const lignesNa = naPeriodes.map(p => {
-      const s = Math.round((compterOuvrablesEntre(p.deb, p.fin, 0) / 6) * 10) / 10;
+      const s = parseFloat(p.sem) || 0;
       totNa += s;
-      return `<li>${esc(p.type)} : du <strong>${fmtDate(p.deb)}</strong> au <strong>${fmtDate(p.fin)}</strong> (${num(s, 1)} sem.)</li>`;
+      return `<li>${esc(p.type)} : <strong>${esc(p.periode || 'Période à préciser')}</strong> (${num(s, 1)} sem.)</li>`;
     }).join('');
     naHtml = `<ul style="margin:4px 0 6px 20px">${lignesNa}</ul><strong>Total non-accueil :</strong> ${num(totNa, 1)} semaines (52 − ${num(totNa, 1)} = ${num(52 - totNa, 1)} semaines d'accueil)`;
   } else {
