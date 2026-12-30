@@ -628,7 +628,7 @@
 	<div class="unite-switch">
       <span>Saisie et résultats en :</span>
       <button type="button" class="unite-btn on" id="btnBrut" onclick="setUnite('brut')">Brut</button>
-      <button type="button" class="unite-btn" id="btnNet" onclick="setUnite('net')">Net</button>
+      <button type="button" class="unite-btn" id="btnNet" onclick="setUnite('net')">Net (estimé)</button>
     </div>
 	
 	<div class="tabs">
@@ -3516,8 +3516,8 @@ function majCalculCP31Mai(){
     <table>
       <tr>
         <th>Méthode la plus favorable retenue (après comparaison Maintien / 10 %)</th>
-        <th>Total Net</th>
-        <th>Total Brut</th>
+        <th>Total Net (estimé)</th>
+        <th>Total Brut (estimé)</th>
         <th>Valeur / jour ouvrable</th>
       </tr>
       <tr style="background:#f0faf6;font-weight:700">
@@ -4104,7 +4104,7 @@ const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
 function infoTauxBrutNet(t){
   const b = modeUnite === 'net' ? t / COEFF_NET : t;
   const n = modeUnite === 'net' ? t : t * COEFF_NET;
-  return `<li>Taux horaire : <strong>${euro(n)} net/h</strong> · <strong>${euro(b)} brut/h</strong></li>`;
+  return `<li>Taux horaire : <strong>${euro(n)} net/h</strong> → soit <strong>${euro(b)} brut/h</strong></li>`;
 }
 
 function resBrutNet(v){
@@ -4112,7 +4112,7 @@ function resBrutNet(v){
   const net  = modeUnite === 'net' ? v : v * COEFF_NET;
   return `
     <div class="res-duo">
-      <div><small>Net</small><div class="big">${euro(net)}</div></div>
+      <div><small>Net (estimé)</small><div class="big">${euro(net)}</div></div>
       <div><small>Brut</small><div class="big">${euro(brut)}</div></div>
     </div>
     <div class="note" style="margin:0 0 10px">Conversion indicative à ${num(COEFF_NET * 100)} % (hors Alsace-Moselle).</div>`;
@@ -4209,10 +4209,11 @@ function calcMensu(){
   if (heures > 45)
     alertes += `<p style="color:var(--warn)">⚠️ Au-delà de 45 h par semaine, les heures doivent être majorées.</p>`;
 
-  afficher('r-mensu', `
+afficher('r-mensu', `
     <div>Salaire de base mensualisé :</div>
     ${resBrutNet(salaire)}
     <ul>
+      ${infoTauxBrutNet(taux)}
       <li>Calcul (${modeUnite}) : ${num(taux)} € × ${num(heures)} h × ${semaines} semaines ÷ 12</li>
       <li>Heures mensualisées : <strong>${num(heuresMensu)} h / mois</strong></li>
       ${type === 'complete'
@@ -4236,8 +4237,7 @@ function calcAbsence(){
     <div>Montant à déduire :</div>
     ${resBrutNet(retenue)}
     <ul>
-      ${infoTauxBrutNet(taux)}
-	  <li>Calcul (${modeUnite}) : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
+      <li>Calcul (${modeUnite}) : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
       <li>Salaire de base après déduction : <strong>${euro(resteNet)} net</strong> / <strong>${euro(resteBrut)} brut</strong></li>
     </ul>
     <p class="note">Les heures d'absence déduites sont à noter : elles servent lors de la régularisation en année incomplète.</p>`);
