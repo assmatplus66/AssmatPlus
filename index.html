@@ -931,7 +931,7 @@
           <div><label for="k-nomEnfant">Nom de famille de l'enfant</label><input type="text" id="k-nomEnfant" placeholder="ex : Martin"></div>
           <div><label for="k-naissanceEnfant">Date de naissance</label><input type="date" id="k-naissanceEnfant"></div>
           <div><label for="k-famille">Nom du dossier / famille</label><input type="text" id="k-famille" placeholder="ex : Martin"></div>
-          <div><label for="k-employeur">Employeur 1 (Nom et prénom)</label><input type="text" id="k-employeur" placeholder="ex : Camille Martin"></div>
+          <div><label for="k-employeur">Employeur 1 (Prénom et nom)</label><input type="text" id="k-employeur" placeholder="ex : Camille Martin"></div>
           <div><label for="k-numPajemploi">N° Pajemploi</label><input type="text" id="k-numPajemploi" placeholder="ex : Y..."></div>
           <div><label for="k-adresseEmployeur">Adresse employeur</label><input type="text" id="k-adresseEmployeur"></div>
           <div><label for="k-cpEmployeur">Code postal</label><input type="text" id="k-cpEmployeur"></div>
@@ -943,7 +943,7 @@
         <details style="margin-top:12px">
           <summary>➕ Particulier employeur 2 (facultatif)</summary>
           <div class="grid" style="margin-top:12px">
-            <div><label for="k-employeur2">Nom et prénom</label><input type="text" id="k-employeur2" placeholder="ex : Thomas Martin"></div>
+            <div><label for="k-employeur2">Prénom et nom</label><input type="text" id="k-employeur2" placeholder="ex : Thomas Martin"></div>
             <div><label for="k-adresseEmployeur2">Adresse complète</label><input type="text" id="k-adresseEmployeur2" placeholder="Laisser vide si identique"></div>
             <div><label for="k-telephoneEmployeur2">Téléphone</label><input type="tel" id="k-telephoneEmployeur2"></div>
             <div><label for="k-emailEmployeur2">E-mail</label><input type="email" id="k-emailEmployeur2"></div>
@@ -953,7 +953,7 @@
         <details style="margin-top:12px">
           <summary>👩‍👧‍👦 Assistant(e) maternel(le) (pré-rempli depuis votre Profil)</summary>
           <div class="grid" style="margin-top:12px">
-            <div><label for="k-assmat">Nom et prénom</label><input type="text" id="k-assmat"></div>
+            <div><label for="k-assmat">Prénom et nom</label><input type="text" id="k-assmat"></div>
             <div><label for="k-agrement">Référence de l'agrément</label><input type="text" id="k-agrement"></div>
             <div><label for="k-dateAgrement">Date de délivrance / renouvellement</label><input type="date" id="k-dateAgrement"></div>
             <div><label for="k-capacite">Capacité d'accueil (nb d'enfants)</label><input type="number" id="k-capacite" min="1" max="4" placeholder="ex : 4"></div>
@@ -1480,7 +1480,7 @@
     <div class="admin-card">
       <h3>👩‍👧‍👦 Mes informations professionnelles (pré-remplissage des contrats)</h3>
       <div class="grid">
-        <div><label for="p-assmat">Nom et prénom</label><input type="text" id="p-assmat" placeholder="ex : Danielle Martin"></div>
+        <div><label for="p-assmat">Prénom et nom</label><input type="text" id="p-assmat" placeholder="ex : Danielle Martin"></div>
         <div><label for="p-agrement">Référence de l'agrément</label><input type="text" id="p-agrement"></div>
         <div><label for="p-dateAgrement">Date de délivrance / renouvellement</label><input type="date" id="p-dateAgrement"></div>
         <div><label for="p-capacite">Capacité d'accueil (nb d'enfants)</label><input type="number" id="p-capacite" min="1" max="4" placeholder="ex : 4"></div>
@@ -3863,7 +3863,7 @@ function ouvrirEngagementReciproque(){
     <div class="form-contrat show no-print" id="form-eng">
       <h4 style="margin-bottom:12px">1. Futur employeur, futur salarié &amp; enfant</h4>
       <div class="grid">
-        <div><label for="eng-emp-nom">Futur employeur (Nom et prénom) *</label><input type="text" id="eng-emp-nom" placeholder="ex : Camille Martin" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-emp-nom">Futur employeur (Prénom et nom) *</label><input type="text" id="eng-emp-nom" placeholder="ex : Camille Martin" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-emp-adr">Adresse de l'employeur</label><input type="text" id="eng-emp-adr" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-emp-tel">Téléphone employeur</label><input type="tel" id="eng-emp-tel" oninput="majEngagementReciproque()"></div>
         <div>
@@ -3875,11 +3875,11 @@ function ouvrirEngagementReciproque(){
             <option value="autre">Autre</option>
           </select>
         </div>
-        <div><label for="eng-ass-nom">Futur salarié — Assmat (Nom et prénom)</label><input type="text" id="eng-ass-nom" value="${esc(p.assmat || '')}" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-ass-nom">Futur salarié — Assmat (Prénom et nom)</label><input type="text" id="eng-ass-nom" value="${esc(p.assmat || '')}" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-ass-adr">Adresse personnelle de l'assmat</label><input type="text" id="eng-ass-adr" value="${esc(adrAss)}" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-ass-tel">Téléphone assmat</label><input type="tel" id="eng-ass-tel" value="${esc(p.telephoneAssmat || '')}" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-lieu">Adresse du lieu d'accueil</label><input type="text" id="eng-lieu" value="${esc(lieuDef)}" oninput="majEngagementReciproque()"></div>
-        <div><label for="eng-enf-nom">Nom et prénom de l'enfant</label><input type="text" id="eng-enf-nom" placeholder="ex : Léa Martin (ou À naître)" oninput="majEngagementReciproque()"></div>
+        <div><label for="eng-enf-nom">Prénom et nom de l'enfant</label><input type="text" id="eng-enf-nom" placeholder="ex : Léa Martin (ou À naître)" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-enf-nais">Date de naissance (ou terme prévu)</label><input type="text" id="eng-enf-nais" placeholder="ex : 15/03/2026" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-debut">Date d'effet d'embauche souhaitée *</label><input type="date" id="eng-debut" oninput="majEngagementReciproque()"></div>
         <div><label for="eng-adapt">Période d'adaptation envisagée</label><input type="text" id="eng-adapt" placeholder="ex : 10 jours à compter du ..." oninput="majEngagementReciproque()"></div>
@@ -3998,18 +3998,18 @@ function majEngagementReciproque(){
 
     <h4 style="color:#c86446;border-bottom:none;margin:12px 0 6px">1. Parties et enfant à accueillir</h4>
     <p style="margin-bottom:6px"><strong>A. Le futur employeur</strong> <small>(parent immatriculé Pajemploi)</small><br>
-    Nom et prénom : <strong>${ch(vTxt('eng-emp-nom'))}</strong><br>
+    Prénom et nom : <strong>${ch(vTxt('eng-emp-nom'))}</strong><br>
     Adresse personnelle : ${ch(vTxt('eng-emp-adr'))}<br>
     Téléphone : ${ch(vTxt('eng-emp-tel'))} &nbsp;·&nbsp; Qualité : ${qualHtml}</p>
 
     <p style="margin-bottom:6px"><strong>B. Le futur salarié — assistant maternel agréé</strong><br>
-    Nom et prénom : <strong>${ch(vTxt('eng-ass-nom'))}</strong><br>
+    Prénom et nom : <strong>${ch(vTxt('eng-ass-nom'))}</strong><br>
     Adresse personnelle : ${ch(vTxt('eng-ass-adr'))}<br>
     Téléphone : ${ch(vTxt('eng-ass-tel'))}</p>
 
     <p style="margin-bottom:10px"><strong>C. Lieu d'accueil de l'enfant</strong><br>
     Adresse du lieu d'accueil de l'enfant : ${ch(vTxt('eng-lieu'))}<br>
-    Nom et prénom de l'enfant : <strong>${ch(vTxt('eng-enf-nom'))}</strong> &nbsp;·&nbsp; Date de naissance : ${ch(vTxt('eng-enf-nais'))}<br>
+    Prénom et nom de l'enfant : <strong>${ch(vTxt('eng-enf-nom'))}</strong> &nbsp;·&nbsp; Date de naissance : ${ch(vTxt('eng-enf-nais'))}<br>
     Date d'effet de l'embauche souhaitée : <strong>${debStr}</strong> &nbsp;·&nbsp; Période d'adaptation envisagée : ${ch(vTxt('eng-adapt'))}<br>
     <small><em>La durée de la période d'adaptation est arrêtée d'un commun accord : son premier jour fixe le point de départ de l'accueil et du contrat.</em></small></p>
 
@@ -4044,8 +4044,8 @@ function majEngagementReciproque(){
 
     <p style="margin-top:12px">Fait à <strong>${ch(vTxt('eng-ville'))}</strong>, le ____ / ____ / ________.</p>
     <div class="signatures" style="margin-top:16px">
-      <div><strong>LE FUTUR EMPLOYEUR</strong><br>Nom et prénom : ${ch(vTxt('eng-emp-nom'))}<br><br>Signature :</div>
-      <div><strong>LE FUTUR(E) SALARIÉ(E)</strong><br>Nom et prénom : ${ch(vTxt('eng-ass-nom'))}<br><br>Signature :</div>
+      <div><strong>LE FUTUR EMPLOYEUR</strong><br>Prénom et nom : ${ch(vTxt('eng-emp-nom'))}<br><br>Signature :</div>
+      <div><strong>LE FUTUR(E) SALARIÉ(E)</strong><br>Prénom et nom : ${ch(vTxt('eng-ass-nom'))}<br><br>Signature :</div>
     </div>
   `;
 }
