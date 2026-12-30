@@ -2372,7 +2372,10 @@ async function voirContrat(id){
   if (!c) return;
   let docHtml;
   try { docHtml = await genererHtmlContrat(c); }
-  catch (e) { return alert("Impossible de charger modele-contrat.html (vérifiez que le fichier est bien sur GitHub)."); }
+  catch (e) {
+    console.error(e);
+    return alert("Erreur lors de la génération du contrat : " + (e.message || e));
+  }
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
