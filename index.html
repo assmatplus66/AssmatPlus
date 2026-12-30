@@ -915,14 +915,60 @@
         <h3 id="form-titre" style="margin-bottom:16px">Nouveau contrat</h3>
         <input type="hidden" id="k-id">
 
-        <h4 style="margin-bottom:12px">Enfant et bases du calcul</h4>
+        <h4 style="margin-bottom:12px">Article 1 — Enfant, employeur(s) et assistant(e) maternel(le)</h4>
         <div class="grid">
           <div><label for="k-prenom">Prénom de l'enfant *</label><input type="text" id="k-prenom" placeholder="ex : Léa"></div>
           <div><label for="k-nomEnfant">Nom de famille de l'enfant</label><input type="text" id="k-nomEnfant" placeholder="ex : Martin"></div>
           <div><label for="k-naissanceEnfant">Date de naissance</label><input type="date" id="k-naissanceEnfant"></div>
           <div><label for="k-famille">Nom du dossier / famille</label><input type="text" id="k-famille" placeholder="ex : Martin"></div>
+          <div><label for="k-employeur">Employeur 1 (Nom et prénom)</label><input type="text" id="k-employeur" placeholder="ex : Camille Martin"></div>
+          <div><label for="k-numPajemploi">N° Pajemploi</label><input type="text" id="k-numPajemploi" placeholder="ex : Y..."></div>
+          <div><label for="k-adresseEmployeur">Adresse employeur</label><input type="text" id="k-adresseEmployeur"></div>
+          <div><label for="k-cpEmployeur">Code postal</label><input type="text" id="k-cpEmployeur"></div>
+          <div><label for="k-villeEmployeur">Ville</label><input type="text" id="k-villeEmployeur"></div>
+          <div><label for="k-telephoneEmployeur">Téléphone employeur</label><input type="tel" id="k-telephoneEmployeur"></div>
+          <div><label for="k-emailEmployeur">E-mail employeur</label><input type="email" id="k-emailEmployeur"></div>
+        </div>
+
+        <details style="margin-top:12px">
+          <summary>➕ Particulier employeur 2 (facultatif)</summary>
+          <div class="grid" style="margin-top:12px">
+            <div><label for="k-employeur2">Nom et prénom</label><input type="text" id="k-employeur2" placeholder="ex : Thomas Martin"></div>
+            <div><label for="k-adresseEmployeur2">Adresse complète</label><input type="text" id="k-adresseEmployeur2" placeholder="Laisser vide si identique"></div>
+            <div><label for="k-telephoneEmployeur2">Téléphone</label><input type="tel" id="k-telephoneEmployeur2"></div>
+            <div><label for="k-emailEmployeur2">E-mail</label><input type="email" id="k-emailEmployeur2"></div>
+          </div>
+        </details>
+
+        <details style="margin-top:12px">
+          <summary>👩‍👧‍👦 Assistant(e) maternel(le) (pré-rempli depuis votre Profil)</summary>
+          <div class="grid" style="margin-top:12px">
+            <div><label for="k-assmat">Nom et prénom</label><input type="text" id="k-assmat"></div>
+            <div><label for="k-agrement">Référence de l'agrément</label><input type="text" id="k-agrement"></div>
+            <div><label for="k-dateAgrement">Date de délivrance / renouvellement</label><input type="date" id="k-dateAgrement"></div>
+            <div><label for="k-capacite">Capacité d'accueil (nb d'enfants)</label><input type="number" id="k-capacite" min="1" max="4" placeholder="ex : 4"></div>
+            <div><label for="k-assuranceRC">Assurance RC Pro</label><input type="text" id="k-assuranceRC" placeholder="ex : AXA – Police n°..."></div>
+            <div><label for="k-assuranceAuto">Assurance auto (si transport)</label><input type="text" id="k-assuranceAuto"></div>
+            <div><label for="k-adresseAssmat">Adresse</label><input type="text" id="k-adresseAssmat"></div>
+            <div><label for="k-cpAssmat">Code postal</label><input type="text" id="k-cpAssmat"></div>
+            <div><label for="k-villeAssmat">Ville</label><input type="text" id="k-villeAssmat"></div>
+            <div><label for="k-telephoneAssmat">Téléphone</label><input type="tel" id="k-telephoneAssmat"></div>
+            <div><label for="k-emailAssmat">E-mail</label><input type="email" id="k-emailAssmat"></div>
+          </div>
+        </details>
+
+        <h4 style="margin:24px 0 12px">Articles 2 à 4 — Date d'effet, lieu d'accueil et mensualisation</h4>
+        <div class="grid">
           <div><label for="k-debut">Date d'effet du contrat (embauche)</label><input type="date" id="k-debut"></div>
           <div><label for="k-premierJour">Premier jour d'accueil effectif</label><input type="date" id="k-premierJour"></div>
+          <div>
+            <label for="k-typeLieu">Lieu d'accueil</label>
+            <select id="k-typeLieu">
+              <option value="Au domicile du salarié">Au domicile du salarié</option>
+              <option value="Dans une maison d'assistants maternels (MAM)">Dans une maison d'assistants maternels (MAM)</option>
+            </select>
+          </div>
+          <div><label for="k-lieuAccueil">Adresse du lieu d'accueil (si différente)</label><input type="text" id="k-lieuAccueil" placeholder="Laisser vide si domicile"></div>
           <div>
             <label for="k-type">Type d'année</label>
             <select id="k-type" onchange="majSemainesContrat()">
@@ -937,61 +983,15 @@
             <input type="number" id="k-semaines" max="46" placeholder="ex : 42">
           </div>
           <div>
-            <label for="k-tauxNet">Taux horaire net (€) *</label>
-            <input type="number" id="k-tauxNet" step="0.01" placeholder="ex : 3.52" oninput="majBrutDepuisNet()">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:26px">
+              <input type="checkbox" id="k-repriseAnciennete" style="width:auto">
+              <span>Reprise d'ancienneté (fratrie sans coupure)</span>
+            </label>
           </div>
-          <div>
-            <label for="k-taux">Taux horaire brut (€) <small style="font-weight:400;color:var(--muted)">(facultatif)</small></label>
-            <input type="number" id="k-taux" step="0.01" placeholder="Calculé si vide">
-          </div>
-          <div><label for="k-maj">Majoration au-delà de 45 h (%)</label><input type="number" id="k-maj" step="1" value="10"></div>
+          <div><label for="k-repriseDuree">Durée d'ancienneté reprise (si cochée)</label><input type="text" id="k-repriseDuree" placeholder="ex : 2 ans et 3 mois"></div>
         </div>
 
-        <h4 style="margin:24px 0 12px">Particulier employeur 1</h4>
-        <div class="grid">
-          <div><label for="k-employeur">Nom et prénom</label><input type="text" id="k-employeur" placeholder="ex : Camille Martin"></div>
-          <div><label for="k-numPajemploi">N° Pajemploi</label><input type="text" id="k-numPajemploi" placeholder="ex : Y..."></div>
-          <div><label for="k-adresseEmployeur">Adresse</label><input type="text" id="k-adresseEmployeur"></div>
-          <div><label for="k-cpEmployeur">Code postal</label><input type="text" id="k-cpEmployeur"></div>
-          <div><label for="k-villeEmployeur">Ville</label><input type="text" id="k-villeEmployeur"></div>
-          <div><label for="k-telephoneEmployeur">Téléphone</label><input type="tel" id="k-telephoneEmployeur"></div>
-          <div><label for="k-emailEmployeur">E-mail</label><input type="email" id="k-emailEmployeur"></div>
-        </div>
-
-        <details style="margin-top:16px">
-          <summary>➕ Particulier employeur 2 (facultatif)</summary>
-          <div class="grid" style="margin-top:12px">
-            <div><label for="k-employeur2">Nom et prénom</label><input type="text" id="k-employeur2" placeholder="ex : Thomas Martin"></div>
-            <div><label for="k-adresseEmployeur2">Adresse complète</label><input type="text" id="k-adresseEmployeur2" placeholder="Laisser vide si identique"></div>
-            <div><label for="k-telephoneEmployeur2">Téléphone</label><input type="tel" id="k-telephoneEmployeur2"></div>
-            <div><label for="k-emailEmployeur2">E-mail</label><input type="email" id="k-emailEmployeur2"></div>
-          </div>
-        </details>
-
-        <h4 style="margin:24px 0 12px">Assistant(e) maternel(le) agréé(e)</h4>
-        <div class="grid">
-          <div><label for="k-assmat">Nom et prénom</label><input type="text" id="k-assmat"></div>
-          <div><label for="k-agrement">Référence de l'agrément</label><input type="text" id="k-agrement"></div>
-          <div><label for="k-dateAgrement">Date de délivrance / renouvellement</label><input type="date" id="k-dateAgrement"></div>
-		  <div><label for="k-capacite">Capacité d'accueil (nb d'enfants)</label><input type="number" id="k-capacite" min="1" max="4" placeholder="ex : 4"></div>
-          <div><label for="k-assuranceRC">Assurance RC Pro (compagnie + n° police)</label><input type="text" id="k-assuranceRC" placeholder="ex : AXA – Police n°..."></div>
-          <div><label for="k-assuranceAuto">Assurance auto (compagnie + n° police)</label><input type="text" id="k-assuranceAuto" placeholder="Si transport de l'enfant"></div>
-          <div><label for="k-adresseAssmat">Adresse</label><input type="text" id="k-adresseAssmat"></div>
-          <div><label for="k-cpAssmat">Code postal</label><input type="text" id="k-cpAssmat"></div>
-          <div><label for="k-villeAssmat">Ville</label><input type="text" id="k-villeAssmat"></div>
-          <div><label for="k-telephoneAssmat">Téléphone</label><input type="tel" id="k-telephoneAssmat"></div>
-          <div><label for="k-emailAssmat">E-mail</label><input type="email" id="k-emailAssmat"></div>
-          <div>
-            <label for="k-typeLieu">Lieu d'accueil</label>
-            <select id="k-typeLieu">
-              <option value="Au domicile du salarié">Au domicile du salarié</option>
-              <option value="Dans une maison d'assistants maternels (MAM)">Dans une maison d'assistants maternels (MAM)</option>
-            </select>
-          </div>
-          <div><label for="k-lieuAccueil">Adresse du lieu d'accueil (si différente)</label><input type="text" id="k-lieuAccueil" placeholder="Laisser vide si identique au domicile"></div>
-        </div>
-
-        <h4 style="margin:24px 0 12px">Essai, adaptation et fournitures</h4>
+        <h4 style="margin:24px 0 12px">Articles 5 &amp; 6 — Adaptation et période d'essai</h4>
         <div class="grid">
           <div>
             <label for="k-essaiType">Période d'essai</label>
@@ -1003,90 +1003,42 @@
           </div>
           <div><label for="k-essai">Durée de la période d'essai</label><input type="text" id="k-essai" placeholder="ex : 2 mois / 3 semaines"></div>
           <div>
-            <label for="k-fournituresType">Fournitures et matériel</label>
-            <select id="k-fournituresType">
-              <option value="parents">Couches et produits de change fournis par les parents</option>
-              <option value="autre">Autre accord (préciser à droite)</option>
-            </select>
-          </div>
-          <div><label for="k-fournituresAutre">Précision fournitures (si autre accord)</label><input type="text" id="k-fournituresAutre" placeholder="ex : fournis par l'assmat"></div>
-          <div>
             <label for="k-entretienAdaptType">Indemnité d'entretien (pendant l'adaptation)</label>
             <select id="k-entretienAdaptType">
-              <option value="contrat">Selon les conditions du contrat dès le 1er jour</option>
-              <option value="legal">Minimum légal jusqu'à X h/jour, puis contrat</option>
-              <option value="conv">Minimum conventionnel (2,65 € ou barème)</option>
-              <option value="prorata">Au prorata de l'heure</option>
-              <option value="autre">Autre modalité convenue</option>
+              <option value="contrat">Conditions du contrat dès le 1er jour</option>
+              <option value="legal">Minimum conventionnel (proratisé, min. 2,65 €/j)</option>
             </select>
           </div>
-          <div><label for="k-entretienAdaptPrecision">Montant / précision entretien adaptation</label><input type="text" id="k-entretienAdaptPrecision" placeholder="ex : 2,65 € jusqu'à 6 h/jour"></div>
+          <div><label for="k-entretienAdaptPrecision">Montant / précision entretien adaptation</label><input type="text" id="k-entretienAdaptPrecision" placeholder="ex : 3,80 €/jour"></div>
         </div>
-
-        <div style="margin-top:16px">
+        <div style="margin-top:12px">
           <label for="k-adaptation">Période d'adaptation (phrase récapitulative)</label>
           <textarea id="k-adaptation" placeholder="ex : 10 jours calendaires, du ... au ..."></textarea>
         </div>
-        <details style="margin-top:12px">
+        <details style="margin-top:10px">
           <summary>📅 Tableau détaillé de la période d'adaptation (Jour 1 à Jour 10)</summary>
-          <div style="overflow-x:auto;margin-top:10px">
-            <table class="adapt-form-table" id="k-adapt-table"></table>
-          </div>
+          <div style="overflow-x:auto;margin-top:10px"><table class="adapt-form-table" id="k-adapt-table"></table></div>
         </details>
 
-        <h4 style="margin:24px 0 12px">Organisation et planning</h4>
+        <h4 style="margin:24px 0 12px">Articles 7 à 10 — Planning, jours fériés et rémunération</h4>
         <div class="grid">
-          <div><label for="k-delaiPrevenance">Délai de prévenance (modif. planning)</label><input type="text" id="k-delaiPrevenance" placeholder="ex : 15 jours (ou 2 mois si variable)"></div>
           <div>
-            <label for="k-depassementAccord">Accord de principe : dépassements horaires</label>
-            <select id="k-depassementAccord">
-              <option value="Oui">Oui (avec accord préalable au cas par cas)</option>
-              <option value="Non">Non</option>
-            </select>
+            <label for="k-tauxNet">Taux horaire net (€) *</label>
+            <input type="number" id="k-tauxNet" step="0.01" placeholder="ex : 3.52" oninput="majBrutDepuisNet()">
           </div>
           <div>
-            <label for="k-remplacementAccord">Accord de principe : accueils complémentaires</label>
-            <select id="k-remplacementAccord">
-              <option value="Oui">Oui (avec accord préalable au cas par cas)</option>
-              <option value="Non">Non</option>
-            </select>
+            <label for="k-taux">Taux horaire brut (€) <small style="font-weight:400;color:var(--muted)">(facultatif)</small></label>
+            <input type="number" id="k-taux" step="0.01" placeholder="Calculé si vide">
           </div>
-        </div>
-        <div style="margin-top:16px">
-          <label for="k-planning">Jours et horaires habituels d'accueil</label>
-          <textarea id="k-planning" placeholder="Lundi : 8 h 30 – 17 h 30&#10;Mardi : 8 h 30 – 17 h 30&#10;Jeudi : 8 h 30 – 17 h 30&#10;Vendredi : 8 h 30 – 17 h 30"></textarea>
-        </div>
-        <div style="margin-top:16px">
-          <label for="k-semainesNonAccueil">Semaines sans accueil prévues (année incomplète)</label>
-          <textarea id="k-semainesNonAccueil" placeholder="Distinguer les 5 semaines de congés de l'assmat et les semaines supplémentaires des parents."></textarea>
-        </div>
-
-        <h4 style="margin:24px 0 12px">Indemnités, repas, paiement, jours fériés et congés</h4>
-        <div class="grid">
-          <div><label for="k-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="k-entretien" step="0.01" placeholder="ex : 3.80"></div>
+          <div><label for="k-maj">Majoration au-delà de 45 h (%)</label><input type="number" id="k-maj" step="1" value="10"></div>
+          <div><label for="k-delaiPrevenance">Délai de prévenance (modif. planning)</label><input type="text" id="k-delaiPrevenance" placeholder="ex : 15 jours"></div>
           <div>
-            <label for="k-repasOption">Option de fourniture des repas</label>
-            <select id="k-repasOption">
-              <option value="1">Option 1 : Fournis par l'assistant(e) maternel(le)</option>
-              <option value="2">Option 2 : Fournis par le(s) particulier(s) employeur(s)</option>
-              <option value="3">Option 3 : Organisation mixte</option>
-            </select>
+            <label for="k-depassementAccord">Accord : dépassements horaires</label>
+            <select id="k-depassementAccord"><option value="Oui">Oui (accord au cas par cas)</option><option value="Non">Non</option></select>
           </div>
-          <div><label for="k-repas">Base repas / jour (€)</label><input type="number" id="k-repas" step="0.01" placeholder="ex : 4.00"></div>
-          <div><label for="k-repasPtDej">Option 1 – Petit-déj / Collation (€)</label><input type="number" id="k-repasPtDej" step="0.01" placeholder="ex : 1.00"></div>
-          <div><label for="k-repasDej">Option 1 – Déjeuner (€)</label><input type="number" id="k-repasDej" step="0.01" placeholder="ex : 3.50"></div>
-          <div><label for="k-repasGouter">Option 1 – Goûter (€)</label><input type="number" id="k-repasGouter" step="0.01" placeholder="ex : 1.00"></div>
-          <div><label for="k-repasDiner">Option 1 – Dîner (€)</label><input type="number" id="k-repasDiner" step="0.01" placeholder="ex : 3.50"></div>
-          <div><label for="k-repasValJour">Option 2 – Valeur fiscale évaluée / jour (€)</label><input type="number" id="k-repasValJour" step="0.01" placeholder="ex : 5.45"></div>
-          <div><label for="k-repasMixte">Option 3 – Précision organisation mixte</label><input type="text" id="k-repasMixte" placeholder="ex : goûter par assmat, repas par parents"></div>
-          <div><label for="k-km">Frais de déplacement (€ / km)</label><input type="number" id="k-km" step="0.01" placeholder="ex : 0.60"></div>
-          <div><label for="k-datePaiement">Date de paiement du salaire</label><input type="text" id="k-datePaiement" placeholder="ex : le dernier jour du mois"></div>
           <div>
-            <label for="k-pajemploiPlus">Recours à Pajemploi+</label>
-            <select id="k-pajemploiPlus">
-              <option value="Oui">Oui (avec accord du salarié)</option>
-              <option value="Non">Non</option>
-            </select>
+            <label for="k-remplacementAccord">Accord : accueils complémentaires</label>
+            <select id="k-remplacementAccord"><option value="Oui">Oui (accord au cas par cas)</option><option value="Non">Non</option></select>
           </div>
           <div>
             <label for="k-premierMai">1er mai</label>
@@ -1095,21 +1047,85 @@
               <option value="Travaillé (rémunération majorée à hauteur de 100 %)">Travaillé (majoré à 100 %)</option>
             </select>
           </div>
-          <div><label for="k-joursFeries">Jours fériés ordinaires travaillés</label><input type="text" id="k-joursFeries" placeholder="ex : Aucun, ou préciser les jours"></div>
-          <div><label for="k-majFeries">Majoration jours fériés travaillés (%)</label><input type="number" id="k-majFeries" step="1" value="10"></div>
+          <div>
+            <label for="k-joursFeries">Jours fériés ordinaires travaillés</label>
+            <input type="text" id="k-joursFeries" placeholder="ex : Aucun, ou préciser les jours" oninput="majVisibiliteFormContrat()">
+          </div>
+          <div id="k-maj-feries-box">
+            <label for="k-majFeries">Majoration jours fériés travaillés (%)</label>
+            <input type="number" id="k-majFeries" step="1" value="10">
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <label for="k-planning">Jours et horaires habituels d'accueil</label>
+          <textarea id="k-planning" placeholder="Lundi : 8 h 30 – 17 h 30&#10;Mardi : 8 h 30 – 17 h 30&#10;Jeudi : 8 h 30 – 17 h 30&#10;Vendredi : 8 h 30 – 17 h 30"></textarea>
+        </div>
+        <div style="margin-top:12px">
+          <label for="k-semainesNonAccueil">Semaines sans accueil prévues (année incomplète)</label>
+          <textarea id="k-semainesNonAccueil" placeholder="Distinguer les 5 semaines de congés de l'assmat et les semaines supplémentaires des parents."></textarea>
+        </div>
+
+        <h4 style="margin:24px 0 12px">Articles 11 à 14 — Indemnités, repas et paiement</h4>
+        <div class="grid">
+          <div><label for="k-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="k-entretien" step="0.01" placeholder="ex : 3.80"></div>
+          <div>
+            <label for="k-repasOption">Option de fourniture des repas</label>
+            <select id="k-repasOption" onchange="majVisibiliteFormContrat()">
+              <option value="1">Option 1 : Fournis par l'assistant(e) maternel(le)</option>
+              <option value="2">Option 2 : Fournis par le(s) particulier(s) employeur(s)</option>
+              <option value="3">Option 3 : Organisation mixte</option>
+            </select>
+          </div>
+          <div class="repas-opt1"><label for="k-repas">Base repas / jour (€)</label><input type="number" id="k-repas" step="0.01" placeholder="ex : 4.00"></div>
+          <div class="repas-opt1"><label for="k-repasPtDej">Petit-déj / Collation (€)</label><input type="number" id="k-repasPtDej" step="0.01" placeholder="ex : 1.00"></div>
+          <div class="repas-opt1"><label for="k-repasDej">Déjeuner (€)</label><input type="number" id="k-repasDej" step="0.01" placeholder="ex : 3.50"></div>
+          <div class="repas-opt1"><label for="k-repasGouter">Goûter (€)</label><input type="number" id="k-repasGouter" step="0.01" placeholder="ex : 1.00"></div>
+          <div class="repas-opt1"><label for="k-repasDiner">Dîner (€)</label><input type="number" id="k-repasDiner" step="0.01" placeholder="ex : 3.50"></div>
+          <div class="repas-opt2"><label for="k-repasValJour">Valeur fiscale repas parents / jour (€)</label><input type="number" id="k-repasValJour" step="0.01" placeholder="ex : 5.45"></div>
+          <div class="repas-opt3"><label for="k-repasMixte">Précision organisation mixte</label><input type="text" id="k-repasMixte" placeholder="ex : goûter par assmat, déjeuner par parents"></div>
+          <div><label for="k-km">Frais de déplacement (€ / km)</label><input type="number" id="k-km" step="0.01" placeholder="ex : 0.60"></div>
+          <div><label for="k-datePaiement">Date de paiement du salaire</label><input type="text" id="k-datePaiement" placeholder="ex : le dernier jour du mois"></div>
+          <div>
+            <label for="k-pajemploiPlus">Recours à Pajemploi+</label>
+            <select id="k-pajemploiPlus">
+              <option value="Oui">Oui (avec accord du salarié)</option>
+              <option value="Non">Non</option>
+            </select>
+            <div class="hint" style="color:var(--ok)">💡 Conseil : Pajemploi+ est plus avantageux et sécurisant (l'Urssaf prélève le reste à charge au parent et verse le salaire net directement à l'assmat sans retard ni avance de CMG).</div>
+          </div>
+        </div>
+
+        <h4 style="margin:24px 0 12px">Articles 15 à 18 — Congés payés &amp; Clauses facultatives</h4>
+        <div class="grid" style="margin-bottom:14px">
           <div>
             <label for="k-modaliteCP">Paiement des CP (année incomplète)</label>
             <select id="k-modaliteCP">
               <option value="Non applicable (année complète)">Non applicable (année complète)</option>
+              <option value="Au fur et à mesure de la prise des congés payés au prorata">Au fur et à mesure de la prise des congés</option>
               <option value="En une seule fois au mois de juin">En une seule fois au mois de juin</option>
               <option value="En une seule fois lors de la prise principale des congés payés">Lors de la prise principale des congés</option>
-              <option value="Au fur et à mesure de la prise des congés payés au prorata">Au fur et à mesure de la prise des congés</option>
             </select>
+            <div class="hint" style="color:var(--primary)">💡 Conseil : le paiement <strong>à chaque prise</strong> est souvent plus avantageux et évite de grosses sommes d'un coup pour les parents.</div>
           </div>
         </div>
 
-        <div style="margin-top:16px">
-          <label for="k-notes">Dispositions particulières</label>
+        <details open style="background:#fff;padding:14px 18px;border-radius:10px;border:1px solid #e0dcff;margin-bottom:14px">
+          <summary>☑️ Clauses facultatives à inclure au contrat (seules les cases cochées seront écrites)</summary>
+          <div class="grid" style="margin-top:12px;gap:10px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clFerieSansCond" style="width:auto"><span>Art. 8 : Férié maintenu sans condition de présence veille/lendemain</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clReexamenTaux" style="width:auto"><span>Art. 9 : Réexamen du taux horaire à chaque date anniversaire</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clQuartHeure" style="width:auto"><span>Art. 10 : Tout quart d'heure commencé (départ tardif) est dû</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clMajFerie" style="width:auto"><span>Art. 10 : Maintien des heures majorées en cas de férié / absence parent</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRefusMaladie" style="width:auto"><span>Art. 15 : Refus d'accueil pour maladie/éviction avec maintien de salaire</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRenonc5j" style="width:auto"><span>Art. 15 : Renonciation à la déduction des 5 jours maladie enfant</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clForceMajeure" style="width:auto"><span>Art. 16 : Maintien du salaire en cas de force majeure / crise sanitaire</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRupture9m" style="width:auto"><span>Art. 18 : Indemnité de rupture due dès le 1er jour (suppression des 9 mois)</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRupture40e" style="width:auto"><span>Art. 18 : Indemnité de rupture majorée à 1/40e (au lieu de 1/80e)</span></label>
+          </div>
+        </details>
+
+        <div style="margin-top:12px">
+          <label for="k-notes">Dispositions particulières complémentaires</label>
           <textarea id="k-notes" placeholder="Règles particulières convenues entre les parties…"></textarea>
         </div>
 
@@ -1793,7 +1809,7 @@
 /* ========== MES CONTRATS ========== */
 const CLE_CONTRATS = 'mesContrats';
 const CHAMPS = [
-  'prenom', 'nomEnfant', 'naissanceEnfant', 'famille', 'debut', 'premierJour', 'type',
+  'prenom', 'nomEnfant', 'naissanceEnfant', 'famille', 'debut', 'premierJour', 'repriseDuree', 'type',
   'heures', 'joursSemaine', 'semaines', 'tauxNet', 'taux', 'maj',
   'employeur', 'numPajemploi', 'adresseEmployeur', 'cpEmployeur', 'villeEmployeur', 'telephoneEmployeur', 'emailEmployeur',
   'employeur2', 'adresseEmployeur2', 'telephoneEmployeur2', 'emailEmployeur2',
@@ -1803,6 +1819,10 @@ const CHAMPS = [
   'delaiPrevenance', 'depassementAccord', 'remplacementAccord', 'planning', 'semainesNonAccueil',
   'entretien', 'repasOption', 'repas', 'repasPtDej', 'repasDej', 'repasGouter', 'repasDiner', 'repasValJour', 'repasMixte',
   'km', 'datePaiement', 'pajemploiPlus', 'premierMai', 'joursFeries', 'majFeries', 'modaliteCP', 'notes'
+];
+const CHAMPS_CHK = [
+  'repriseAnciennete', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
+  'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clForceMajeure', 'clRupture9m', 'clRupture40e'
 ];
 const g = id => document.getElementById(id);
 let contratActif = null;
@@ -1880,16 +1900,30 @@ function lireTableAdaptForm(){
 function majSemainesContrat(){
   g('k-semaines-box').style.display = g('k-type').value === 'incomplete' ? 'block' : 'none';
 }
+
+function majVisibiliteFormContrat(){
+  // Masquer la majoration jours fériés si aucun férié travaillé
+  const jf = (g('k-joursFeries')?.value || '').trim().toLowerCase();
+  const aucunFerie = !jf || jf === 'aucun' || jf === 'non' || jf === 'néant';
+  if (g('k-maj-feries-box')) g('k-maj-feries-box').style.display = aucunFerie ? 'none' : 'block';
+
+  // Masquer les champs repas non concernés selon l'option choisie
+  const opt = g('k-repasOption')?.value || '1';
+  document.querySelectorAll('.repas-opt1').forEach(el => el.style.display = (opt === '1' || opt === '3') ? 'block' : 'none');
+  document.querySelectorAll('.repas-opt2').forEach(el => el.style.display = (opt === '2' || opt === '3') ? 'block' : 'none');
+  document.querySelectorAll('.repas-opt3').forEach(el => el.style.display = (opt === '3') ? 'block' : 'none');
+}
+
 function ouvrirFormContrat(id){
   const c = id ? lireContrats().find(x => x.id === id) : { ...profilAssmat };
   g('k-id').value = c.id || '';
   CHAMPS.forEach(k => { if (g('k-' + k)) g('k-' + k).value = c[k] || ''; });
+  CHAMPS_CHK.forEach(k => { if (g('k-' + k)) g('k-' + k).checked = !!c[k]; });
   if (!c.type)               g('k-type').value = 'complete';
   if (!c.maj)                g('k-maj').value = 10;
   if (!c.majFeries)          g('k-majFeries').value = 10;
   if (!c.typeLieu)           g('k-typeLieu').value = 'Au domicile du salarié';
   if (!c.essaiType)          g('k-essaiType').value = 'ccn';
-  if (!c.fournituresType)    g('k-fournituresType').value = 'parents';
   if (!c.entretienAdaptType) g('k-entretienAdaptType').value = 'contrat';
   if (!c.depassementAccord)  g('k-depassementAccord').value = 'Oui';
   if (!c.remplacementAccord) g('k-remplacementAccord').value = 'Oui';
@@ -1899,16 +1933,19 @@ function ouvrirFormContrat(id){
   if (!c.modaliteCP)         g('k-modaliteCP').value = 'Non applicable (année complète)';
   afficherTableAdaptForm(c.adaptJours || []);
   majSemainesContrat();
+  majVisibiliteFormContrat();
   majBrutDepuisNet();
   g('form-titre').textContent = id ? 'Modifier le contrat' : 'Nouveau contrat';
   g('form-contrat').classList.add('show');
   g('form-contrat').scrollIntoView({behavior:'smooth', block:'start'});
 }
+
 function fermerFormContrat(){ g('form-contrat').classList.remove('show'); }
 
 async function enregistrerContrat(){
   const c = {};
   CHAMPS.forEach(k => { if (g('k-' + k)) c[k] = g('k-' + k).value.trim(); });
+  CHAMPS_CHK.forEach(k => { if (g('k-' + k)) c[k] = g('k-' + k).checked; });
   c.adaptJours = lireTableAdaptForm();
 
   if (!c.prenom || !c.heures || !c.tauxNet)
@@ -2203,14 +2240,17 @@ async function genererHtmlContrat(c){
   }
 
   const repasOpt = c.repasOption || '1';
-  const repasParLabel = repasOpt === '1' ? "L'assistant(e) maternel(le)" : (repasOpt === '2' ? 'Le(s) particulier(s) employeur(s)' : 'Organisation mixte');
   const fmtEur = v => v ? euro(+v) : '____ €';
 
   const joursSemNum = c.joursSemaine ? parseFloat(c.joursSemaine) : 4;
   const heuresMensuPaj = Math.ceil(r.heuresMensu);
   const joursMensuPaj  = Math.ceil(joursSemNum * r.semaines / 12);
-  const modCP = c.modaliteCP || '';
-  
+  const estComplete = (c.type === 'complete');
+  const estMAM = (c.typeLieu && c.typeLieu.indexOf('MAM') !== -1);
+  const jfTxt = (c.joursFeries || '').trim();
+  const aucunFerie = !jfTxt || jfTxt.toLowerCase() === 'aucun' || jfTxt.toLowerCase() === 'non' || jfTxt.toLowerCase() === 'néant';
+  const clBox = (titre, txt) => `<div class="mc-clause"><div class="mc-clause-titre">✔️ ${titre}</div>${txt}</div>`;
+
   const vars = {
     employeur: champ(c.employeur),
     adresse_employeur: champ(adresseEmp),
@@ -2219,19 +2259,11 @@ async function genererHtmlContrat(c){
     num_pajemploi: champ(c.numPajemploi),
     employeur2: champ(c.employeur2),
     employeur2_sig: c.employeur2 ? ' / ' + esc(c.employeur2) : '',
-    adresse_employeur2: champ(c.adresseEmployeur2),
-	adresse_assmat: champ(adresseAss),
-    coche_domicile: (!c.typeLieu || c.typeLieu.indexOf('MAM') === -1) ? '☑' : '☐',
-    coche_mam: (c.typeLieu && c.typeLieu.indexOf('MAM') !== -1) ? '☑' : '☐',
-    heures_mensu_pajemploi: heuresMensuPaj,
-    jours_mensu_pajemploi: joursMensuPaj,
-    coche_pajemploi_plus: (c.pajemploiPlus !== 'Non') ? '☑' : '☐',
-    coche_modalite_juin: (modCP.indexOf('juin') !== -1) ? '☑' : '☐',
-    coche_modalite_principale: (modCP.indexOf('principale') !== -1) ? '☑' : '☐',
-    coche_modalite_fur: (modCP.indexOf('mesure') !== -1) ? '☑' : '☐',
-    tel_employeur2: champ(c.telephoneEmployeur2),
-    email_employeur2: champ(c.emailEmployeur2),
+    bloc_employeur2: c.employeur2
+      ? `<p style="margin-bottom:0"><strong>Employeur 2 :</strong> ${esc(c.employeur2)} · Adresse : ${champ(c.adresseEmployeur2)}<br>Téléphone : ${champ(c.telephoneEmployeur2)} · Email : ${champ(c.emailEmployeur2)}</p>`
+      : '',
     assmat: champ(c.assmat),
+    adresse_assmat: champ(adresseAss),
     lieu_accueil: champ(c.lieuAccueil || adresseAss),
     agrement: champ(c.agrement),
     date_agrement: fmtDate(c.dateAgrement),
@@ -2244,67 +2276,76 @@ async function genererHtmlContrat(c){
     naissance_enfant: fmtDate(c.naissanceEnfant),
     debut: fmtDate(c.debut),
     premier_jour: fmtDate(c.premierJour),
-    essai: champ(c.essai || 'À définir selon CCN'),
-    coche_essai_reduite: c.essaiType === 'reduite' ? '☑' : '☐',
-    coche_essai_aucune: c.essaiType === 'aucune' ? '☑' : '☐',
-    coche_essai_ccn: (!c.essaiType || c.essaiType === 'ccn') ? '☑' : '☐',
-    essai_duree_reduite: c.essaiType === 'reduite' && c.essai ? esc(c.essai) : '______',
+    bloc_reprise_anciennete: c.repriseAnciennete
+      ? `<strong>Reprise d'ancienneté :</strong> Oui, durée reprise : <strong>${champ(c.repriseDuree)}</strong> (sans reprise des autres droits acquis).`
+      : `<strong>Reprise d'ancienneté :</strong> Non applicable.`,
+    type_lieu: champ(c.typeLieu),
+    bloc_delegation_mam: estMAM
+      ? `<p><strong>Délégation d'accueil en MAM :</strong> chaque parent peut autoriser l'assistant maternel à déléguer l'accueil à un autre assistant maternel de la même maison (Annexe 5, CASF art. L. 424-2 à L. 424-4).</p>`
+      : '',
+    bloc_type_accueil_art4: estComplete
+      ? `<p><strong>Accueil retenu : Année complète (52 semaines)</strong> — 47 semaines d'accueil effectif + 5 semaines de congés payés incluses dans la mensualisation.</p>`
+      : `<p><strong>Accueil retenu : Année incomplète (${esc(c.semaines)} semaines programmées)</strong> — les semaines d'absence programmées sont déduites de la mensualisation et les congés payés s'ajoutent en sus (calculés au 31 mai).</p>`,
     adaptation: c.adaptation ? esc(c.adaptation).replace(/\n/g, '<br>') : 'Selon tableau ci-dessous.',
     lignes_adaptation: lignesAdapt,
-    coche_adapt_legal: c.entretienAdaptType === 'legal' ? '☑' : '☐',
-    coche_adapt_conv: c.entretienAdaptType === 'conv' ? '☑' : '☐',
-    coche_adapt_prorata: c.entretienAdaptType === 'prorata' ? '☑' : '☐',
-    coche_adapt_contrat: (!c.entretienAdaptType || c.entretienAdaptType === 'contrat') ? '☑' : '☐',
-    coche_adapt_autre: c.entretienAdaptType === 'autre' ? '☑' : '☐',
-    adapt_precision: c.entretienAdaptPrecision ? esc(c.entretienAdaptPrecision) : '________',
-    type_lieu: champ(c.typeLieu),
-    coche_fournitures_parents: (!c.fournituresType || c.fournituresType === 'parents') ? '☑' : '☐',
-    coche_fournitures_autre: c.fournituresType === 'autre' ? '☑' : '☐',
-    fournitures_autre: champ(c.fournituresAutre),
-    coche_complete: c.type === 'complete' ? '☑' : '☐',
-    coche_incomplete: c.type === 'incomplete' ? '☑' : '☐',
-    semaines_prog: c.type === 'incomplete' ? esc(c.semaines) : '____',
+    texte_entretien_adapt: (c.entretienAdaptType === 'legal')
+      ? `Minimum conventionnel proratisé (sans pouvoir être inférieur à 2,65 €/jour) ${c.entretienAdaptPrecision ? '— ' + esc(c.entretienAdaptPrecision) : ''}`
+      : `Conditions prévues au contrat dès le 1er jour ${c.entretienAdaptPrecision ? '— ' + esc(c.entretienAdaptPrecision) : ''}`,
+    texte_periode_essai: c.essaiType === 'aucune'
+      ? `<strong>Aucune période d'essai</strong> n'est prévue au présent contrat.`
+      : `Période d'essai convenue : <strong>${champ(c.essai || 'Selon règles de la CCN')}</strong> (date de début : <strong>${fmtDate(c.debut)}</strong>). Non renouvelable.`,
     heures_sem: num(+c.heures),
     jours_sem: c.joursSemaine ? esc(c.joursSemaine) : '____',
     planning: c.planning ? esc(c.planning).replace(/\n/g, '<br>') : '________________________',
-    semaines_non_accueil: c.semainesNonAccueil ? esc(c.semainesNonAccueil).replace(/\n/g, '<br>') : '________________________',
-    delai_prevenance: champ(c.delaiPrevenance),
-    coche_depassement_oui: (!c.depassementAccord || c.depassementAccord === 'Oui') ? '☑' : '☐',
-    coche_depassement_non: c.depassementAccord === 'Non' ? '☑' : '☐',
-    coche_remplacement_oui: (!c.remplacementAccord || c.remplacementAccord === 'Oui') ? '☑' : '☐',
-    coche_remplacement_non: c.remplacementAccord === 'Non' ? '☑' : '☐',
+    delai_prevenance: champ(c.delaiPrevenance || 'À définir entre les parties'),
+    accord_depassement: esc(c.depassementAccord || 'Oui'),
+    accord_remplacement: esc(c.remplacementAccord || 'Oui'),
+    premier_mai: esc(c.premierMai || 'Chômé (inclus dans la mensualisation)'),
+    texte_jours_feries: aucunFerie
+      ? `<strong>Aucun jour férié ordinaire travaillé</strong> (chômés sans perte de salaire sous réserve des conditions de présence CCN art. 47.2).`
+      : `Jours fériés ordinaires pouvant être travaillés : <strong>${esc(jfTxt)}</strong> (majoration convenue : <strong>+${num(+(c.majFeries || 10))} %</strong>).`,
+    bloc_clause_ferie: c.clFerieSansCond
+      ? clBox('Clause retenue — Suppression de la condition d\'activité encadrant le férié', 'Les parties suppriment la condition tenant au jour d\'accueil précédant et suivant le jour férié.')
+      : '',
     taux_brut: euro(tBrut),
     taux_net: euro(tNet),
+    bloc_clause_reexamen_taux: c.clReexamenTaux
+      ? clBox('Clause retenue — Réexamen du taux horaire à chaque date anniversaire', 'Les parties font un point chaque année à la date anniversaire pour envisager une éventuelle revalorisation.')
+      : '',
+    calcul_mensu_retenu: estComplete
+      ? `${euro(tBrut)} × ${num(+c.heures)} h × 52 ÷ 12 = <strong>${euro(r.salaire)} brut / mois</strong> (soit <strong>${euro(r.salaireNet)} net / mois</strong>)`
+      : `${euro(tBrut)} × ${num(+c.heures)} h × ${esc(c.semaines)} sem. ÷ 12 = <strong>${euro(r.salaire)} brut / mois</strong> (soit <strong>${euro(r.salaireNet)} net / mois</strong>)`,
+    heures_mensu_pajemploi: heuresMensuPaj,
+    jours_mensu_pajemploi: joursMensuPaj,
+    bloc_non_accueil_art9: estComplete
+      ? ''
+      : `<br><em>Semaines sans accueil programmées :</em> ${c.semainesNonAccueil ? esc(c.semainesNonAccueil).replace(/\n/g, '<br>') : 'À préciser'}<br><strong>Régularisation annuelle :</strong> établie par écrit à chaque date anniversaire (CCN art. 109.2) et liquidée en fin de contrat.`,
     maj_pct: num(+(c.maj || 10)),
-    taux_maj_brut: euro(tauxMajBrut),
-    calcul_option_a: c.type === 'complete'
-      ? `${euro(tBrut)} × ${num(+c.heures)} h × 52 ÷ 12 = <strong>${euro(r.salaire)} brut/mois</strong><br>(soit <strong>${euro(r.salaireNet)} net/mois</strong>)`
-      : '____ € × ____ h × 52 ÷ 12 = ____ € brut/mois',
-    calcul_option_b: c.type === 'incomplete'
-      ? `${euro(tBrut)} × ${num(+c.heures)} h × ${esc(c.semaines)} sem. ÷ 12 = <strong>${euro(r.salaire)} brut/mois</strong><br>(soit <strong>${euro(r.salaireNet)} net/mois</strong>)`
-      : '____ € × ____ h × ____ sem. ÷ 12 = ____ € brut/mois',
-    modalite_cp: esc(c.modaliteCP || 'À préciser'),
-    salaire_mensu_brut: euro(r.salaire),
-    salaire_mensu_net: euro(r.salaireNet),
+    taux_maj_brut: euro(tMajBrut),
+    bloc_clauses_art10: (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé', 'Tout quart d\'heure de dépassement entamé au départ tardif est dû.') : '')
+      + (c.clMajFerie ? clBox('Clause retenue — Maintien des heures majorées', 'Les heures majorées prévues au contrat restent dues même en cas de semaine comportant un jour férié ou une absence du parent.') : ''),
     entretien: c.entretien ? euro(+c.entretien) + ' / jour' : 'Barème légal en vigueur',
-    repas_par: repasParLabel,
-    repas: c.repas ? euro(+c.repas) + ' / repas' : '____ € / repas',
-    coche_repas_1: repasOpt === '1' ? '☑' : '☐',
-    coche_repas_2: repasOpt === '2' ? '☑' : '☐',
-    coche_repas_3: repasOpt === '3' ? '☑' : '☐',
-    repas_pt_dej: fmtEur(c.repasPtDej),
-    repas_dej: fmtEur(c.repasDej),
-    repas_gouter: fmtEur(c.repasGouter),
-    repas_diner: fmtEur(c.repasDiner),
-    repas_val_jour: fmtEur(c.repasValJour) + '/jour',
-    repas_mixte: champ(c.repasMixte),
-    km: c.km ? euro(+c.km) + ' / km' : 'Non applicable',
+    bloc_repas_art12: repasOpt === '1'
+      ? `<p><strong>Repas fournis par l'assistant(e) maternel(le) :</strong> base convenue : <strong>${c.repas ? euro(+c.repas) + '/jour' : '____ €'}</strong> (Petit-déj : ${fmtEur(c.repasPtDej)} | Déjeuner : ${fmtEur(c.repasDej)} | Goûter : ${fmtEur(c.repasGouter)} | Dîner : ${fmtEur(c.repasDiner)}).</p>`
+      : (repasOpt === '2'
+          ? `<p><strong>Repas fournis par le(s) particulier(s) employeur(s) :</strong> valeur fiscale évaluée pour Pajemploi : <strong>${fmtEur(c.repasValJour)} / jour</strong>.</p>`
+          : `<p><strong>Organisation mixte (${champ(c.repasMixte)}) :</strong> tarifs assmat (Petit-déj : ${fmtEur(c.repasPtDej)} | Déjeuner : ${fmtEur(c.repasDej)} | Goûter : ${fmtEur(c.repasGouter)} | Dîner : ${fmtEur(c.repasDiner)}) · Valeur fiscale repas parents : <strong>${fmtEur(c.repasValJour)} / jour</strong>.</p>`),
+    texte_km: c.km
+      ? `<strong>Déplacements autorisés avec le véhicule du salarié :</strong> tarif convenu de <strong>${euro(+c.km)} / km</strong> (décompté au réel chaque mois, trajets listés en Annexe 3).`
+      : `<strong>Non concerné :</strong> aucun déplacement avec le véhicule de l'assistant(e) maternel(le) n'est prévu au contrat.`,
     date_paiement: champ(c.datePaiement || 'dernier jour du mois'),
     pajemploi_plus: esc(c.pajemploiPlus || 'Oui'),
-    premier_mai: esc(c.premierMai || 'Chômé (inclus)'),
-    jours_feries: champ(c.joursFeries || 'Aucun'),
-    maj_feries: num(+(c.majFeries || 10)),
-    notes: c.notes ? esc(c.notes).replace(/\n/g, '<br>') : 'Aucune disposition particulière.'
+    bloc_clauses_art15: (c.clRefusMaladie ? clBox('Clause retenue — Refus d\'accueil pour maladie et maintien de salaire', 'L\'employeur renonce à l\'article L. 423-20 du CASF : en cas de refus d\'accueil justifié (fièvre, maladie contagieuse), le salaire est maintenu (hors indemnités).') : '')
+      + (c.clRenonc5j ? clBox('Clause retenue — Renonciation à la déduction des 5 jours (art. 105)', 'L\'employeur renonce à déduire les 5 jours d\'absence pour maladie de l\'enfant avec certificat médical : le salaire est intégralement maintenu.') : ''),
+    bloc_clause_force_majeure: c.clForceMajeure
+      ? clBox('Clause retenue — Maintien du salaire en cas de force majeure / crise sanitaire', 'En cas d\'impossibilité d\'accueil par décision des pouvoirs publics ou événement climatique, la rémunération mensualisée est maintenue.')
+      : '',
+    texte_modalite_cp_art17: estComplete
+      ? `<em>En 52 semaines :</em> versés au moment de la prise (complément éventuel du 10 % versé en juin).`
+      : `<em>En 46 semaines ou moins :</em> versés en plus selon la modalité retenue au contrat : <strong>${esc(c.modaliteCP || 'À préciser')}</strong>.`,
+    texte_indemnite_rupture: (c.clRupture9m ? 'Due dès le 1er jour (condition des 9 mois supprimée par clause favorable)' : 'Due dès 9 mois d\'ancienneté')
+      + ' · Montant : <strong>' + (c.clRupture40e ? '1/40e (clause majorée)' : '1/80e') + '</strong> du total des salaires bruts perçus (exonéré de cotisations et d\'impôt).',
+    bloc_notes_particulieres: c.notes ? `<h4>Dispositions particulières</h4><p>${esc(c.notes).replace(/\n/g, '<br>')}</p>` : ''
   };
 
   return modele.replace(/\{\{(\w+)\}\}/g, (_, cle) => vars[cle] ?? '');
