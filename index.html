@@ -3459,7 +3459,7 @@ function majCalculCP31Mai(){
       </div>
       <div class="res-duo">
         <div>
-          <small>Indemnité retenue (Net estimé)</small>
+          <small>Indemnité retenue (Net)</small>
           <div class="big">${euro(retenuNet)}</div>
         </div>
         <div>
@@ -4081,7 +4081,7 @@ let CMG_REV_MIN = 814.02;
 let CMG_REV_MAX = 8500;
 let CMG_TAUX = { 1: 0.0619, 2: 0.0516, 3: 0.0413, 4: 0.0310, 8: 0.0206 };
 let ENTRETIEN_MIN = 2.65;
-let modeUnite = 'brut';
+let modeUnite = 'net';
 
 fetch('config.json?v=' + Date.now(), { cache: 'no-store' })
   .then(r => r.ok ? r.json() : null)
@@ -4100,6 +4100,12 @@ const euro = n => n.toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
 const num  = (n, d=2) => n.toLocaleString('fr-FR', {maximumFractionDigits:d});
 const val  = id => parseFloat(document.getElementById(id).value);
 const versBrut = v => modeUnite === 'net' ? v / COEFF_NET : v;
+
+function infoTauxBrutNet(t){
+  const b = modeUnite === 'net' ? t / COEFF_NET : t;
+  const n = modeUnite === 'net' ? t : t * COEFF_NET;
+  return `<li>Taux horaire : <strong>${euro(n)} net/h</strong> · <strong>${euro(b)} brut/h</strong></li>`;
+}
 
 function resBrutNet(v){
   const brut = modeUnite === 'net' ? v / COEFF_NET : v;
@@ -4120,6 +4126,8 @@ function setUnite(u){
   document.querySelectorAll('.result').forEach(el => el.classList.remove('show'));
   if (contratActif) utiliserContrat(contratActif, false);
 }
+
+setUnite('net');
 
 function afficher(id, html, estErreur = false){
   const el = document.getElementById(id);
@@ -4228,7 +4236,8 @@ function calcAbsence(){
     <div>Montant à déduire :</div>
     ${resBrutNet(retenue)}
     <ul>
-      <li>Calcul (${modeUnite}) : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
+      ${infoTauxBrutNet(taux)}
+	  <li>Calcul (${modeUnite}) : ${euro(salaire)} × ${num(abs)} h ÷ ${num(prevues)} h</li>
       <li>Salaire de base après déduction : <strong>${euro(resteNet)} net</strong> / <strong>${euro(resteBrut)} brut</strong></li>
     </ul>
     <p class="note">Les heures d'absence déduites sont à noter : elles servent lors de la régularisation en année incomplète.</p>`);
@@ -4253,7 +4262,8 @@ function calcHC(){
     <div>Montant à ajouter au salaire :</div>
     ${resBrutNet(total)}
     <ul>
-      <li>Heures complémentaires (jusqu'à 45 h) : ${num(hComp)} h × ${num(taux)} € = <strong>${euro(mtComp)}</strong> (${modeUnite})</li>
+      ${infoTauxBrutNet(taux)}
+	  <li>Heures complémentaires (jusqu'à 45 h) : ${num(hComp)} h × ${num(taux)} € = <strong>${euro(mtComp)}</strong> (${modeUnite})</li>
       <li>Heures majorées (au-delà de 45 h) : ${num(hMaj)} h × ${num(tauxMaj)} € = <strong>${euro(mtMaj)}</strong> (${modeUnite})</li>
       <li>Réduction estimée des cotisations salariales : <strong>${euro(gain)}</strong> de net en plus</li>
     </ul>
@@ -4291,7 +4301,8 @@ function calcCP(){
   afficher('r-cp', `
     ${conclusion}
     <ul>
-      <li>Jours retenus : ${jours} jours ouvrables</li>
+      ${infoTauxBrutNet(taux)}
+	  <li>Jours retenus : ${jours} jours ouvrables</li>
       <li>Maintien de salaire (${modeUnite}) : ${jours} j × (${num(heures)} h ÷ 6) × ${num(taux)} € = <strong>${euro(maintien)}</strong></li>
       <li>Règle du 10 % (${modeUnite}) : ${euro(total)} × 10 % = <strong>${euro(dixPourcent)}</strong></li>
       <li>Méthode la plus favorable : <strong>${methode}</strong></li>
@@ -4311,7 +4322,8 @@ function calcRegul(){
 
   const detail = `
     <ul>
-      <li>Heures mensualisées : ${num(heures)} h × ${num(semaines,0)} sem. ÷ 12 = ${num(heuresMensu)} h / mois</li>
+      ${infoTauxBrutNet(taux)}
+	  <li>Heures mensualisées : ${num(heures)} h × ${num(semaines,0)} sem. ÷ 12 = ${num(heuresMensu)} h / mois</li>
       <li>Heures payées : ${num(heuresMensu)} h × ${num(mois,0)} mois − ${num(deduites)} h déduites = <strong>${num(payees)} h</strong></li>
       <li>Heures réellement effectuées : <strong>${num(reelles)} h</strong></li>
     </ul>`;
@@ -4407,7 +4419,8 @@ function calcCMG(){
       💡 Après crédit d'impôt (50 %, max 1 750 €/an) : <strong>${euro(resteApresImpots)} / mois</strong> de coût réel pour les parents.
     </div>
     <ul>
-      <li>Salaire mensualisé de l'assmat : <strong>${euro(salaireNet)} net</strong> (env. ${euro(salaireBrut)} brut) pour ${num(heuresMois)} h/mois</li>
+      <li>Taux horaire simulé : <strong>${euro(tauxNet)} net/h</strong> · <strong>${euro(tauxBrut)} brut/h</strong></li>
+	  <li>Salaire mensualisé de l'assmat : <strong>${euro(salaireNet)} net</strong> (env. ${euro(salaireBrut)} brut) pour ${num(heuresMois)} h/mois</li>
       <li>Jours d'accueil estimés : <strong>${num(joursAn, 0)} jours / an</strong> (${joursSem} j × ${semainesAccueil} sem.), soit <strong>${euro(indemnitesAn)}</strong> d'indemnités/an → <strong>${euro(indemnitesMois)} / mois</strong></li>
       <li>Coût total mensuel (salaire net + indemnités lissées) : <strong>${euro(coutTotal)}</strong> (soit ${euro(coutHoraireReel)}/h)</li>
     </ul>
