@@ -1094,13 +1094,6 @@
           <div id="k-non-accueil-verif" style="margin-top:8px;font-size:.9rem"></div>
         </div>
 		
-		<div style="margin-top:10px">
-		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-			 <input type="checkbox" id="k-clPlanningVar" style="width:auto">
-			 <span>Lu et accepté par le parent (Art. 7 &amp; 8) : Clause « Planning variable sans jours fixes » (en cas de jour férié, l'employeur ne planifie que les jours restants de la semaine)</span>
-		   </label>
-		 </div>
-
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Article 8 — Jours fériés</h4>
           <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt8()">ℹ️ Explications &amp; cadre juridique (Art. 8)</button>
@@ -1122,10 +1115,15 @@
             <input type="number" id="k-majFeries" step="1" value="10">
           </div>
         </div>
-        <div style="margin-top:10px">
+		
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
             <input type="checkbox" id="k-clFerieSansCond" style="width:auto">
             <span>Clause facultative (Art. 8) : Suppression de la condition d'activité encadrant le jour férié (maintenu sans condition de présence veille/lendemain)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clPlanningVar" style="width:auto">
+            <span>Lu et accepté par le parent (Art. 8) : Planning variable sans jours fixes (en cas de jour férié, l'employeur ne planifie que les jours restants de la semaine)</span>
           </label>
         </div>
 
@@ -1160,11 +1158,11 @@
 		   </label>
 		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
 			 <input type="checkbox" id="k-clArriveeAntic" style="width:auto">
-			 <span>Clause facultative (Art. 10) : Arrivée anticipée de l'enfant (avec accord de l'assmat, décomptée au quart d'heure commencé comme les retards du soir)</span>
+			 <span>Lu et accepté par le parent (Art. 10) : Arrivées anticipées et départs tardifs (le temps court de l'arrivée réelle au départ réel, avec accord préalable de l'assmat)</span>
 		   </label>
 		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
 			 <input type="checkbox" id="k-clQuartHeure" style="width:auto">
-			 <span>Clause facultative (Art. 10) : Tout quart d'heure commencé (départ tardif) est dû</span>
+			 <span>Clause facultative (Art. 10) : Tout quart d'heure commencé (arrivée anticipée et départ tardif) est dû</span>
 		   </label>
 		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
 			 <input type="checkbox" id="k-clMajFerie" style="width:auto">
@@ -2653,10 +2651,9 @@ async function genererHtmlContrat(c){
     maj_pct: num(+(c.maj || 10)),
     taux_maj_brut: euro(tauxMajBrut),
     bloc_clauses_art10: (c.clLimitePlur ? clBox('Lu et accepté — Limites des dépassements, pluralité d\'employeurs et seuil du tiers (art. 96.3 & 96.4)', 'Le particulier employeur reconnaît que les dépassements ne peuvent franchir 48 h/sem. en moyenne sur 4 mois ni 2 250 h/an tous employeurs confondus, et que si les heures complémentaires excèdent le tiers du contrat pendant 16 semaines consécutives, les parties échangent sur l\'organisation du travail.') : '')
-	  + (c.clArriveeAntic ? clBox('Clause retenue — Arrivée anticipée de l\'enfant', 'Toute arrivée anticipée avant l\'heure prévue nécessite l\'accord de l\'assistant(e) maternel(le) et est décomptée par quart d\'heure entier, tout quart d\'heure commencé étant dû (selon les mêmes modalités que les départs tardifs).') : '')
-	  + (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé (départ tardif)', 'Tout quart d\'heure de dépassement entamé au départ tardif est dû.') : '')
-	  + (c.clMajFerie ? clBox('Clause retenue — Maintien des heures majorées', 'Les heures majorées prévues au contrat restent dues même en cas de semaine comportant un jour férié ou une absence du parent.') : ''),
-    entretien: c.entretien ? euro(+c.entretien) + ' / jour' : 'Barème légal en vigueur',
+      + (c.clArriveeAntic ? clBox('Lu et accepté — Arrivées anticipées et départs tardifs', 'Le temps d\'accueil court de l\'arrivée réelle au départ réel. Toute arrivée anticipée ou tout dépassement demandé nécessite l\'accord préalable de l\'assistant(e) maternel(le).') : '')
+      + (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé (arrivée anticipée et départ tardif)', 'Tout quart d\'heure entamé en cas d\'arrivée anticipée (avec accord) ou de départ tardif est dû.') : '')
+      + (c.clMajFerie ? clBox('Clause retenue — Maintien des heures majorées', 'Les heures majorées prévues au contrat restent dues même en cas de semaine comportant un jour férié ou une absence du parent.') : ''),
     bloc_repas_art12: repasOpt === '1'
       ? `<p><strong>Repas fournis par l'assistant(e) maternel(le) :</strong> base convenue : <strong>${c.repas ? euro(+c.repas) + '/jour' : '____ €'}</strong> (Petit-déj : ${fmtEur(c.repasPtDej)} | Déjeuner : ${fmtEur(c.repasDej)} | Goûter : ${fmtEur(c.repasGouter)} | Dîner : ${fmtEur(c.repasDiner)}).</p>`
       : (repasOpt === '2'
