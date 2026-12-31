@@ -463,13 +463,15 @@
 
 <!-- Fenêtre de lecture / impression d'une fiche dynamique -->
 <div class="modal-bg" id="modal-fiche">
-  <div class="modal-box large">
-    <button class="modal-close" onclick="g('modal-fiche').classList.remove('show')">✖</button>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-right:30px">
-      <h3 id="modal-fiche-titre" style="color:var(--primary)"></h3>
-      <button type="button" class="btn btn-sm" onclick="imprimerFicheModale()">🖨️ Imprimer / PDF</button>
+  <div class="modal-box large" style="display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:90vh">
+    <div style="flex-shrink:0;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 24px 12px;border-bottom:2px solid #f0eeff">
+      <h3 id="modal-fiche-titre" style="color:var(--primary);margin:0;flex:1;min-width:200px"></h3>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" class="btn btn-sm" onclick="imprimerFicheModale()">🖨️ Imprimer / PDF</button>
+        <button type="button" class="modal-close" style="position:static" onclick="g('modal-fiche').classList.remove('show')" title="Fermer">✖</button>
+      </div>
     </div>
-    <div id="modal-fiche-contenu" class="fiche-contenu" style="line-height:1.6"></div>
+    <div id="modal-fiche-contenu" class="fiche-contenu" style="flex:1;overflow-y:auto;padding:18px 28px 28px;line-height:1.6"></div>
   </div>
 </div>
 par celui-ci :
