@@ -1273,9 +1273,13 @@
             <span>Clause facultative (Art. 18) : Indemnité de rupture due dès le 1er jour (suppression de la condition des 9 mois)</span>
           </label>
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clRupture40e" style="width:auto">
-            <span>Clause facultative (Art. 18) : Indemnité de rupture majorée à 1/40e (au lieu de 1/80e)</span>
+            <input type="checkbox" id="k-clRupture40e" style="width:auto" onchange="majVisibiliteFormContrat()">
+            <span>Clause facultative (Art. 18) : Indemnité de rupture majorée (montant supérieur au 1/80e légal, à définir entre les parties)</span>
           </label>
+          <div id="k-rupture-maj-box" style="display:none;margin-left:24px;max-width:360px">
+            <label for="k-clRuptureMajTxt">Montant / fraction convenu(e)</label>
+            <input type="text" id="k-clRuptureMajTxt" placeholder="ex : 1/40e ou 1/50e des salaires bruts perçus">
+          </div>
 		  <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500">
             <input type="checkbox" id="k-clArt18Informe" style="width:auto;margin-top:4px">
             <span>Lu et informé par le parent (Art. 18) : Le particulier employeur déclare avoir été informé des règles relatives aux ruptures à l'initiative du parent employeur, aux ruptures à l'initiative de l'assistant(e) maternel(le), à la rupture pendant la période d'essai, au préavis, aux indemnités et sommes dues à la fin du contrat, aux documents remis à la fin du contrat, au reçu pour solde de tout compte, ainsi qu'à la déclaration de fin de contrat et au versement du dernier salaire</span>
@@ -1976,7 +1980,7 @@ const CHAMPS = [
   'essaiType', 'essai', 'fournituresType', 'fournituresAutre', 'entretienAdaptType', 'entretienAdaptPrecision', 'adaptation', 'adaptProlongTxt',
   'delaiPrevenance', 'depassementAccord', 'remplacementAccord', 'planning', 'semainesNonAccueil',
   'entretien', 'repasOption', 'repas', 'repasPtDej', 'repasDej', 'repasGouter', 'repasDiner', 'repasValJour', 'repasMixte',
-  'km', 'datePaiement', 'pajemploiPlus', 'premierMai', 'joursFeries', 'majFeries', 'modaliteCP', 'clForceMajeure', 'clForceMajeureJours', 'notes'
+  'km', 'datePaiement', 'pajemploiPlus', 'premierMai', 'joursFeries', 'majFeries', 'modaliteCP', 'clForceMajeure', 'clForceMajeureJours', 'clRuptureMajTxt', 'notes'
 ];
 const CHAMPS_CHK = [
   'repriseAnciennete', 'adaptProlong', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
@@ -2217,6 +2221,10 @@ function majVisibiliteFormContrat(){
   // Afficher le nombre de jours plafonné uniquement si "avec plafond" est choisi
   const fmVal = g('k-clForceMajeure')?.value;
   if (g('k-fm-plafond-box')) g('k-fm-plafond-box').style.display = (fmVal === 'avec_plafond') ? 'block' : 'none';
+  
+  // Afficher le montant majoré de rupture uniquement si la case est cochée
+  const ruptMaj = g('k-clRupture40e')?.checked;
+  if (g('k-rupture-maj-box')) g('k-rupture-maj-box').style.display = ruptMaj ? 'block' : 'none';
 }
 
 function ouvrirFormContrat(id){
@@ -2731,7 +2739,7 @@ async function genererHtmlContrat(c){
       ? clBox('Lu et informé — Droits et prise des congés payés (Art. 17)', 'Le particulier employeur déclare avoir été informé des dispositions conventionnelles et légales relatives : aux <strong>congés supplémentaires pour enfant à charge</strong> (art. 48.1.3.3), à la <strong>prise des congés et fixation des dates des cinq semaines</strong> avant le 1<sup>er</sup> mars (art. 48.1.1.3 et 102.1.1), au <strong>fractionnement du congé principal</strong> (art. 48.1.1.4) et au <strong>report des congés en cas d\'arrêt maladie ou d\'accident</strong> (C. trav. art. L. 3141-19-1).')
       : '',
 	texte_indemnite_rupture: (c.clRupture9m ? 'Due dès le 1er jour (condition des 9 mois supprimée par clause favorable)' : 'Due dès 9 mois d\'ancienneté')
-      + ' · Montant : <strong>' + (c.clRupture40e ? '1/40e (clause majorée)' : '1/80e') + '</strong> du total des salaires bruts perçus (exonéré de cotisations et d\'impôt).',
+      + ' · Montant : <strong>' + (c.clRupture40e ? (c.clRuptureMajTxt ? esc(c.clRuptureMajTxt) + ' (clause majorée)' : 'Montant majoré à définir (clause supérieure au 1/80e)') : '1/80e') + '</strong> du total des salaires bruts perçus (exonéré de cotisations et d\'impôt).',
     bloc_art18_informe: c.clArt18Informe
       ? clBox('Lu et informé — Rupture du contrat et fin de relation (Art. 18)', 'Le particulier employeur déclare avoir été informé des dispositions légales et conventionnelles relatives : aux <strong>ruptures à l\'initiative du parent employeur</strong>, aux <strong>ruptures à l\'initiative de l\'assistant(e) maternel(le)</strong>, à la <strong>rupture pendant la période d\'essai</strong>, au <strong>préavis</strong>, aux <strong>indemnités et sommes dues à la fin du contrat</strong>, aux <strong>documents remis à la fin du contrat</strong>, au <strong>reçu pour solde de tout compte</strong>, ainsi qu\'à la <strong>déclaration de fin de contrat et au versement du dernier salaire</strong>.')
       : '',
@@ -4405,12 +4413,48 @@ const EXPLICATIONS_CONTRAT = {
         <li><strong>Rémunération :</strong> comparaison 10 % vs maintien au 31 mai (le plus favorable). En 46 sem. ou moins, 3 modalités légales (le versement de 10 % chaque mois dès le 1<sup>er</sup> mois est interdit).</li>
       </ul>
       <h2>Article 18 — Rupture de contrat</h2>
-      <p><small>CCN art. 44.1.3, 62 à 69, 118 à 125 ; CASF art. L. 423-24 à L. 423-27.</small></p>
+      <p><small>Réf. CCN IDCC 3239 : art. 44.1.3, 48, 62 à 69, 97.1, 102.1.2, 111, 118, 119.1, 120 à 124 • CASF art. L. 421-6, L. 423-2 et L. 423-24 à L. 423-27 • Code du travail art. L. 3141-24 et L. 3141-28.</small></p>
+
+      <p style="margin-top:8px"><strong>1. Ruptures à l'initiative du parent employeur (art. 119.1 ; CASF art. L. 423-24) :</strong></p>
       <ul>
-        <li><strong>Préavis :</strong> 8 j calendaires (&lt; 3 mois), 15 j (3 mois à &lt; 1 an), 1 mois (1 an et +), hors essai et faute grave/lourde.</li>
-        <li><strong>Solde de tout compte (dans l'ordre) :</strong> 1. Dernier salaire · 2. Régularisation définitive (année incomplète) · 3. ICCP (10 % vs maintien) · 4. Indemnité de rupture (1/80<sup>e</sup> des salaires bruts dès 9 mois en cas de retrait d'enfant, exonérée de cotisations et d'impôt — sauf clause plus favorable 1<sup>er</sup> jour ou 1/40<sup>e</sup>).</li>
-        <li><strong>Documents &amp; Pajemploi :</strong> déclaration de fin de contrat Pajemploi entre le 25 et le 5, puis remise du dernier bulletin, certificat de travail, attestation France Travail et reçu pour solde de tout compte.</li>
-      </ul>`
+        <li><strong>Retrait de l'enfant :</strong> l'employeur qui décide de ne plus confier son enfant, quel qu'en soit le motif, notifie sa décision par LRAR ou par lettre remise en main propre contre décharge. La date de présentation fixe le point de départ du préavis. La décision n'a pas à être motivée, mais un motif discriminatoire ou illicite est prohibé.</li>
+        <li><strong>Faute grave ou faute lourde :</strong> le retrait est notifié dans les mêmes formes, mais la rupture prend effet à la date d'envoi de la notification, sans préavis.</li>
+        <li><strong>Indemnité de rupture :</strong> due en cas de retrait de l'enfant accueilli depuis au moins 9 mois (1/80<sup>e</sup> du total des salaires bruts perçus, hors indemnités d'entretien, de repas et de déplacement), exonérée de cotisations dans les limites légales. Non due en cas de faute grave/lourde, ni en cas de suspension, modification ou retrait de l'agrément.</li>
+      </ul>
+
+      <p style="margin-top:8px"><strong>2. Ruptures à l'initiative de l'assistant(e) maternel(le) (art. 119.2.1 et 63.2.1) :</strong></p>
+      <ul>
+        <li><strong>Démission :</strong> volonté sérieuse et non équivoque exprimée par écrit (LRAR ou remise contre décharge). La date de première présentation fixe le point de départ du préavis (le motif n'a pas à être indiqué). Aucune indemnité de rupture n'est due.</li>
+        <li><strong>Démission légitime (ARE) :</strong> n'ouvre droit à l'allocation chômage que dans les cas prévus par le règlement d'assurance chômage (mariage/PACS avec déménagement, suivi de conjoint, reprise d'études, création d'entreprise…), et lorsque les parents de l'enfant accueilli refusent de le faire vacciner (CSP art. L. 3111-2).</li>
+        <li><strong>Départ volontaire à la retraite (art. 63.2.2 et 121.2, annexe 4) :</strong> notification par écrit dès l'âge légal d'ouverture du droit à pension (sans avoir à justifier d'une pension à taux plein), avec indemnité conventionnelle versée par l'Ircem Prévoyance.</li>
+      </ul>
+
+      <p style="margin-top:8px"><strong>3. Rupture pendant la période d'essai (art. 44.1.3) :</strong></p>
+      <ul>
+        <li><strong>Procédure :</strong> rupture libre à tout moment par écrit (LRAR ou remise contre décharge), sans préavis conventionnel ni légal (la remise ou première présentation marque la fin définitive du contrat). Toute suspension pendant l'essai le prolonge d'autant.</li>
+        <li><strong>Sommes dues :</strong> aucune indemnité de rupture ni de préavis (sauf délai de prévenance optionnel prévu au contrat). Seuls sont dus : le salaire jusqu'au dernier jour travaillé, l'ICCP pour les congés acquis non pris, les indemnités afférentes aux jours travaillés, l'éventuelle indemnité de départ à la retraite et les documents de fin de contrat (art. 69).</li>
+      </ul>
+
+      <p style="margin-top:8px"><strong>4. Préavis (art. 64, 64.1 et 120) :</strong></p>
+      <ul>
+        <li><strong>Durée minimale :</strong> 8 jours calendaires (&lt; 3 mois d'ancienneté), 15 jours calendaires (3 mois à &lt; 1 an), 1 mois (au-delà d'1 an), appréciée à la date de première présentation ou de remise en main propre (hors essai, faute grave/lourde et retrait d'agrément).</li>
+        <li><strong>Exécution, suspension et prolongation :</strong> délai préfix, suspendu uniquement par un arrêt AT/MP, un congé maternité/adoption ou la prise de congés payés (sauf accord écrit des parties). Prolongation possible d'un commun accord écrit signé avant le terme.</li>
+        <li><strong>Dispense / Inexécution :</strong> si l'employeur dispense le salarié, il verse une indemnité compensatrice jusqu'à la fin prévue. Si l'inexécution est demandée et acceptée par l'employeur, le contrat s'arrête au dernier jour travaillé sans indemnité. En cas d'inexécution non autorisée par le salarié, une indemnité égale à la rémunération nette du préavis non exécuté est due à l'employeur.</li>
+      </ul>
+
+      <p style="margin-top:8px"><strong>5. Indemnités et sommes dues à la fin du contrat (art. 65 à 69 et 121 à 124) :</strong></p>
+      <ul>
+        <li><strong>a) Indemnité compensatrice de préavis :</strong> due si l'employeur impose l'inexécution du préavis (déduction art. 111 si mois incomplet). Non due en faute grave/lourde ou retrait d'agrément.</li>
+        <li><strong>b) Régularisation prévisionnelle et définitive (art. 124) :</strong> concerne uniquement l'accueil sur 46 semaines ou moins. Les régularisations prévisionnelles annuelles sont compensées et liquidées à la fin du contrat : le solde positif est versé au salarié, et un trop-perçu lui reste acquis sans retenue.</li>
+        <li><strong>c) Indemnité compensatrice de congés payés (ICCP) :</strong> due pour tous les congés acquis et non pris (comparaison 10 % / maintien de salaire, la plus favorable retenue ; jours de fractionnement inclus).</li>
+        <li><strong>d) Indemnité de rupture (art. 119.1 et 121.1) :</strong> 1/80<sup>e</sup> des salaires bruts dès 9 mois d'ancienneté en cas de retrait d'enfant (exonérée de cotisations et d'impôt).</li>
+      </ul>
+
+      <div class="exemple">
+        <strong class="titre">Clauses facultatives relatives à l'indemnité de rupture (art. 121.1) :</strong>
+        • <strong>Clause 1 — Condition des neuf mois :</strong> si retenue, l'indemnité est due dès le premier jour d'accueil (sinon la condition des 9 mois subsiste).<br>
+        • <strong>Clause 2 — Montant majoré :</strong> si retenue, l'indemnité est portée à un montant supérieur à celui de la convention collective (à définir entre les parties).
+      </div>`
   }
 };
 
