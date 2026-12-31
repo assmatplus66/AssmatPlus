@@ -1030,6 +1030,17 @@
           <summary>📅 Tableau détaillé de la période d'adaptation (Jour 1 à Jour 10)</summary>
           <div style="overflow-x:auto;margin-top:10px"><table class="adapt-form-table" id="k-adapt-table"></table></div>
         </details>
+		
+		<div style="margin-top:12px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+            <input type="checkbox" id="k-adaptProlong" style="width:auto" onchange="majVisibiliteFormContrat()">
+            <span>Période d'adaptation supérieure à 10 jours (prolongation dans la limite de 30 jours calendaires)</span>
+          </label>
+        </div>
+        <div id="k-adapt-prolong-box" style="margin-top:8px;display:none">
+          <label for="k-adaptProlongTxt">Précisions sur la prolongation au-delà de 10 jours</label>
+          <textarea id="k-adaptProlongTxt" placeholder="ex : Poursuite progressive du jour 11 au jour 15 selon planning convenu par écrit…"></textarea>
+        </div>
 
         <h4 style="margin:24px 0 12px">Articles 7 à 10 — Planning, jours fériés et rémunération</h4>
         <div class="grid">
@@ -1844,13 +1855,13 @@ const CHAMPS = [
   'employeur2', 'adresseEmployeur2', 'telephoneEmployeur2', 'emailEmployeur2',
   'assmat', 'agrement', 'dateAgrement', 'capacite' , 'assuranceRC', 'assuranceAuto',
   'adresseAssmat', 'cpAssmat', 'villeAssmat', 'telephoneAssmat', 'emailAssmat', 'typeLieu', 'lieuAccueil',
-  'essaiType', 'essai', 'fournituresType', 'fournituresAutre', 'entretienAdaptType', 'entretienAdaptPrecision', 'adaptation',
+  'essaiType', 'essai', 'fournituresType', 'fournituresAutre', 'entretienAdaptType', 'entretienAdaptPrecision', 'adaptation',  'adaptProlongTxt',
   'delaiPrevenance', 'depassementAccord', 'remplacementAccord', 'planning', 'semainesNonAccueil',
   'entretien', 'repasOption', 'repas', 'repasPtDej', 'repasDej', 'repasGouter', 'repasDiner', 'repasValJour', 'repasMixte',
   'km', 'datePaiement', 'pajemploiPlus', 'premierMai', 'joursFeries', 'majFeries', 'modaliteCP', 'notes'
 ];
 const CHAMPS_CHK = [
-  'repriseAnciennete', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
+  'repriseAnciennete', 'adaptProlong', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
   'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clForceMajeure', 'clRupture9m', 'clRupture40e'
 ];
 const g = id => document.getElementById(id);
@@ -2079,6 +2090,10 @@ function majVisibiliteFormContrat(){
   document.querySelectorAll('.repas-opt1').forEach(el => el.style.display = (opt === '1' || opt === '3') ? 'block' : 'none');
   document.querySelectorAll('.repas-opt2').forEach(el => el.style.display = (opt === '2' || opt === '3') ? 'block' : 'none');
   document.querySelectorAll('.repas-opt3').forEach(el => el.style.display = (opt === '3') ? 'block' : 'none');
+  
+  // Afficher le champ prolongation d'adaptation uniquement si la case est cochée
+  const adaptProlong = g('k-adaptProlong')?.checked;
+  if (g('k-adapt-prolong-box')) g('k-adapt-prolong-box').style.display = adaptProlong ? 'block' : 'none';
 }
 
 function ouvrirFormContrat(id){
@@ -2506,7 +2521,10 @@ async function genererHtmlContrat(c){
       : `<p><strong>Accueil retenu : Année incomplète (${esc(c.semaines)} semaines programmées)</strong> — les semaines d'absence programmées sont déduites de la mensualisation et les congés payés s'ajoutent en sus (calculés au 31 mai).</p>`,
     adaptation: c.adaptation ? esc(c.adaptation).replace(/\n/g, '<br>') : 'Selon tableau ci-dessous.',
     lignes_adaptation: lignesAdapt,
-    texte_entretien_adapt: (c.entretienAdaptType === 'legal')
+    bloc_adapt_prolongation: c.adaptProlong
+      ? `<p><strong>Prolongation au-delà de 10 jours :</strong> Au-delà des 10 jours inscrits au planning, l'adaptation peut se poursuivre dans la limite de 30 jours calendaires, selon le même principe progressif ou par accord écrit entre les parties, avec les mêmes règles d'entretien et de repas.${c.adaptProlongTxt ? '<br><em>Modalités convenues :</em> ' + esc(c.adaptProlongTxt).replace(/\n/g, '<br>') : ''}</p>`
+      : '',
+	texte_entretien_adapt: (c.entretienAdaptType === 'legal')
       ? `Minimum conventionnel proratisé (sans pouvoir être inférieur à 2,65 €/jour) ${c.entretienAdaptPrecision ? '— ' + esc(c.entretienAdaptPrecision) : ''}`
       : `Conditions prévues au contrat dès le 1er jour ${c.entretienAdaptPrecision ? '— ' + esc(c.entretienAdaptPrecision) : ''}`,
     texte_periode_essai: c.essaiType === 'aucune'
