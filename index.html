@@ -880,8 +880,9 @@
       </div>
 
       <div class="result show" id="r-cmg"></div>
-	  
-	  <!-- 7. DEVIS PRÉVISIONNEL (ASSMAT UNIQUEMENT) -->
+    </div>
+
+    <!-- 7. DEVIS PRÉVISIONNEL (ASSMAT UNIQUEMENT) -->
     <div class="panel assmat-only" id="devis">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px">
         <h3 style="margin:0">📄 Devis prévisionnel d'accueil (à remettre en fin d'entretien)</h3>
@@ -2586,129 +2587,6 @@ function utiliserContrat(id, defiler = true){
   if (g('cmg-taux'))       g('cmg-taux').value = Math.min(8, Math.max(2.8, tauxNetContrat(c))).toFixed(2);
   calcCMG();
   
-  /* ---------- 7. Devis prévisionnel (Assmat uniquement) ---------- */
-function majDevis(){
-  if (!g('dev-apercu')) return;
-  const vTxt = id => (g(id)?.value || '').trim();
-  const vNum = id => parseFloat(g(id)?.value) || 0;
-
-  const parent    = vTxt('dev-parent') || '________________________';
-  const enfant    = vTxt('dev-enfant') || '________________________';
-  const debutStr  = vTxt('dev-debut') ? new Date(vTxt('dev-debut') + 'T00:00:00').toLocaleDateString('fr-FR') : 'À définir';
-  const validite  = vNum('dev-validite') || 30;
-  const type      = g('dev-type')?.value || 'complete';
-  const estComp   = (type === 'complete');
-  const sem       = estComp ? 52 : Math.min(46, Math.max(1, vNum('dev-semaines') || 42));
-  const semAcc    = estComp ? 47 : sem;
-  const hSem      = vNum('dev-heures');
-  const jSem      = vNum('dev-jours') || 4;
-
-  const tauxNet   = vNum('dev-taux-net');
-  const tauxBrutM = vNum('dev-taux-brut');
-  const tauxBrut  = tauxBrutM > 0 ? tauxBrutM : (tauxNet / COEFF_NET);
-
-  const hMensu    = hSem * sem / 12;
-  const salNet    = tauxNet * hMensu;
-  const salBrut   = tauxBrut * hMensu;
-  const hPaj      = Math.ceil(hMensu);
-  const jPaj      = Math.ceil(jSem * sem / 12);
-
-  // Indemnités prévisionnelles (calculées sur les semaines d'accueil effectif, ramenées au mois)
-  const jAn       = jSem * semAcc;
-  const entJour   = vNum('dev-ent');
-  const entMois   = (entJour * jAn) / 12;
-
-  const repOpt    = g('dev-repas-opt')?.value || 'assmat';
-  const repJour   = (repOpt === 'parents') ? 0 : vNum('dev-repas');
-  const repMois   = (repJour * jAn) / 12;
-
-  const totalMoisNet = salNet + entMois + repMois;
-  const notes     = vTxt('dev-notes');
-
-  const p = profilAssmat || {};
-  const adrAss = [p.adresseAssmat, p.cpAssmat, p.villeAssmat].filter(Boolean).join(' ');
-  const aujourdhui = new Date().toLocaleDateString('fr-FR');
-
-  const libRepas = repOpt === 'parents'
-    ? 'Fournis par les parents (0,00 € à verser)'
-    : `${euro(repJour)} / jour × ${num(jAn, 0)} j/an ÷ 12`;
-
-  g('dev-apercu').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2c5e5b;padding-bottom:10px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-      <div>
-        <h3 style="margin:0;text-align:left;color:#c86446;font-size:1.4rem">DEVIS PRÉVISIONNEL D'ACCUEIL</h3>
-        <div style="font-size:.86rem;color:#2c5e5b;font-weight:600">Estimation mensuelle — Convention collective IDCC 3239</div>
-      </div>
-      <img src="logo.jpg" alt="Assmat +" style="height:48px;width:auto;object-fit:contain" onerror="this.style.display='none'">
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px">
-      <div style="background:#f8f9fa;border:1px solid #dfe6e9;border-radius:8px;padding:10px 14px;font-size:.86rem">
-        <strong style="color:#2c5e5b">Assistant(e) maternel(le) agréé(e)</strong><br>
-        ${p.assmat ? `<strong>${esc(p.assmat)}</strong><br>` : '<strong>________________________</strong><br>'}
-        ${adrAss ? esc(adrAss) + '<br>' : ''}
-        ${p.telephoneAssmat ? 'Tél. : ' + esc(p.telephoneAssmat) + '<br>' : ''}
-        ${p.agrement ? 'Agrément : ' + esc(p.agrement) : ''}
-      </div>
-      <div style="background:#f8f9fa;border:1px solid #dfe6e9;border-radius:8px;padding:10px 14px;font-size:.86rem">
-        <strong style="color:#2c5e5b">Parents employeurs &amp; Enfant</strong><br>
-        Famille / Parent(s) : <strong>${esc(parent)}</strong><br>
-        Enfant : <strong>${esc(enfant)}</strong><br>
-        Accueil envisagé dès le : <strong>${debutStr}</strong><br>
-        Devis établi le ${aujourdhui} (valable ${validite} jours)
-      </div>
-    </div>
-
-    <table>
-      <tr><th style="width:45%">Bases d'accueil retenues</th><th>Détail</th></tr>
-      <tr><td>Type de contrat</td><td>${estComp ? 'Année complète (52 semaines : 47 sem. d\'accueil + 5 sem. CP)' : `Année incomplète (${sem} semaines programmées / an)`}</td></tr>
-      <tr><td>Volume hebdomadaire</td><td><strong>${num(hSem)} heures / semaine</strong> sur <strong>${jSem} jours / semaine</strong></td></tr>
-      <tr><td>Taux horaire convenu</td><td><strong>${euro(tauxNet)} net / heure</strong> (soit env. ${euro(tauxBrut)} brut / heure)</td></tr>
-      <tr><td>Déclaration Pajemploi estimée</td><td>${hPaj} heures normales / mois · ${jPaj} jours d'activité / mois</td></tr>
-    </table>
-
-    <table>
-      <tr><th>Éléments prévisionnels</th><th>Mode de calcul</th><th style="width:22%;text-align:right">Montant mensuel</th></tr>
-      <tr>
-        <td><strong>1. Salaire mensuel de base (mensualisation)</strong></td>
-        <td>${num(hSem)} h × ${sem} sem. ÷ 12 = ${num(hMensu)} h/mois × ${euro(tauxNet)} net</td>
-        <td style="text-align:right"><strong>${euro(salNet)} net</strong><br><small style="color:#636e72">(${euro(salBrut)} brut)</small></td>
-      </tr>
-      <tr>
-        <td><strong>2. Indemnités d'entretien (moyenne mensuelle)</strong></td>
-        <td>${euro(entJour)} / jour × ${num(jAn, 0)} j/an ÷ 12<br><small style="color:#636e72">(Payées au réel selon les jours de présence effective)</small></td>
-        <td style="text-align:right"><strong>${euro(entMois)}</strong></td>
-      </tr>
-      <tr>
-        <td><strong>3. Indemnités de repas (moyenne mensuelle)</strong></td>
-        <td>${libRepas}<br><small style="color:#636e72">(Payées au réel selon les repas fournis)</small></td>
-        <td style="text-align:right"><strong>${euro(repMois)}</strong></td>
-      </tr>
-      <tr style="background:#f0faf6;font-weight:700;font-size:1rem">
-        <td colspan="2">TOTAL MENSUEL PRÉVISIONNEL MOYEN (à la charge avant aides CAF / impôts)</td>
-        <td style="text-align:right;color:#1b4d3e">${euro(totalMoisNet)}</td>
-      </tr>
-    </table>
-
-    ${notes ? `<p style="font-size:.86rem"><strong>Précisions :</strong> ${esc(notes)}</p>` : ''}
-
-    <div class="encadre-info" style="font-size:.82rem">
-      ${!estComp ? '<strong>Congés payés (année incomplète) :</strong> l\'indemnité de congés payés est calculée au 31 mai et s\'ajoute au salaire mensuel (selon la modalité prévue au contrat : en juin, lors du congé principal ou au fur et à mesure de la prise).<br>' : ''}
-      <strong>À noter :</strong> ce devis est une estimation indicative avant aides de la CAF (<strong>CMG</strong>) et <strong>crédit d'impôt de 50 %</strong>. Les indemnités d'entretien et de repas ne sont dues que les jours de présence réelle de l'enfant. Ce document ne vaut pas contrat de travail.
-    </div>
-  `;
-}
-
-function imprimerDevisPDF(){
-  majDevis();
-  g('print-simu').innerHTML = `<div class="contrat-doc">${g('dev-apercu').innerHTML}</div>`;
-  document.body.classList.add('print-simu');
-  window.onafterprint = () => document.body.classList.remove('print-simu');
-  window.print();
-}
-
-majDevis();
-
   contratActif = id;
   localStorage.setItem('contratActif', id);
   g('bandeau-actif').innerHTML = `
@@ -5046,6 +4924,130 @@ function calcCMG(){
 }
 
 calcCMG();
+
+/* ---------- 7. Devis prévisionnel (Assmat uniquement) ---------- */
+function majDevis(){
+  if (!g('dev-apercu')) return;
+  const vTxt = id => (g(id)?.value || '').trim();
+  const vNum = id => parseFloat(g(id)?.value) || 0;
+
+  const parent    = vTxt('dev-parent') || '________________________';
+  const enfant    = vTxt('dev-enfant') || '________________________';
+  const debutStr  = vTxt('dev-debut') ? new Date(vTxt('dev-debut') + 'T00:00:00').toLocaleDateString('fr-FR') : 'À définir';
+  const validite  = vNum('dev-validite') || 30;
+  const type      = g('dev-type')?.value || 'complete';
+  const estComp   = (type === 'complete');
+  const sem       = estComp ? 52 : Math.min(46, Math.max(1, vNum('dev-semaines') || 42));
+  const semAcc    = estComp ? 47 : sem;
+  const hSem      = vNum('dev-heures');
+  const jSem      = vNum('dev-jours') || 4;
+
+  const tauxNet   = vNum('dev-taux-net');
+  const tauxBrutM = vNum('dev-taux-brut');
+  const tauxBrut  = tauxBrutM > 0 ? tauxBrutM : (tauxNet / COEFF_NET);
+
+  const hMensu    = hSem * sem / 12;
+  const salNet    = tauxNet * hMensu;
+  const salBrut   = tauxBrut * hMensu;
+  const hPaj      = Math.ceil(hMensu);
+  const jPaj      = Math.ceil(jSem * sem / 12);
+
+  // Indemnités prévisionnelles (calculées sur les semaines d'accueil effectif, ramenées au mois)
+  const jAn       = jSem * semAcc;
+  const entJour   = vNum('dev-ent');
+  const entMois   = (entJour * jAn) / 12;
+
+  const repOpt    = g('dev-repas-opt')?.value || 'assmat';
+  const repJour   = (repOpt === 'parents') ? 0 : vNum('dev-repas');
+  const repMois   = (repJour * jAn) / 12;
+
+  const totalMoisNet = salNet + entMois + repMois;
+  const notes     = vTxt('dev-notes');
+
+  const p = profilAssmat || {};
+  const adrAss = [p.adresseAssmat, p.cpAssmat, p.villeAssmat].filter(Boolean).join(' ');
+  const aujourdhui = new Date().toLocaleDateString('fr-FR');
+
+  const libRepas = repOpt === 'parents'
+    ? 'Fournis par les parents (0,00 € à verser)'
+    : `${euro(repJour)} / jour × ${num(jAn, 0)} j/an ÷ 12`;
+
+  g('dev-apercu').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2c5e5b;padding-bottom:10px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div>
+        <h3 style="margin:0;text-align:left;color:#c86446;font-size:1.4rem">DEVIS PRÉVISIONNEL D'ACCUEIL</h3>
+        <div style="font-size:.86rem;color:#2c5e5b;font-weight:600">Estimation mensuelle — Convention collective IDCC 3239</div>
+      </div>
+      <img src="logo.jpg" alt="Assmat +" style="height:48px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px">
+      <div style="background:#f8f9fa;border:1px solid #dfe6e9;border-radius:8px;padding:10px 14px;font-size:.86rem">
+        <strong style="color:#2c5e5b">Assistant(e) maternel(le) agréé(e)</strong><br>
+        ${p.assmat ? `<strong>${esc(p.assmat)}</strong><br>` : '<strong>________________________</strong><br>'}
+        ${adrAss ? esc(adrAss) + '<br>' : ''}
+        ${p.telephoneAssmat ? 'Tél. : ' + esc(p.telephoneAssmat) + '<br>' : ''}
+        ${p.agrement ? 'Agrément : ' + esc(p.agrement) : ''}
+      </div>
+      <div style="background:#f8f9fa;border:1px solid #dfe6e9;border-radius:8px;padding:10px 14px;font-size:.86rem">
+        <strong style="color:#2c5e5b">Parents employeurs &amp; Enfant</strong><br>
+        Famille / Parent(s) : <strong>${esc(parent)}</strong><br>
+        Enfant : <strong>${esc(enfant)}</strong><br>
+        Accueil envisagé dès le : <strong>${debutStr}</strong><br>
+        Devis établi le ${aujourdhui} (valable ${validite} jours)
+      </div>
+    </div>
+
+    <table>
+      <tr><th style="width:45%">Bases d'accueil retenues</th><th>Détail</th></tr>
+      <tr><td>Type de contrat</td><td>${estComp ? 'Année complète (52 semaines : 47 sem. d\'accueil + 5 sem. CP)' : `Année incomplète (${sem} semaines programmées / an)`}</td></tr>
+      <tr><td>Volume hebdomadaire</td><td><strong>${num(hSem)} heures / semaine</strong> sur <strong>${jSem} jours / semaine</strong></td></tr>
+      <tr><td>Taux horaire convenu</td><td><strong>${euro(tauxNet)} net / heure</strong> (soit env. ${euro(tauxBrut)} brut / heure)</td></tr>
+      <tr><td>Déclaration Pajemploi estimée</td><td>${hPaj} heures normales / mois · ${jPaj} jours d'activité / mois</td></tr>
+    </table>
+
+    <table>
+      <tr><th>Éléments prévisionnels</th><th>Mode de calcul</th><th style="width:22%;text-align:right">Montant mensuel</th></tr>
+      <tr>
+        <td><strong>1. Salaire mensuel de base (mensualisation)</strong></td>
+        <td>${num(hSem)} h × ${sem} sem. ÷ 12 = ${num(hMensu)} h/mois × ${euro(tauxNet)} net</td>
+        <td style="text-align:right"><strong>${euro(salNet)} net</strong><br><small style="color:#636e72">(${euro(salBrut)} brut)</small></td>
+      </tr>
+      <tr>
+        <td><strong>2. Indemnités d'entretien (moyenne mensuelle)</strong></td>
+        <td>${euro(entJour)} / jour × ${num(jAn, 0)} j/an ÷ 12<br><small style="color:#636e72">(Payées au réel selon les jours de présence effective)</small></td>
+        <td style="text-align:right"><strong>${euro(entMois)}</strong></td>
+      </tr>
+      <tr>
+        <td><strong>3. Indemnités de repas (moyenne mensuelle)</strong></td>
+        <td>${libRepas}<br><small style="color:#636e72">(Payées au réel selon les repas fournis)</small></td>
+        <td style="text-align:right"><strong>${euro(repMois)}</strong></td>
+      </tr>
+      <tr style="background:#f0faf6;font-weight:700;font-size:1rem">
+        <td colspan="2">TOTAL MENSUEL PRÉVISIONNEL MOYEN (à la charge avant aides CAF / impôts)</td>
+        <td style="text-align:right;color:#1b4d3e">${euro(totalMoisNet)}</td>
+      </tr>
+    </table>
+
+    ${notes ? `<p style="font-size:.86rem"><strong>Précisions :</strong> ${esc(notes)}</p>` : ''}
+
+    <div class="encadre-info" style="font-size:.82rem">
+      ${!estComp ? '<strong>Congés payés (année incomplète) :</strong> l\'indemnité de congés payés est calculée au 31 mai et s\'ajoute au salaire mensuel (selon la modalité prévue au contrat : en juin, lors du congé principal ou au fur et à mesure de la prise).<br>' : ''}
+      <strong>À noter :</strong> ce devis est une estimation indicative avant aides de la CAF (<strong>CMG</strong>) et <strong>crédit d'impôt de 50 %</strong>. Les indemnités d'entretien et de repas ne sont dues que les jours de présence réelle de l'enfant. Ce document ne vaut pas contrat de travail.
+    </div>
+  `;
+}
+
+function imprimerDevisPDF(){
+  majDevis();
+  g('print-simu').innerHTML = `<div class="contrat-doc">${g('dev-apercu').innerHTML}</div>`;
+  document.body.classList.add('print-simu');
+  window.onafterprint = () => document.body.classList.remove('print-simu');
+  window.print();
+}
+
+majDevis();
+
 
 /* ---------- Gestion des droits d'affichage ---------- */
 function setMode(mode){
