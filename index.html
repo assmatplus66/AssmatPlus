@@ -3137,7 +3137,6 @@ async function sauverMoisA7(){
     cpPrisSurN,
     cpSolde: Math.max(0, cpAcquis - cpPrisSurN1),
     regul,
-    regul,
     entDef: g('a7-ent-def') ? g('a7-ent-def').value : undefined,
     repDef: g('a7-rep-def') ? g('a7-rep-def').value : undefined,
     lignes: lignesSauve
@@ -5046,9 +5045,6 @@ function imprimerDevisPDF(){
   window.print();
 }
 
-majDevis();
-
-
 /* ---------- Gestion des droits d'affichage ---------- */
 function setMode(mode){
   const premium = (mode === 'abonnee');
@@ -5325,6 +5321,7 @@ async function chargerContratsSupabase(){
     }
   }
   afficherContrats();
+  majDevis();
 }
 
 /* Charger la session au démarrage */
