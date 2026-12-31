@@ -1977,7 +1977,7 @@ const CHAMPS = [
 const CHAMPS_CHK = [
   'repriseAnciennete', 'adaptProlong', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
   'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clRupture9m', 'clRupture40e',
-  'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic', 'clArt16Informe', 'clEnfantMaladeAssmat'
+  'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic', 'clArt16Informe', 'clEnfantMaladeAssmat', 'clArt17Informe'
 ];
 const g = id => document.getElementById(id);
 let contratActif = null;
@@ -2696,7 +2696,8 @@ async function genererHtmlContrat(c){
       + (c.clArriveeAntic ? clBox('Lu et accepté — Arrivées anticipées et départs tardifs', 'Le temps d\'accueil court de l\'arrivée réelle au départ réel. Toute arrivée anticipée ou tout dépassement demandé nécessite l\'accord préalable de l\'assistant(e) maternel(le).') : '')
       + (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé (arrivée anticipée et départ tardif)', 'Tout quart d\'heure entamé en cas d\'arrivée anticipée (avec accord) ou de départ tardif est dû.') : '')
       + (c.clMajFerie ? clBox('Clause retenue — Maintien des heures majorées', 'Les heures majorées prévues au contrat restent dues même en cas de semaine comportant un jour férié ou une absence du parent.') : ''),
-    bloc_repas_art12: repasOpt === '1'
+    entretien: c.entretien ? euro(+c.entretien) + ' / jour' : 'Barème légal en vigueur',
+	bloc_repas_art12: repasOpt === '1'
       ? `<p><strong>Repas fournis par l'assistant(e) maternel(le) :</strong> base convenue : <strong>${c.repas ? euro(+c.repas) + '/jour' : '____ €'}</strong> (Petit-déj : ${fmtEur(c.repasPtDej)} | Déjeuner : ${fmtEur(c.repasDej)} | Goûter : ${fmtEur(c.repasGouter)} | Dîner : ${fmtEur(c.repasDiner)}).</p>`
       : (repasOpt === '2'
           ? `<p><strong>Repas fournis par le(s) particulier(s) employeur(s) :</strong> valeur fiscale évaluée pour Pajemploi : <strong>${fmtEur(c.repasValJour)} / jour</strong>.</p>`
