@@ -1259,6 +1259,14 @@
             <div class="hint" style="color:var(--primary)">💡 Conseil : le paiement <strong>à chaque prise</strong> est souvent plus avantageux et évite de grosses sommes d'un coup pour les parents.</div>
           </div>
         </div>
+		
+		<div style="margin-bottom:14px">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clArt17Informe" style="width:auto;margin-top:4px">
+            <span>Lu et informé par le parent (Art. 17) : Le particulier employeur déclare avoir été informé des règles relatives aux congés supplémentaires pour enfant à charge, à la prise des congés et dates des cinq semaines, au fractionnement du congé principal et au report des congés en cas d'arrêt maladie ou d'accident</span>
+          </label>
+        </div>
+		
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
             <input type="checkbox" id="k-clRupture9m" style="width:auto">
@@ -2714,7 +2722,10 @@ async function genererHtmlContrat(c){
 	texte_modalite_cp_art17: estComplete
       ? `<em>En 52 semaines :</em> versés au moment de la prise (complément éventuel du 10 % versé en juin).`
       : `<em>En 46 semaines ou moins :</em> versés en plus selon la modalité retenue au contrat : <strong>${esc(c.modaliteCP || 'À préciser')}</strong>.`,
-    texte_indemnite_rupture: (c.clRupture9m ? 'Due dès le 1er jour (condition des 9 mois supprimée par clause favorable)' : 'Due dès 9 mois d\'ancienneté')
+    bloc_art17_informe: c.clArt17Informe
+      ? clBox('Lu et informé — Droits et prise des congés payés (Art. 17)', 'Le particulier employeur déclare avoir été informé des dispositions conventionnelles et légales relatives : aux <strong>congés supplémentaires pour enfant à charge</strong> (art. 48.1.3.3), à la <strong>prise des congés et fixation des dates des cinq semaines</strong> avant le 1<sup>er</sup> mars (art. 48.1.1.3 et 102.1.1), au <strong>fractionnement du congé principal</strong> (art. 48.1.1.4) et au <strong>report des congés en cas d\'arrêt maladie ou d\'accident</strong> (C. trav. art. L. 3141-19-1).')
+      : '',
+	texte_indemnite_rupture: (c.clRupture9m ? 'Due dès le 1er jour (condition des 9 mois supprimée par clause favorable)' : 'Due dès 9 mois d\'ancienneté')
       + ' · Montant : <strong>' + (c.clRupture40e ? '1/40e (clause majorée)' : '1/80e') + '</strong> du total des salaires bruts perçus (exonéré de cotisations et d\'impôt).',
     bloc_notes_particulieres: c.notes ? `<h4>Dispositions particulières</h4><p>${esc(c.notes).replace(/\n/g, '<br>')}</p>` : ''
   };
