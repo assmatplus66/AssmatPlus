@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Préparation d'entretien – Assmat +</title>
+<style>
+  :root{--teal:#2c5e5b;--terra:#c86446;--bg:#f8f7ff;--text:#2d3436;--muted:#636e72}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.48;font-size:.88rem;padding:24px 14px}
+  .page{max-width:860px;margin:auto;background:#fff;padding:32px 36px;border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,.07)}
+  .actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #dfe6e9;flex-wrap:wrap;gap:10px}
+  .btn{background:#6c5ce7;color:#fff;border:none;padding:9px 18px;border-radius:999px;font-weight:600;cursor:pointer;font-size:.92rem}
+  .btn:hover{background:#5243c2}
+
+  .doc-header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--teal);padding-bottom:10px;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+  .doc-header h1{font-size:1.45rem;color:var(--terra);margin:2px 0}
+  .doc-header .kicker{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .doc-header img{height:50px;width:auto;object-fit:contain}
+
+  .art-bloc{page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;break-after:avoid;margin:20px 0 8px}
+  .badge{display:inline-block;background:var(--terra);color:#fff;font-weight:700;font-size:.78rem;padding:3px 13px;border-radius:999px;vertical-align:middle;margin-right:8px}
+  .art-title{display:inline;color:var(--teal);font-size:1.05rem;font-weight:800;text-transform:uppercase;vertical-align:middle}
+  .sub{color:var(--teal);font-weight:700;font-size:.92rem;margin:10px 0 4px;page-break-after:avoid;break-after:avoid}
+  p{margin-bottom:6px}
+  ul{margin:4px 0 8px 20px}
+  li{margin-bottom:3px}
+
+  .box{background:#f8f9fa;border:1px solid #cfd8dc;border-radius:8px;padding:10px 14px;margin:8px 0 12px;page-break-inside:avoid;break-inside:avoid}
+  .why{background:#fdf6f3;border-left:4px solid var(--terra);border-radius:6px;padding:8px 12px;margin:6px 0 10px;font-size:.85rem;page-break-inside:avoid;break-inside:avoid}
+  .why strong{color:var(--terra)}
+  .ligne{border-bottom:1px dotted #b2bec3;display:inline-block;min-width:220px;height:14px}
+
+  table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:.82rem;page-break-inside:avoid;break-inside:avoid}
+  th{background:var(--teal);color:#fff;padding:5px 8px;text-align:left;font-weight:600}
+  td{border:1px solid #cfd8dc;padding:5px 8px;vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafa}
+  .saut{height:16px;border-top:1px dashed #dfe6e9;margin:18px 0}
+
+  @media print{
+    @page{
+      size:A4 portrait;
+      margin:13mm 13mm 17mm 13mm;
+      @bottom-left{content:"Assmat + — Préparation d'entretien (CCN IDCC 3239)";font-size:8pt;color:#636e72}
+      @bottom-right{content:"Page " counter(page) " / " counter(pages);font-size:8pt;color:#636e72}
+    }
+    body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .page{box-shadow:none;padding:0;max-width:100%}
+    .no-print{display:none !important}
+    .saut{page-break-before:always;break-before:page;border:none;height:0;margin:0}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="actions no-print">
+    <strong style="color:#6c5ce7">Assmat + — Document de préparation d'entretien</strong>
+    <button class="btn" onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF (A4)</button>
+  </div>
+
+  <div class="doc-header">
+    <div>
+      <div class="kicker">Préparation d'entretien · CCN IDCC 3239</div>
+      <h1>POINTS À ABORDER AVEC LES PARENTS</h1>
+      <div style="font-size:.82rem;color:var(--muted)">Document de travail — les accords recueillis seront reportés au contrat de travail</div>
+    </div>
+    <img src="logo.jpg" alt="Assmat +" onerror="this.style.display='none'">
+  </div>
+
+  <!-- ART 1 -->
+  <div class="art-bloc"><span class="badge">ARTICLE 1</span><h2 class="art-title">— Identification des parties et de l'enfant</h2></div>
+  <div class="box">
+    <div class="sub" style="margin-top:0">Employeur désigné</div>
+    <p><small>Le particulier employeur est un seul parent (la mère, le père ou le représentant légal désigné par le juge) : c'est celui qui déclare et rémunère.</small></p>
+    <p>Prénom et nom du parent employeur : <span class="ligne"></span> · Tél. : <span class="ligne" style="min-width:130px"></span><br>
+    Adresse postale : <span class="ligne" style="min-width:320px"></span><br>
+    Courriel : <span class="ligne" style="min-width:210px"></span> · N° Pajemploi / Urssaf (si connu) : <span class="ligne" style="min-width:120px"></span></p>
+
+    <div class="sub">Enfant désigné &amp; embauche</div>
+    <p><small>Un contrat distinct est établi par enfant accueilli. Si un contrat est en cours pour un aîné sans coupure, l'ancienneté est reprise (hors autres droits acquis comme les CP).</small></p>
+    <p style="margin-bottom:0">Prénom et nom de l'enfant : <span class="ligne" style="min-width:200px"></span> · Date de naissance : ___/___/_____<br>
+    Date d'embauche souhaitée : ___/___/_____ · Contrat en cours pour un aîné : [ ☐ Oui ☐ Non ] · [ ☐ ] Reprise d'ancienneté à prévoir</p>
+  </div>
+
+  <!-- ART 3 -->
+  <div class="art-bloc"><span class="badge">ARTICLE 3</span><h2 class="art-title">— Mode et lieu d'accueil</h2></div>
+  <div class="box">
+    <p><strong>Lieu d'accueil retenu :</strong> [ ☐ Domicile de l'assistant(e) maternel(le) ] &nbsp; [ ☐ Maison d'assistants maternels (MAM) ]</p>
+    <div class="sub">Délégation d'accueil en maison d'assistants maternels (le cas échéant)</div>
+    <p><small>Chaque parent peut autoriser la délégation à d'autres assistants maternels de la MAM et retirer son accord à tout moment (CASF art. L. 424-2 à L. 424-4).</small></p>
+    <p style="margin-bottom:0">Délégataire 1 (Prénom, nom, agrément, capacité) : <span class="ligne" style="min-width:290px"></span><br>
+    Délégataire 2 (Prénom, nom, agrément, capacité) : <span class="ligne" style="min-width:290px"></span><br>
+    Délégataire 3 (Prénom, nom, agrément, capacité) : <span class="ligne" style="min-width:290px"></span></p>
+  </div>
+
+  <!-- ART 4 -->
+  <div class="art-bloc"><span class="badge">ARTICLE 4</span><h2 class="art-title">— Principe de la mensualisation et type d'accueil</h2></div>
+  <p>Échange oral sur les 5 semaines de congés payés annuels (été / hiver) et les semaines éventuelles de non-accueil des parents :</p>
+  <div class="box">
+    <p><strong>Type d'accueil retenu :</strong> [ ☐ Accueil sur 52 semaines (congés en commun) ] &nbsp; [ ☐ Accueil sur 46 semaines ou moins (<strong>____</strong> sem. programmées) ]</p>
+    <p><strong>Habitudes de pose des 5 semaines communes :</strong> Été : <span class="ligne" style="min-width:160px"></span> · Hiver : <span class="ligne" style="min-width:160px"></span></p>
+    <p style="margin-bottom:0"><strong>Si année incomplète :</strong> Semaines en décalé parents : ____ sem. · Semaines assmat : ____ sem. · Délai de confirmation des dates : ________ (2 mois min. par défaut)</p>
+  </div>
+
+  <!-- ART 5 & 6 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 5</span><h2 class="art-title">— Période d'adaptation (max. 30 jours calendaires)</h2></div>
+  <table>
+    <tr><th>Jour</th><th>Date</th><th>Horaires prévus</th><th>Total h</th><th>Modalité</th></tr>
+    <tr><td>Jour 1</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 2</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 3</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 4</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 5</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jours 6 à 10</td><td>__/__ au __/__</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+  </table>
+  <p>[ ☐ ] <strong>Prolongation au-delà de 10 jours</strong> (dans la limite de 30 jours calendaires) : <span class="ligne" style="min-width:260px"></span><br>
+  <strong>Indemnité d'entretien pendant l'adaptation :</strong> [ ☐ Option A — Minimum conventionnel proratisé (min. 2,65 €/j) ] &nbsp; [ ☐ Option B — Forfait contractuel dès le 1er jour : _____ €/j ]</p>
+
+  <div class="art-bloc"><span class="badge">ARTICLE 6</span><h2 class="art-title">— Période d'essai (facultative, non renouvelable)</h2></div>
+  <div class="box">
+    <p>Instauration d'une période d'essai : [ ☐ Oui ☐ Non ] · Date de début : ___/___/_____<br>
+    <strong>Durée :</strong> [ ☐ 1 à 3 j/sem : max. 3 mois ] · [ ☐ 4 j/sem et + : max. 2 mois ] · [ ☐ Fratrie : max. 30 j ] · [ ☐ Durée plus courte : ________ ]<br>
+    <strong>Délai de prévenance optionnel en cas de rupture :</strong> [ ☐ Aucun délai ] [ ☐ 24 h ] [ ☐ 48 h ] [ ☐ 2 sem. ] [ ☐ 1 mois ]</p>
+  </div>
+
+  <!-- ART 7 -->
+  <div class="art-bloc"><span class="badge">ARTICLE 7</span><h2 class="art-title">— Durée, planning et repos hebdomadaire</h2></div>
+  <p><strong>Mode d'organisation :</strong> [ ☐ A. Horaires fixes ] &nbsp; [ ☐ B. Planning variable (délai remise : ___ j / modif. : ___ j) ] &nbsp; [ ☐ C. Volume garanti : ___ h/sem (☐ jours fixes / ☐ sans jour fixe) ]</p>
+  <table>
+    <tr><th>Jour</th><th>Arrivée – Départ</th><th>Total h</th><th>Jour</th><th>Arrivée – Départ</th><th>Total h</th></tr>
+    <tr><td>Lundi</td><td>___h___ à ___h___</td><td>___h</td><td>Jeudi</td><td>___h___ à ___h___</td><td>___h</td></tr>
+    <tr><td>Mardi</td><td>___h___ à ___h___</td><td>___h</td><td>Vendredi</td><td>___h___ à ___h___</td><td>___h</td></tr>
+    <tr><td>Mercredi</td><td>___h___ à ___h___</td><td>___h</td><td>Samedi</td><td>___h___ à ___h___</td><td>___h</td></tr>
+    <tr style="background:#eef7f4;font-weight:700"><td colspan="5">Total hebdomadaire retenu (durée conventionnelle : 45 h, max. 48 h en moyenne sur 4 mois) :</td><td>_____ h/sem</td></tr>
+  </table>
+  <p><strong>Jour de repos hebdomadaire :</strong> Dimanche (ou ________) · Travail exceptionnel : [ ☐ Majoration 25 % ☐ Repos majoré 25 % ☐ Non prévu ]</p>
+
+  <!-- ART 8 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 8</span><h2 class="art-title">— Jours fériés</h2></div>
+  <p><strong>1<sup>er</sup> mai :</strong> [ ☐ Chômé (maintenu) ] &nbsp; [ ☐ Travaillé (majoré à 100 %) ] · <em>Journée de solidarité : non applicable.</em><br>
+  <strong>Jours fériés ordinaires :</strong> [ ☐ Tous chômés ] &nbsp; [ ☐ Travaillés (préciser) : <span class="ligne" style="min-width:190px"></span> — Majoration : ____ % (min. 10 %) ]</p>
+  <div class="why">
+    <strong>Clause facultative — Suppression de la condition d'activité veille/lendemain :</strong> [ ☐ Retenue ] [ ☐ Non retenue ]<br>
+    <em>Pourquoi la retenir :</em> le jour férié chômé étant déjà compris dans la mensualisation, cette clause évite toute vérification complexe si le salarié est absent la veille ou le lendemain, sans aucun surcoût pour l'employeur.
+  </div>
+  <p>[ ☐ ] <strong>Lu et accepté (planning variable sans jour fixe, art. 98.1.2) :</strong> en semaine avec férié, l'employeur ne planifie que les jours restants de la semaine.</p>
+
+  <!-- ART 9 & 10 -->
+  <div class="art-bloc"><span class="badge">ARTICLES 9 &amp; 10</span><h2 class="art-title">— Taux horaire, mensualisation et heures en plus</h2></div>
+  <div class="box">
+    <p><strong>Taux horaire :</strong> _____ € net indicatif (soit _____ € brut) · <strong>Heures/sem :</strong> ____ h · <strong>Semaines/an :</strong> ____<br>
+    <strong>Mensualisation estimée :</strong> _______ € net / mois (_______ € brut / mois) · <em>Pajemploi : ___ h normales / ___ jours d'activité</em><br>
+    [ ☐ ] <strong>Clause (Art. 9) :</strong> Réexamen du taux horaire à chaque date anniversaire <em>(installe un rendez-vous annuel serein sans gêne)</em>.<br>
+    [ ☐ ] <strong>Lu et accepté (Art. 9 — année incomplète) :</strong> Principe de la régularisation annuelle prévisionnelle et définitive en fin de contrat.</p>
+  </div>
+  <div class="box">
+    <p><strong>Majoration au-delà de 45 h/sem :</strong> ____ % (min. 10 %) · <strong>Heures complémentaires (jusqu'à 45 h) :</strong> taux normal (ou ____ %)<br>
+    [ ☐ ] <strong>Lu et accepté (Art. 10) :</strong> Limites d'ordre public (48 h/sem. en moyenne sur 4 mois, 2 250 h/an tous employeurs) &amp; seuil du tiers (16 sem.).<br>
+    [ ☐ ] <strong>Lu et accepté (Art. 10) :</strong> Arrivées anticipées (avec accord) et départs tardifs (le temps court de l'arrivée réelle au départ réel).<br>
+    [ ☐ ] <strong>Clause (Art. 10) :</strong> Tout quart d'heure commencé (arrivée anticipée et départ tardif) est dû.<br>
+    [ ☐ ] <strong>Clause (Art. 10 — contrats &gt; 45 h) :</strong> Maintien des heures majorées en cas de jour férié ou absence du parent.</p>
+  </div>
+
+  <!-- ART 11 à 14 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLES 11 à 14</span><h2 class="art-title">— Indemnités, repas, déplacements et paiement</h2></div>
+  <div class="box">
+    <p><strong>Entretien (Art. 11) :</strong> [ ☐ Minimum légal en vigueur (min. 2,65 €/j) ] &nbsp; [ ☐ Forfait supérieur : ____ €/j ] · [ ☐ Réexamen anniversaire ]<br>
+    <strong>Repas (Art. 12) :</strong> [ ☐ Fournis par l'assmat ] &nbsp; [ ☐ Fournis par les parents (valeur fiscale : ____ €/j) ] &nbsp; [ ☐ Mixte ]<br>
+    <em>Si fournis par l'assmat :</em> Collation : ___ € · Déjeuner : ___ € · Goûter : ___ € · Dîner : ___ € · [ ☐ Réexamen anniversaire ]<br>
+    <strong>Déplacements (Art. 13) :</strong> [ ☐ Non concerné ] &nbsp; [ ☐ Concerné : ____ €/km (entre barème admin. et fiscal) ]<br>
+    <strong>Paiement (Art. 14) :</strong> Le ___ de chaque mois · [ ☐ Virement ] [ ☐ Chèque ] [ ☑ <strong>Pajemploi+ (recommandé : aucun reste à avancer)</strong> ]</p>
+  </div>
+
+  <!-- ART 15 & 16 -->
+  <div class="art-bloc"><span class="badge">ARTICLES 15 &amp; 16</span><h2 class="art-title">— Absences maladie (enfant &amp; salarié), formation et SPSTN</h2></div>
+  <div class="why">
+    <strong>Art. 15 — Clause 1 : Refus d'accueil pour maladie/éviction avec maintien :</strong> [ ☐ Retenue ] [ ☐ Non retenue ]<br>
+    <em>Pourquoi la retenir :</em> protège la santé des enfants accueillis en posant des critères clairs sans pénaliser le salaire le jour même.<br><br>
+    <strong>Art. 15 — Clause 2 : Renonciation à la déduction des 5 jours maladie enfant :</strong> [ ☐ Retenue ] [ ☐ Non retenue ]<br>
+    <em>Pourquoi la retenir :</em> évite les calculs complexes sur les courtes maladies de l'enfant et permet de le garder au chaud sereinement.
+  </div>
+  <div class="why">
+    <strong>Art. 16 — Clause : Enfant malade de l'assistant(e) maternel(le) (3 j/an ou 5 j si &lt; 1 an / 3 enf.) :</strong> [ ☐ Maintien 100 % ] [ ☐ Sans maintien ]<br>
+    <em>Pourquoi la retenir :</em> ces jours ne sont pas accueillis ; maintenir le salaire évite à votre assmat de devoir choisir entre son enfant et sa paie.<br><br>
+    <strong>Art. 16 — Clause : Force majeure / crise sanitaire :</strong> [ ☐ Retenue avec plafond : ___ j/épisode ] [ ☐ Sans plafond ] [ ☐ Non retenue ]<br>
+    <em>Pourquoi la retenir :</em> en cas de fermeture imposée par les autorités, personne n'est responsable et le salaire reste sécurisé.
+  </div>
+  <p>[ ☐ ] <strong>Lu et informé (Art. 16) :</strong> Absences de l'assmat (événements familiaux maintenus), formation continue (Ipéria) et visites médicales SPSTN/APNI (défrayées par l'APNI, sans maintien de salaire par l'employeur).</p>
+
+  <!-- ART 17 & 18 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLES 17 &amp; 18</span><h2 class="art-title">— Congés payés et rupture de contrat</h2></div>
+  <div class="box">
+    <p><strong>Congés payés (Art. 17) :</strong> [ ☐ ] <em>Le parent a été informé :</em> acquisition 2,5 j/mois (max. 30 j), +2 j/enfant à charge &lt; 15 ans, fixation des dates avant le 1<sup>er</sup> mars, fractionnement, report si arrêt maladie, décompte 6 j/sem. (5 j si férié chômé).<br>
+    <strong>Paiement en 46 sem. ou moins :</strong> [ ☐ En 1 fois en juin ] &nbsp; [ ☐ Lors du congé principal ] &nbsp; [ ☑ <strong>Au fur et à mesure de la prise (lisse le budget)</strong> ]</p>
+  </div>
+  <div class="box">
+    <p><strong>Rupture de contrat (Art. 18) :</strong> [ ☐ ] <em>Le parent a été informé :</em> modes de rupture (retrait, démission, essai), préavis (8 j &lt; 3 mois · 15 j de 3 mois à &lt; 1 an · 1 mois ≥ 1 an), solde de tout compte (salaire, régul., ICCP, indemnité 1/80<sup>e</sup>), documents de fin de contrat, reçu pour solde et déclaration Pajemploi.<br>
+    <strong>Clauses facultatives d'indemnité de rupture :</strong><br>
+    • Clause 1 (suppression de la condition des 9 mois — due dès le 1<sup>er</sup> jour) : [ ☐ Retenue ] [ ☐ Non retenue ]<br>
+    • Clause 2 (montant majoré supérieur au 1/80<sup>e</sup> légal) : [ ☐ Retenue : <span class="ligne" style="min-width:160px"></span> ] [ ☐ Non retenue ]</p>
+  </div>
+
+  <!-- CLÔTURE -->
+  <div class="art-bloc"><span class="badge">CLÔTURE</span><h2 class="art-title">— Suites à donner après l'entretien</h2></div>
+  <div class="box" style="background:#f0faf6;border-color:#55efc4">
+    <p>[ ☐ ] Projet d'accueil remis aux parents &nbsp;·&nbsp; [ ☐ ] Simulation CMG / Reste à charge réalisée sur Assmat +<br>
+    [ ☐ ] <strong>Engagement réciproque</strong> proposé pour réserver la place (si embauche différée) : oui / non<br>
+    Date de l'entretien : ___/___/_____ &nbsp;·&nbsp; Délai de réponse convenu : <strong>____ jours</strong> (jusqu'au ___/___/_____)</p>
+  </div>
+</div>
+</body>
+</html>
