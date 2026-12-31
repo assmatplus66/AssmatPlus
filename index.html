@@ -472,6 +472,21 @@
     <div id="modal-fiche-contenu" class="fiche-contenu" style="line-height:1.6"></div>
   </div>
 </div>
+par celui-ci :
+
+<!-- Fenêtre de lecture / impression d'une fiche dynamique -->
+<div class="modal-bg" id="modal-fiche">
+  <div class="modal-box large" style="padding-top:0">
+    <div style="position:sticky;top:0;background:#fff;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0 12px;margin-bottom:16px;border-bottom:2px solid #f0eeff">
+      <h3 id="modal-fiche-titre" style="color:var(--primary);margin:0;flex:1;min-width:200px"></h3>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button type="button" class="btn btn-sm" onclick="imprimerFicheModale()">🖨️ Imprimer / PDF</button>
+        <button type="button" class="modal-close" style="position:static" onclick="g('modal-fiche').classList.remove('show')" title="Fermer">✖</button>
+      </div>
+    </div>
+    <div id="modal-fiche-contenu" class="fiche-contenu" style="line-height:1.6"></div>
+  </div>
+</div>
 
 <!-- Fenêtre discrète d'invitation à laisser un avis avant départ -->
 <div class="modal-bg" id="modal-exit-avis">
