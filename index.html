@@ -937,11 +937,14 @@ par celui-ci :
       </div>
 	  
 	  <!-- Formulaire d'ajout / modification -->
-      <div class="form-contrat" id="form-contrat">
+            <div class="form-contrat" id="form-contrat">
         <h3 id="form-titre" style="margin-bottom:16px">Nouveau contrat</h3>
         <input type="hidden" id="k-id">
 
-        <h4 style="margin-bottom:12px">Article 1 — Enfant, employeur(s) et assistant(e) maternel(le)</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <h4 style="margin:0">Article 1 — Enfant, employeur(s) et assistant(e) maternel(le)</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art1')">ℹ️ Explications (Art. 1)</button>
+        </div>
         <div class="grid">
           <div><label for="k-prenom">Prénom de l'enfant *</label><input type="text" id="k-prenom" placeholder="ex : Léa"></div>
           <div><label for="k-nomEnfant">Nom de famille de l'enfant</label><input type="text" id="k-nomEnfant" placeholder="ex : Martin"></div>
@@ -983,7 +986,10 @@ par celui-ci :
           </div>
         </details>
 
-        <h4 style="margin:24px 0 12px">Articles 2 à 4 — Date d'effet, lieu d'accueil et mensualisation</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Articles 2 à 4 — Date d'effet, lieu d'accueil et mensualisation</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art2_4')">ℹ️ Explications (Art. 2 à 4)</button>
+        </div>
         <div class="grid">
           <div><label for="k-debut">Date d'effet du contrat (embauche)</label><input type="date" id="k-debut"></div>
           <div><label for="k-premierJour">Premier jour d'accueil effectif</label><input type="date" id="k-premierJour"></div>
@@ -1017,7 +1023,10 @@ par celui-ci :
           <div><label for="k-repriseDuree">Durée d'ancienneté reprise (si cochée)</label><input type="text" id="k-repriseDuree" placeholder="ex : 2 ans et 3 mois"></div>
         </div>
 
-        <h4 style="margin:24px 0 12px">Articles 5 &amp; 6 — Adaptation et période d'essai</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Articles 5 &amp; 6 — Adaptation et période d'essai</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art5_6')">ℹ️ Explications (Art. 5 &amp; 6)</button>
+        </div>
         <div class="grid">
           <div>
             <label for="k-essaiType">Période d'essai</label>
@@ -1045,8 +1054,7 @@ par celui-ci :
           <summary>📅 Tableau détaillé de la période d'adaptation (Jour 1 à Jour 10)</summary>
           <div style="overflow-x:auto;margin-top:10px"><table class="adapt-form-table" id="k-adapt-table"></table></div>
         </details>
-		
-		<div style="margin-top:12px">
+        <div style="margin-top:12px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
             <input type="checkbox" id="k-adaptProlong" style="width:auto" onchange="majVisibiliteFormContrat()">
             <span>Période d'adaptation supérieure à 10 jours (prolongation dans la limite de 30 jours calendaires)</span>
@@ -1057,7 +1065,10 @@ par celui-ci :
           <textarea id="k-adaptProlongTxt" placeholder="ex : Poursuite progressive du jour 11 au jour 15 selon planning convenu par écrit…"></textarea>
         </div>
 
-        <h4 style="margin:24px 0 12px">Article 7 — Planning et organisation de l'accueil</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Article 7 — Planning et organisation de l'accueil</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art7')">ℹ️ Explications (Art. 7)</button>
+        </div>
         <div class="grid">
           <div><label for="k-delaiPrevenance">Délai de prévenance (modif. planning)</label><input type="text" id="k-delaiPrevenance" placeholder="ex : 15 jours"></div>
           <div>
@@ -1124,7 +1135,10 @@ par celui-ci :
           </label>
         </div>
 
-        <h4 style="margin:24px 0 12px">Articles 9 &amp; 10 — Taux horaire, mensualisation et heures en plus</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Articles 9 &amp; 10 — Taux horaire, mensualisation et heures en plus</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art9_10')">ℹ️ Explications (Art. 9 &amp; 10)</button>
+        </div>
         <div class="grid">
           <div>
             <label for="k-tauxNet">Taux horaire net (€) *</label>
@@ -1151,7 +1165,10 @@ par celui-ci :
           </label>
         </div>
 
-        <h4 style="margin:24px 0 12px">Articles 11 à 14 — Indemnités, repas et paiement</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Articles 11 à 14 — Indemnités, repas et paiement</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art11_14')">ℹ️ Explications (Art. 11 à 14)</button>
+        </div>
         <div class="grid">
           <div><label for="k-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="k-entretien" step="0.01" placeholder="ex : 3.80"></div>
           <div>
@@ -1181,7 +1198,10 @@ par celui-ci :
           </div>
         </div>
 
-        <h4 style="margin:24px 0 12px">Articles 15 &amp; 16 — Absences maladie de l'enfant et du salarié</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Articles 15 &amp; 16 — Absences maladie de l'enfant et du salarié</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art15_16')">ℹ️ Explications (Art. 15 &amp; 16)</button>
+        </div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
             <input type="checkbox" id="k-clRefusMaladie" style="width:auto">
@@ -1197,7 +1217,10 @@ par celui-ci :
           </label>
         </div>
 
-        <h4 style="margin:24px 0 12px">Articles 17 &amp; 18 — Congés payés et rupture de contrat</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Articles 17 &amp; 18 — Congés payés et rupture de contrat</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art17_18')">ℹ️ Explications (Art. 17 &amp; 18)</button>
+        </div>
         <div class="grid" style="margin-bottom:12px">
           <div>
             <label for="k-modaliteCP">Paiement des CP (année incomplète — Art. 17)</label>
@@ -4158,6 +4181,155 @@ function majEngagementReciproque(){
       <div><strong>LE FUTUR(E) SALARIÉ(E)</strong><br>Prénom et nom : ${ch(vTxt('eng-ass-nom'))}<br><br>Signature :</div>
     </div>
   `;
+}
+
+const EXPLICATIONS_CONTRAT = {
+  art1: {
+    titre: "Article 1 — Identification des parties, enfant et agrément",
+    html: `
+      <div class="intro"><strong>Mentions obligatoires du contrat écrit :</strong><br>
+      <small>CCN art. 41.1, 90.1 et 91.3 ; CASF art. D. 423-5 et R. 421-1.</small><br>
+      Un contrat écrit distinct est obligatoire pour <strong>chaque enfant accueilli</strong>, y compris au sein d'une même fratrie, et doit être signé au plus tard le jour de l'embauche.</div>
+      <h2>1. Particulier employeur et assistant(e) maternel(le)</h2>
+      <ul>
+        <li><strong>Particulier employeur :</strong> le parent qui emploie et déclare le salarié auprès de Pajemploi (avec son numéro Pajemploi / URSSAF).</li>
+        <li><strong>Assistant(e) maternel(le) :</strong> nom d'usage/naissance, coordonnées, numéro de Sécurité sociale, référence d'agrément et attestation d'assurance Responsabilité Civile Professionnelle (à remettre chaque année).</li>
+      </ul>
+      <h2>2. Agrément et capacité d'accueil</h2>
+      <p>L'agrément est délivré par le Président du Conseil Départemental. La capacité d'accueil autorisée correspond au nombre d'enfants accueillis simultanément (hors dérogation). Toute modification, suspension ou retrait d'agrément doit être communiqué sans délai à l'employeur.</p>`
+  },
+  art2_4: {
+    titre: "Articles 2 à 4 — Date d'effet, lieu d'accueil et mensualisation",
+    html: `
+      <h2>Article 2 — Nature du contrat et reprise d'ancienneté</h2>
+      <p><small>CCN art. 41.1 et 90.1 ; CASF art. D. 423-5, 6° et 8°.</small></p>
+      <p>Lorsque l'assistant(e) maternel(le) accueille un nouvel enfant d'une famille dont il/elle accueille déjà (ou vient d'accueillir) un autre enfant <strong>sans aucune coupure</strong>, le nouveau contrat reprend l'ancienneté acquise au titre du plus ancien. <em>Attention : la reprise ne porte que sur l'ancienneté, et non sur les autres droits acquis comme les congés payés.</em></p>
+      <h2>Article 3 — Lieu d'accueil et délégation en MAM</h2>
+      <p><small>CCN art. 90.1 ; CASF art. L. 421-3 et L. 424-1 à L. 424-7.</small></p>
+      <p>L'accueil a lieu au domicile du salarié ou en Maison d'Assistants Maternels (MAM). Toute modification du lieu d'accueil nécessite un <strong>avenant écrit</strong> préalable. En MAM, la délégation d'accueil suppose l'accord écrit des parents (Annexe 5), révocable à tout moment, sans rémunération supplémentaire et dans le respect de la capacité d'agrément du délégataire.</p>
+      <h2>Article 4 — Principe de la mensualisation</h2>
+      <p><small>CCN art. 97.1, 108.1, 109.1 et 109.2.</small></p>
+      <ul>
+        <li><strong>Accueil sur 52 semaines (année complète) :</strong> 47 semaines de travail effectif + 5 semaines de congés annuels prises en commun. Les 5 semaines de CP sont comprises dans la mensualisation : <em>Heures/sem × 52 ÷ 12 × taux horaire</em>.</li>
+        <li><strong>Accueil sur 46 semaines ou moins (année incomplète) :</strong> on déduit des 52 semaines les 5 semaines de congés + les semaines d'absence programmées des parents. Formule : <em>Heures/sem × semaines programmées ÷ 12 × taux horaire</em>. Les congés payés s'ajoutent en plus (calculés au 31 mai).</li>
+      </ul>`
+  },
+  art5_6: {
+    titre: "Articles 5 & 6 — Période d'adaptation et période d'essai",
+    html: `
+      <h2>Article 5 — Période d'adaptation</h2>
+      <p><small>CCN art. 94, 95 et 111.</small></p>
+      <p>Elle permet d'introduire l'enfant en douceur, est comprise dans l'éventuelle période d'essai, débute dès la date d'effet et ne peut dépasser <strong>30 jours calendaires</strong>.</p>
+      <ul>
+        <li><strong>Indemnité d'entretien pendant l'adaptation :</strong> soit au minimum conventionnel proratisé (min. 2,65 €/jour, repère 0,44 €/h soit 3,96 € pour 9 h au 1<sup>er</sup> déc. 2026), soit au montant contractuel dès le 1<sup>er</sup> jour.</li>
+        <li><strong>Déduction sur le 1<sup>er</sup> mois :</strong> les heures prévues au contrat mais non effectuées pendant l'adaptation sont déduites selon la formule dite « Cour de cassation » (art. 111 CCN).</li>
+      </ul>
+      <h2>Article 6 — Période d'essai</h2>
+      <p><small>CCN art. 95 ; CASF art. L. 423-1 et L. 423-2.</small></p>
+      <p>La période d'essai est <strong>facultative</strong> et <strong>non renouvelable</strong>. Durées maximales :</p>
+      <ul>
+        <li><strong>3 mois</strong> si accueil prévu sur 1, 2 ou 3 jours calendaires par semaine.</li>
+        <li><strong>2 mois</strong> si accueil prévu sur 4 jours calendaires ou plus par semaine.</li>
+        <li><strong>30 jours calendaires</strong> en cas d'accueil d'une fratrie (enfant déjà accueilli dans la famille).</li>
+      </ul>
+      <div class="exemple"><strong>Rupture &amp; suspension :</strong> durant l'essai, chaque partie peut rompre librement par écrit sans indemnité (un délai de prévenance optionnel peut être prévu au contrat). Toute suspension (maladie, accident) prolonge l'essai d'autant. La protection liée à la grossesse s'applique dès le début du contrat.</div>`
+  },
+  art7: {
+    titre: "Article 7 — Durée, planning et organisation de l'accueil",
+    html: `
+      <div class="intro"><strong>Durées légales et conventionnelles :</strong><br>
+      <small>CCN art. 90.1, 96 à 100 ; CASF art. L. 423-21 et L. 423-22.</small><br>
+      La durée hebdomadaire conventionnelle est de <strong>45 heures</strong>. La durée maximale est de <strong>48 heures en moyenne sur 4 mois</strong>, dans la limite de <strong>2 250 heures par an</strong> (avec accord écrit du salarié pour le calcul sur 12 mois).</div>
+      <h2>Remise du planning et délai de prévenance</h2>
+      <ul>
+        <li>En planning variable, l'employeur remet un planning écrit dans le délai convenu. Passé ce délai, les horaires de la période précédente continuent de s'appliquer.</li>
+        <li>En accueil sur 46 semaines ou moins, si les semaines non travaillées ne sont pas connues à la signature, elles doivent être communiquées par écrit au moins <strong>2 mois à l'avance</strong>.</li>
+      </ul>
+      <h2>Décompte des heures et repos hebdomadaire</h2>
+      <ul>
+        <li><strong>Décompte :</strong> l'accueil est décompté de l'heure prévue (ou arrivée plus tôt) à l'heure prévue (ou départ plus tard). Un retard du parent prolonge le temps d'accueil et se décompte au réel. Les absences non prévues décidées par le parent restent rémunérées.</li>
+        <li><strong>Repos hebdomadaire :</strong> 35 heures consécutives minimum (24 h + 11 h), commun à tous les employeurs (en principe le dimanche). Le travail exceptionnel ce jour nécessite un accord écrit et une majoration de 25 % (ou repos rémunéré majoré de 25 %).</li>
+      </ul>`
+  },
+  art9_10: {
+    titre: "Articles 9 & 10 — Taux horaire, mensualisation et heures en plus",
+    html: `
+      <h2>Article 9 — Taux horaire, Pajemploi et régularisation</h2>
+      <p><small>CCN art. 97, 107, 108.1, 109.1, 109.2 et 124.</small></p>
+      <ul>
+        <li><strong>Arrondis Pajemploi :</strong> sur Pajemploi, les heures normales et les jours d'activité mensualisés sont arrondis à l'entier le plus proche (ex : 138,5 h → 139 h ; 17,33 j → 18 j).</li>
+        <li><strong>Clause de réexamen :</strong> permet de faire un point à chaque date anniversaire (et obligatoirement en cas de baisse du volume horaire par avenant).</li>
+        <li><strong>Régularisation (46 semaines ou moins) :</strong> comparaison annuelle prévisionnelle écrite à la date anniversaire (sans paiement immédiat) et liquidation définitive en fin de contrat (un trop-perçu reste acquis au salarié).</li>
+      </ul>
+      <h2>Article 10 — Heures complémentaires et majorées</h2>
+      <p><small>CCN art. 96.1 à 96.4, 99, 108.1 et 110.1.</small></p>
+      <ul>
+        <li><strong>Heures complémentaires (jusqu'à 45 h/sem.) :</strong> payées au taux horaire normal. Si elles dépassent le tiers du contrat pendant <strong>16 semaines consécutives</strong> (ou de façon répétée), un avenant doit être envisagé.</li>
+        <li><strong>Heures majorées (à partir de la 46<sup>e</sup> heure) :</strong> majoration minimale de <strong>10 %</strong>. Pour les contrats de plus de 45 h, la mensualisation est calée sur 45 h au taux normal et les heures majorées s'ajoutent chaque mois au réel.</li>
+        <li><strong>Exonération :</strong> les heures complémentaires/majorées bénéficient d'une réduction de cotisations salariales et d'une exonération d'impôt dans les limites légales.</li>
+      </ul>`
+  },
+  art11_14: {
+    titre: "Articles 11 à 14 — Indemnités, repas, déplacements et paiement",
+    html: `
+      <h2>Article 11 — Indemnité d'entretien</h2>
+      <p><small>CCN art. 114.1 ; CASF art. D. 423-7 et L. 423-18.</small></p>
+      <p>Due uniquement par jour de <strong>présence effective</strong> (jamais en absence ni pendant les CP). Minimum légal : 90 % du minimum garanti pour 9 h (repère 3,96 € au 1<sup>er</sup> déc. 2026 soit 0,44 €/h), proratisé, sans jamais descendre sous <strong>2,65 €/jour</strong>. Elle est exclue de l'assiette des CP.</p>
+      <h2>Article 12 — Indemnité de repas</h2>
+      <p><small>CCN art. 114.2 ; CASF art. D. 423-8 ; CGI art. 82.</small></p>
+      <p>Si l'assmat fournit les repas, l'indemnité est fixée repas par repas (non soumise à cotisations, due uniquement si repas fourni). Si les parents fournissent les repas, leur valeur évaluée au contrat constitue un <strong>avantage en nature imposable</strong> (hors lait maternel). L'eau est comprise dans l'entretien.</p>
+      <h2>Article 13 — Indemnité kilométrique</h2>
+      <p><small>CCN art. 57 et 113.</small></p>
+      <p>Due uniquement pour les déplacements demandés par l'employeur avec le véhicule du salarié. Comprise entre le barème administratif minimum (ex : 0,33 €/km pour 5 CV) et le barème fiscal (ex : 0,636 €/km), majorée de 20 % si véhicule 100 % électrique. Répartie au prorata du nombre d'enfants transportés simultanément.</p>
+      <h2>Article 14 — Paiement et Pajemploi+</h2>
+      <p><small>CCN art. 56.1 et 112 ; C. trav. art. L. 3242-1.</small></p>
+      <p>Salaire versé chaque mois à terme échu. Le relevé mensuel est remis avant la déclaration Pajemploi (entre le 25 et le 5). <strong>Pajemploi+</strong> est vivement recommandé (prélèvement du reste à charge et versement direct du net au salarié par l'Urssaf).</p>`
+  },
+  art15_16: {
+    titre: "Articles 15 & 16 — Absences maladie de l'enfant et du salarié",
+    html: `
+      <h2>Article 15 — Absences maladie de l'enfant</h2>
+      <p><small>CCN art. 105 et 111 ; CASF art. L. 423-20 ; HCSP avis 28/09/2012.</small></p>
+      <ul>
+        <li>Les absences non prévues de l'enfant sont rémunérées, sauf certificat médical (ou hospitalisation) permettant de déduire jusqu'à <strong>5 jours par an</strong> (courtes absences) et jusqu'à <strong>14 jours calendaires consécutifs</strong> (au-delà : reprise du paiement ou rupture).</li>
+        <li><strong>Clause 1 (Refus d'accueil) :</strong> comble le vide juridique en autorisant le refus d'accueil en cas de fièvre mal tolérée, vomissements/diarrhées répétés ou maladie contagieuse HCSP, avec maintien du salaire par l'employeur (hors indemnités).</li>
+        <li><strong>Clause 2 (Renonciation aux 5 jours) :</strong> permet de maintenir le salaire même pendant les 5 jours d'absence maladie avec certificat.</li>
+      </ul>
+      <h2>Article 16 — Absences de l'assistant(e) maternel(le)</h2>
+      <p><small>CCN art. 43, 48-1-3-1, 48-2-1, 49, 102.2, 104 et 111.</small></p>
+      <ul>
+        <li>Toute absence doit être justifiée dans les 48 h. Les absences sans maintien (maladie, convenance personnelle, enfant malade 3 j/an ou 5 j si &lt; 1 an) sont déduites selon la formule de la Cour de cassation (art. 111).</li>
+        <li><strong>Congés pour événements familiaux (sans ancienneté, en jours ouvrables) :</strong> 4 j mariage/PACS salarié · 1 j mariage enfant · 3 j naissance/adoption · 12 j (ou 14 j + 8 j deuil) décès enfant · 5 j annonce handicap/maladie grave enfant · 3 j décès conjoint/parents/frère/sœur · 1 j grand-parent/petit-enfant.</li>
+        <li><strong>Formation &amp; santé au travail :</strong> maintien de salaire pendant les formations sur temps de travail et visites SPSTN/APNI.</li>
+      </ul>`
+  },
+  art17_18: {
+    titre: "Articles 17 & 18 — Congés payés et rupture de contrat",
+    html: `
+      <h2>Article 17 — Congés payés</h2>
+      <p><small>CCN art. 48.1.1.1 à 48.1.1.5, 48.1.3.3, 102.1.1 et 102.1.2.</small></p>
+      <ul>
+        <li><strong>Acquisition :</strong> du 1<sup>er</sup> juin au 31 mai, 2,5 j ouvrables/mois (ou par 4 semaines / 24 jours travaillés), max. 30 j, arrondi à l'entier supérieur. +2 j par enfant à charge &lt; 15 ans (dans la limite de 30 j).</li>
+        <li><strong>Fixation &amp; fractionnement :</strong> dates fixées au plus tard le 1<sup>er</sup> mars (4 semaines été dont 12 j continus + 1 semaine hiver). Si une partie du congé principal (hors 5<sup>e</sup> semaine) est prise entre le 1<sup>er</sup> nov. et le 30 avril : +1 j (3–5 j) ou +2 j (6 j et +), sans renonciation possible.</li>
+        <li><strong>Report &amp; décompte :</strong> report jusqu'à 15 mois si arrêt maladie pendant les CP. Décompte à 6 j/semaine (5 j si férié chômé).</li>
+        <li><strong>Rémunération :</strong> comparaison 10 % vs maintien au 31 mai (le plus favorable). En 46 sem. ou moins, 3 modalités légales (le versement de 10 % chaque mois dès le 1<sup>er</sup> mois est interdit).</li>
+      </ul>
+      <h2>Article 18 — Rupture de contrat</h2>
+      <p><small>CCN art. 44.1.3, 62 à 69, 118 à 125 ; CASF art. L. 423-24 à L. 423-27.</small></p>
+      <ul>
+        <li><strong>Préavis :</strong> 8 j calendaires (&lt; 3 mois), 15 j (3 mois à &lt; 1 an), 1 mois (1 an et +), hors essai et faute grave/lourde.</li>
+        <li><strong>Solde de tout compte (dans l'ordre) :</strong> 1. Dernier salaire · 2. Régularisation définitive (année incomplète) · 3. ICCP (10 % vs maintien) · 4. Indemnité de rupture (1/80<sup>e</sup> des salaires bruts dès 9 mois en cas de retrait d'enfant, exonérée de cotisations et d'impôt — sauf clause plus favorable 1<sup>er</sup> jour ou 1/40<sup>e</sup>).</li>
+        <li><strong>Documents &amp; Pajemploi :</strong> déclaration de fin de contrat Pajemploi entre le 25 et le 5, puis remise du dernier bulletin, certificat de travail, attestation France Travail et reçu pour solde de tout compte.</li>
+      </ul>`
+  }
+};
+
+function ouvrirExplicationsArt(cle){
+  const item = EXPLICATIONS_CONTRAT[cle];
+  if (!item) return;
+  g('modal-fiche-titre').textContent = item.titre;
+  g('modal-fiche-contenu').innerHTML = item.html;
+  g('modal-fiche').classList.add('show');
 }
 
 function ouvrirExplicationsArt8(){
