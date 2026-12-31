@@ -1042,17 +1042,8 @@
           <textarea id="k-adaptProlongTxt" placeholder="ex : Poursuite progressive du jour 11 au jour 15 selon planning convenu par écrit…"></textarea>
         </div>
 
-        <h4 style="margin:24px 0 12px">Articles 7 à 10 — Planning, jours fériés et rémunération</h4>
+        <h4 style="margin:24px 0 12px">Article 7 — Planning et organisation de l'accueil</h4>
         <div class="grid">
-          <div>
-            <label for="k-tauxNet">Taux horaire net (€) *</label>
-            <input type="number" id="k-tauxNet" step="0.01" placeholder="ex : 3.52" oninput="majBrutDepuisNet()">
-          </div>
-          <div>
-            <label for="k-taux">Taux horaire brut (€) <small style="font-weight:400;color:var(--muted)">(facultatif)</small></label>
-            <input type="number" id="k-taux" step="0.01" placeholder="Calculé si vide">
-          </div>
-          <div><label for="k-maj">Majoration au-delà de 45 h (%)</label><input type="number" id="k-maj" step="1" value="10"></div>
           <div><label for="k-delaiPrevenance">Délai de prévenance (modif. planning)</label><input type="text" id="k-delaiPrevenance" placeholder="ex : 15 jours"></div>
           <div>
             <label for="k-depassementAccord">Accord : dépassements horaires</label>
@@ -1061,21 +1052,6 @@
           <div>
             <label for="k-remplacementAccord">Accord : accueils complémentaires</label>
             <select id="k-remplacementAccord"><option value="Oui">Oui (accord au cas par cas)</option><option value="Non">Non</option></select>
-          </div>
-          <div>
-            <label for="k-premierMai">1er mai</label>
-            <select id="k-premierMai">
-              <option value="Chômé (inclus dans la mensualisation)">Chômé (inclus dans la mensualisation)</option>
-              <option value="Travaillé (rémunération majorée à hauteur de 100 %)">Travaillé (majoré à 100 %)</option>
-            </select>
-          </div>
-          <div>
-            <label for="k-joursFeries">Jours fériés ordinaires travaillés</label>
-            <input type="text" id="k-joursFeries" placeholder="ex : Aucun, ou préciser les jours" oninput="majVisibiliteFormContrat()">
-          </div>
-          <div id="k-maj-feries-box">
-            <label for="k-majFeries">Majoration jours fériés travaillés (%)</label>
-            <input type="number" id="k-majFeries" step="1" value="10">
           </div>
         </div>
         <div style="margin-top:14px">
@@ -1103,6 +1079,61 @@
             </table>
           </div>
           <div id="k-non-accueil-verif" style="margin-top:8px;font-size:.9rem"></div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+          <h4 style="margin:0">Article 8 — Jours fériés</h4>
+          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt8()">ℹ️ Explications &amp; cadre juridique (Art. 8)</button>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="k-premierMai">1er mai</label>
+            <select id="k-premierMai">
+              <option value="Chômé (inclus dans la mensualisation)">Chômé (inclus dans la mensualisation)</option>
+              <option value="Travaillé (rémunération majorée à hauteur de 100 %)">Travaillé (majoré à 100 %)</option>
+            </select>
+          </div>
+          <div>
+            <label for="k-joursFeries">Jours fériés ordinaires travaillés</label>
+            <input type="text" id="k-joursFeries" placeholder="ex : Aucun, ou préciser les jours" oninput="majVisibiliteFormContrat()">
+          </div>
+          <div id="k-maj-feries-box">
+            <label for="k-majFeries">Majoration jours fériés travaillés (%)</label>
+            <input type="number" id="k-majFeries" step="1" value="10">
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clFerieSansCond" style="width:auto">
+            <span>Clause facultative (Art. 8) : Suppression de la condition d'activité encadrant le jour férié (maintenu sans condition de présence veille/lendemain)</span>
+          </label>
+        </div>
+
+        <h4 style="margin:24px 0 12px">Articles 9 &amp; 10 — Taux horaire, mensualisation et heures en plus</h4>
+        <div class="grid">
+          <div>
+            <label for="k-tauxNet">Taux horaire net (€) *</label>
+            <input type="number" id="k-tauxNet" step="0.01" placeholder="ex : 3.52" oninput="majBrutDepuisNet()">
+          </div>
+          <div>
+            <label for="k-taux">Taux horaire brut (€) <small style="font-weight:400;color:var(--muted)">(facultatif)</small></label>
+            <input type="number" id="k-taux" step="0.01" placeholder="Calculé si vide">
+          </div>
+          <div><label for="k-maj">Majoration au-delà de 45 h (%)</label><input type="number" id="k-maj" step="1" value="10"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clReexamenTaux" style="width:auto">
+            <span>Clause facultative (Art. 9) : Réexamen du taux horaire à chaque date anniversaire</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clQuartHeure" style="width:auto">
+            <span>Clause facultative (Art. 10) : Tout quart d'heure commencé (départ tardif) est dû</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clMajFerie" style="width:auto">
+            <span>Clause facultative (Art. 10) : Maintien des heures majorées en cas de férié ou absence du parent</span>
+          </label>
         </div>
 
         <h4 style="margin:24px 0 12px">Articles 11 à 14 — Indemnités, repas et paiement</h4>
@@ -1135,10 +1166,26 @@
           </div>
         </div>
 
-        <h4 style="margin:24px 0 12px">Articles 15 à 18 — Congés payés &amp; Clauses facultatives</h4>
-        <div class="grid" style="margin-bottom:14px">
+        <h4 style="margin:24px 0 12px">Articles 15 &amp; 16 — Absences maladie de l'enfant et du salarié</h4>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clRefusMaladie" style="width:auto">
+            <span>Clause facultative (Art. 15) : Refus d'accueil pour maladie/éviction avec maintien de salaire</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clRenonc5j" style="width:auto">
+            <span>Clause facultative (Art. 15) : Renonciation à la déduction des 5 jours maladie enfant</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clForceMajeure" style="width:auto">
+            <span>Clause facultative (Art. 16) : Maintien du salaire en cas de force majeure / crise sanitaire</span>
+          </label>
+        </div>
+
+        <h4 style="margin:24px 0 12px">Articles 17 &amp; 18 — Congés payés et rupture de contrat</h4>
+        <div class="grid" style="margin-bottom:12px">
           <div>
-            <label for="k-modaliteCP">Paiement des CP (année incomplète)</label>
+            <label for="k-modaliteCP">Paiement des CP (année incomplète — Art. 17)</label>
             <select id="k-modaliteCP">
               <option value="Non applicable (année complète)">Non applicable (année complète)</option>
               <option value="Au fur et à mesure de la prise des congés payés au prorata">Au fur et à mesure de la prise des congés</option>
@@ -1148,21 +1195,16 @@
             <div class="hint" style="color:var(--primary)">💡 Conseil : le paiement <strong>à chaque prise</strong> est souvent plus avantageux et évite de grosses sommes d'un coup pour les parents.</div>
           </div>
         </div>
-
-        <details open style="background:#fff;padding:14px 18px;border-radius:10px;border:1px solid #e0dcff;margin-bottom:14px">
-          <summary>☑️ Clauses facultatives à inclure au contrat (seules les cases cochées seront écrites)</summary>
-          <div class="grid" style="margin-top:12px;gap:10px">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clFerieSansCond" style="width:auto"><span>Art. 8 : Férié maintenu sans condition de présence veille/lendemain</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clReexamenTaux" style="width:auto"><span>Art. 9 : Réexamen du taux horaire à chaque date anniversaire</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clQuartHeure" style="width:auto"><span>Art. 10 : Tout quart d'heure commencé (départ tardif) est dû</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clMajFerie" style="width:auto"><span>Art. 10 : Maintien des heures majorées en cas de férié / absence parent</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRefusMaladie" style="width:auto"><span>Art. 15 : Refus d'accueil pour maladie/éviction avec maintien de salaire</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRenonc5j" style="width:auto"><span>Art. 15 : Renonciation à la déduction des 5 jours maladie enfant</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clForceMajeure" style="width:auto"><span>Art. 16 : Maintien du salaire en cas de force majeure / crise sanitaire</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRupture9m" style="width:auto"><span>Art. 18 : Indemnité de rupture due dès le 1er jour (suppression des 9 mois)</span></label>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500"><input type="checkbox" id="k-clRupture40e" style="width:auto"><span>Art. 18 : Indemnité de rupture majorée à 1/40e (au lieu de 1/80e)</span></label>
-          </div>
-        </details>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clRupture9m" style="width:auto">
+            <span>Clause facultative (Art. 18) : Indemnité de rupture due dès le 1er jour (suppression de la condition des 9 mois)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clRupture40e" style="width:auto">
+            <span>Clause facultative (Art. 18) : Indemnité de rupture majorée à 1/40e (au lieu de 1/80e)</span>
+          </label>
+        </div>
 
         <div style="margin-top:12px">
           <label for="k-notes">Dispositions particulières complémentaires</label>
@@ -4101,6 +4143,50 @@ function majEngagementReciproque(){
       <div><strong>LE FUTUR(E) SALARIÉ(E)</strong><br>Prénom et nom : ${ch(vTxt('eng-ass-nom'))}<br><br>Signature :</div>
     </div>
   `;
+}
+
+function ouvrirExplicationsArt8(){
+  g('modal-fiche-titre').textContent = 'Article 8 — Explications sur les jours fériés (CCN IDCC 3239)';
+  g('modal-fiche-contenu').innerHTML = `
+    <div class="intro">
+      <strong>Cadre juridique et distinction 1<sup>er</sup> mai / jours fériés ordinaires :</strong><br>
+      <small>CCN art. 47.1 et 47.2 ; C. trav. art. L. 3133-1 et L. 3133-4 à L. 3133-6, applicables par renvoi du CASF art. L. 423-2, 10°.</small><br>
+      Onze jours fériés légaux, dont le 1<sup>er</sup> mai :
+      <ul style="margin-top:6px">
+        <li><strong>1<sup>er</sup> mai :</strong> chômé s'il tombe un jour habituellement travaillé, sans réduction de salaire. Travaillé exceptionnellement et avec l'accord exprès du salarié, les heures sont <strong>majorées à 100 %</strong>.</li>
+        <li><strong>Dix jours fériés ordinaires :</strong> chômés par défaut, ou travaillés d'un commun accord écrit. Les heures effectuées l'un de ces jours, s'il est travaillé, bénéficient d'une <strong>majoration conventionnelle minimale de 10 %</strong>.</li>
+      </ul>
+    </div>
+
+    <h2>Journée de solidarité</h2>
+    <p><small>CASF art. L. 423-2 ; C. trav. art. L. 3133-7 (non applicable)</small></p>
+    <p>La journée de solidarité ne s'applique pas aux assistant(e)s maternel(le)s. L'article L. 423-2 du code de l'action sociale et des familles énumère limitativement les dispositions du code du travail qui leur sont applicables et ne retient pas la journée de solidarité prévue à l'article L. 3133-7 du code du travail.</p>
+
+    <h2>Semaine d'accueil programmée et semaine de non-accueil</h2>
+    <p><small>CCN art. 47.2</small></p>
+    <ul>
+      <li><strong>Semaine d'accueil programmée</strong> (en 52 semaines comme en 46 semaines ou moins) : si le jour férié tombe un jour d'accueil habituellement prévu, le salaire mensualisé est maintenu, sous réserve que le salarié ait travaillé le jour d'accueil précédant le férié et le premier jour d'accueil suivant (sauf absence autorisée ou congé payé).</li>
+      <li><strong>Semaine de non-accueil programmée</strong> (en 46 semaines ou moins) : si le férié tombe pendant une semaine non accueillie, aucune rémunération ni récupération n'est due au titre de ce férié, cette période étant déjà exclue de la mensualisation.</li>
+    </ul>
+
+    <h2>Clause facultative — Suppression de la condition d'activité encadrant le férié</h2>
+    <div class="exemple">
+      Par clause contractuelle supérieure consentie d'un commun accord entre les parties, celles-ci conviennent de supprimer, pour les jours fériés ordinaires, la condition tenant au jour d'accueil précédant le férié et à celui qui le suit.<br>
+      • Toute absence du salarié, quel qu'en soit le motif (maladie, absence injustifiée, convenance personnelle), est donc sans effet sur le maintien du jour férié chômé dès lors qu'il tombe un jour habituellement prévu à l'accueil.<br>
+      • Une fois retenue, la garantie est acquise au salarié et ne peut être retirée unilatéralement par l'employeur en cours de contrat.<br>
+      • Cette clause ne concerne pas le 1<sup>er</sup> mai : chômé, il est payé sans condition d'activité.<br>
+      <strong>Convenance personnelle ou pont :</strong> si l'assistant(e) maternel(le) prend une journée pour convenance personnelle afin de faire le pont (le jour précédant ou suivant un jour férié), cette journée est déduite et le jour férié chômé n'est pas maintenu — sauf si la clause facultative est retenue (la journée de pont est déduite et le jour férié reste maintenu).
+    </div>
+
+    <h2>Planning variable sans jours fixes</h2>
+    <p><small>CCN art. 98.1.2</small></p>
+    <p>Lorsque le contrat prévoit un nombre de jours d'accueil hebdomadaire sans jours fixes (par exemple 3 jours par semaine) et qu'un jour férié tombe sur cette semaine : l'employeur doit définir et planifier uniquement les jours restants de la semaine (2 jours d'accueil au lieu de 3). S'il emploie néanmoins le nombre habituel de jours en plus du jour férié, cette semaine porte l'accueil à 4 jours, soit un jour supplémentaire et un dépassement d'heures à rémunérer en conséquence.</p>
+
+    <h2>Acceptation du travail les jours fériés et taux de majoration négocié</h2>
+    <p><small>CCN art. 47.2 ; clause contractuelle supérieure</small></p>
+    <p>Si l'employeur sollicite l'accueil durant un jour férié ordinaire non prévu au contrat, l'accord écrit de l'assistant(e) maternel(le) est requis. Les 10 jours fériés ordinaires concernés sont : 1<sup>er</sup> janvier, Lundi de Pâques, 8 mai, Ascension, Lundi de Pentecôte, 14 juillet, 15 août, 1<sup>er</sup> novembre, 11 novembre, 25 décembre. Après négociation, le taux de majoration applicable (minimum 10 %) est fixé au contrat.</p>
+  `;
+  g('modal-fiche').classList.add('show');
 }
 
 function fermerApercu(){
