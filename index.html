@@ -1231,6 +1231,13 @@
             <input type="number" id="k-clForceMajeureJours" min="1" step="1" placeholder="ex : 5">
           </div>
         </div>
+		
+		<div style="margin-top:10px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clArt16Informe" style="width:auto">
+            <span>Lu et informé par le parent (Art. 16) : Le particulier employeur déclare avoir été informé des règles relatives aux absences de l'assistant(e) maternel(le), à la formation continue et au suivi en santé au travail (SPSTN / APNI)</span>
+          </label>
+        </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Articles 17 &amp; 18 — Congés payés et rupture de contrat</h4>
@@ -1958,7 +1965,7 @@ const CHAMPS = [
 const CHAMPS_CHK = [
   'repriseAnciennete', 'adaptProlong', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
   'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clRupture9m', 'clRupture40e',
-  'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic'
+  'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic', 'clArt16Informe'
 ];
 const g = id => document.getElementById(id);
 let contratActif = null;
@@ -2694,7 +2701,10 @@ async function genererHtmlContrat(c){
       : ((c.clForceMajeure === 'sans_plafond' || c.clForceMajeure === true)
           ? clBox('Clause retenue (sans plafond) — Maintien du salaire en cas de force majeure / crise sanitaire', `En cas d'impossibilité d'accueil par décision des pouvoirs publics ou événement climatique majeur, la rémunération mensualisée est maintenue <strong>sans plafond de durée</strong> (hors indemnités d'entretien, de repas et de déplacement).`)
           : ''),
-    texte_modalite_cp_art17: estComplete
+    bloc_art16_informe: c.clArt16Informe
+      ? clBox('Lu et informé — Absences, formation et santé au travail (Art. 16)', 'Le particulier employeur déclare avoir été informé des règles relatives aux absences de l\'assistant(e) maternel(le), à la formation professionnelle continue (art. 104 CCN) et au suivi en santé au travail (SPSTN / APNI, art. 43 CCN).')
+      : '',
+	texte_modalite_cp_art17: estComplete
       ? `<em>En 52 semaines :</em> versés au moment de la prise (complément éventuel du 10 % versé en juin).`
       : `<em>En 46 semaines ou moins :</em> versés en plus selon la modalité retenue au contrat : <strong>${esc(c.modaliteCP || 'À préciser')}</strong>.`,
     texte_indemnite_rupture: (c.clRupture9m ? 'Due dès le 1er jour (condition des 9 mois supprimée par clause favorable)' : 'Due dès 9 mois d\'ancienneté')
@@ -4335,12 +4345,17 @@ const EXPLICATIONS_CONTRAT = {
         <li><strong>Clause 1 (Refus d'accueil) :</strong> comble le vide juridique en autorisant le refus d'accueil en cas de fièvre mal tolérée, vomissements/diarrhées répétés ou maladie contagieuse HCSP, avec maintien du salaire par l'employeur (hors indemnités).</li>
         <li><strong>Clause 2 (Renonciation aux 5 jours) :</strong> permet de maintenir le salaire même pendant les 5 jours d'absence maladie avec certificat.</li>
       </ul>
-      <h2>Article 16 — Absences de l'assistant(e) maternel(le)</h2>
-      <p><small>CCN art. 43, 48-1-3-1, 48-2-1, 49, 102.2, 104 et 111.</small></p>
+            <h2>Article 16 — Absences de l'assistant(e) maternel(le)</h2>
+      <p><small>CCN art. 43, 48-1-3-1, 48-2-1, 49, 102.2, 104 et 111 ; CASF art. L. 423-23-1.</small></p>
       <ul>
         <li>Toute absence doit être justifiée dans les 48 h. Les absences sans maintien (maladie, convenance personnelle, enfant malade 3 j/an ou 5 j si &lt; 1 an) sont déduites selon la formule de la Cour de cassation (art. 111).</li>
         <li><strong>Congés pour événements familiaux (sans ancienneté, en jours ouvrables) :</strong> 4 j mariage/PACS salarié · 1 j mariage enfant · 3 j naissance/adoption · 12 j (ou 14 j + 8 j deuil) décès enfant · 5 j annonce handicap/maladie grave enfant · 3 j décès conjoint/parents/frère/sœur · 1 j grand-parent/petit-enfant.</li>
-        <li><strong>Formation &amp; santé au travail :</strong> maintien de salaire pendant les formations sur temps de travail et visites SPSTN/APNI.</li>
+      </ul>
+      <p style="margin-top:10px"><strong>Autres absences et temps assimilés :</strong></p>
+      <ul>
+        <li><strong>Formation professionnelle continue :</strong> le temps passé en formation à l'initiative de l'employé durant le temps d'accueil ou dans le cadre du plan de développement des compétences (art. 104 de la convention) donne lieu au maintien intégral de la rémunération (pris en charge par Ipéria).</li>
+        <li><strong>Suivi en santé au travail :</strong> organisé par le SPSTN, l'employeur n'ayant aucune démarche à accomplir, l'adhésion se faisant par mandat donné à l'APNI lors de sa déclaration Pajemploi — contribution de 2,7 % du salaire brut, plafonnée à 5 € par bulletin (CASF art. L. 423-23-1 ; CCN art. 43). Visites : embauche, périodiques, reprise après arrêt et à la demande, en principe en téléconsultation. Le temps de visite et de déplacement est défrayé directement au salarié par l'APNI : l'employeur ne maintient pas le salaire si la visite tombe sur un jour d'accueil, la retenue étant compensée par ce défraiement (annexe, art. 4.3).</li>
+        <li><strong>Délégation ou mandats conventionnels et syndicaux :</strong> selon les dispositions légales et conventionnelles en vigueur.</li>
       </ul>`
   },
   art17_18: {
