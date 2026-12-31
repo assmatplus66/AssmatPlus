@@ -1216,10 +1216,20 @@
             <input type="checkbox" id="k-clRenonc5j" style="width:auto">
             <span>Clause facultative (Art. 15) : Renonciation à la déduction des 5 jours maladie enfant</span>
           </label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clForceMajeure" style="width:auto">
-            <span>Clause facultative (Art. 16) : Maintien du salaire en cas de force majeure / crise sanitaire</span>
-          </label>
+          </div>
+        <div class="grid" style="margin-top:10px">
+          <div>
+            <label for="k-clForceMajeure">Clause facultative (Art. 16) : Maintien du salaire (force majeure / crise sanitaire)</label>
+            <select id="k-clForceMajeure" onchange="majVisibiliteFormContrat()">
+              <option value="non">Clause non retenue</option>
+              <option value="avec_plafond">Clause retenue avec plafond</option>
+              <option value="sans_plafond">Clause retenue sans plafond</option>
+            </select>
+          </div>
+          <div id="k-fm-plafond-box" style="display:none">
+            <label for="k-clForceMajeureJours">Nombre de jours plafonné par épisode</label>
+            <input type="number" id="k-clForceMajeureJours" min="1" step="1" placeholder="ex : 5">
+          </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
@@ -1940,14 +1950,14 @@ const CHAMPS = [
   'employeur2', 'adresseEmployeur2', 'telephoneEmployeur2', 'emailEmployeur2',
   'assmat', 'agrement', 'dateAgrement', 'capacite' , 'assuranceRC', 'assuranceAuto',
   'adresseAssmat', 'cpAssmat', 'villeAssmat', 'telephoneAssmat', 'emailAssmat', 'typeLieu', 'lieuAccueil',
-  'essaiType', 'essai', 'fournituresType', 'fournituresAutre', 'entretienAdaptType', 'entretienAdaptPrecision', 'adaptation',  'adaptProlongTxt',
+  'essaiType', 'essai', 'fournituresType', 'fournituresAutre', 'entretienAdaptType', 'entretienAdaptPrecision', 'adaptation', 'adaptProlongTxt',
   'delaiPrevenance', 'depassementAccord', 'remplacementAccord', 'planning', 'semainesNonAccueil',
   'entretien', 'repasOption', 'repas', 'repasPtDej', 'repasDej', 'repasGouter', 'repasDiner', 'repasValJour', 'repasMixte',
-  'km', 'datePaiement', 'pajemploiPlus', 'premierMai', 'joursFeries', 'majFeries', 'modaliteCP', 'notes'
+  'km', 'datePaiement', 'pajemploiPlus', 'premierMai', 'joursFeries', 'majFeries', 'modaliteCP', 'clForceMajeure', 'clForceMajeureJours', 'notes'
 ];
 const CHAMPS_CHK = [
   'repriseAnciennete', 'adaptProlong', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
-  'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clForceMajeure', 'clRupture9m', 'clRupture40e',
+  'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clRupture9m', 'clRupture40e',
   'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic'
 ];
 const g = id => document.getElementById(id);
@@ -2180,6 +2190,10 @@ function majVisibiliteFormContrat(){
   // Afficher le champ prolongation d'adaptation uniquement si la case est cochée
   const adaptProlong = g('k-adaptProlong')?.checked;
   if (g('k-adapt-prolong-box')) g('k-adapt-prolong-box').style.display = adaptProlong ? 'block' : 'none';
+  
+  // Afficher le nombre de jours plafonné uniquement si "avec plafond" est choisi
+  const fmVal = g('k-clForceMajeure')?.value;
+  if (g('k-fm-plafond-box')) g('k-fm-plafond-box').style.display = (fmVal === 'avec_plafond') ? 'block' : 'none';
 }
 
 function ouvrirFormContrat(id){
@@ -2199,6 +2213,8 @@ function ouvrirFormContrat(id){
   if (!c.pajemploiPlus)      g('k-pajemploiPlus').value = 'Oui';
   if (!c.premierMai)         g('k-premierMai').value = 'Chômé (inclus dans la mensualisation)';
   if (!c.modaliteCP)         g('k-modaliteCP').value = 'Non applicable (année complète)';
+  if (c.clForceMajeure === true) g('k-clForceMajeure').value = 'sans_plafond';
+  else if (!c.clForceMajeure)   g('k-clForceMajeure').value = 'non';
   afficherTableAdaptForm(c.adaptJours || []);
   afficherTablePlanForm(c.planningJours || []);
   afficherTableNonAccueilForm(c.nonAccueilPeriodes || []);
@@ -2367,7 +2383,7 @@ function afficherRappels(){
     rappels.push('⏰ <strong>Rappel urgent — Échéance du 1er mars :</strong> l\'échéance arrive ! Pensez à fixer et remettre par écrit vos dates de congés payés aux parents avant le 1er mars (onglet <em>📑 Annexes &amp; Suivi → Dates CP</em>).');
   }
   if ((mois === 5 && jour >= 15) || (mois === 6 && jour <= 15)) {
-    rappels.push('🧮 <strong>Fin de période de référence (31 mai) :</strong> pensez à calculer les congés payés acquis pour chaque enfant (onglet <em>📑 Annexes &amp; Suivi → Calcul CP 31 mai</em>).');
+    rappels.push('🧮 <strong>Fin de période de référence (31 mai) :</strong> pensez à calculer les congés payés acquis pour chaque enfant et à <strong>informer les parents employeurs du montant</strong> (onglet <em>📑 Annexes &amp; Suivi → Calcul CP 31 mai</em>).');
   }
   if (jour >= 25) {
     rappels.push('📅 <strong>Fin de mois :</strong> pensez à préparer et imprimer le <em>Relevé mensuel</em> avant la déclaration Pajemploi.');
@@ -2673,9 +2689,11 @@ async function genererHtmlContrat(c){
     pajemploi_plus: esc(c.pajemploiPlus || 'Oui'),
     bloc_clauses_art15: (c.clRefusMaladie ? clBox('Clause retenue — Refus d\'accueil pour maladie et maintien de salaire', 'L\'employeur renonce à l\'article L. 423-20 du CASF : en cas de refus d\'accueil justifié (fièvre, maladie contagieuse), le salaire est maintenu (hors indemnités).') : '')
       + (c.clRenonc5j ? clBox('Clause retenue — Renonciation à la déduction des 5 jours (art. 105)', 'L\'employeur renonce à déduire les 5 jours d\'absence pour maladie de l\'enfant avec certificat médical : le salaire est intégralement maintenu.') : ''),
-    bloc_clause_force_majeure: c.clForceMajeure
-      ? clBox('Clause retenue — Maintien du salaire en cas de force majeure / crise sanitaire', 'En cas d\'impossibilité d\'accueil par décision des pouvoirs publics ou événement climatique, la rémunération mensualisée est maintenue.')
-      : '',
+    bloc_clause_force_majeure: (c.clForceMajeure === 'avec_plafond')
+      ? clBox('Clause retenue (avec plafond) — Maintien du salaire en cas de force majeure / crise sanitaire', `En cas d'impossibilité d'accueil par décision des pouvoirs publics ou événement climatique majeur, la rémunération mensualisée est maintenue dans la limite de <strong>${c.clForceMajeureJours ? esc(c.clForceMajeureJours) : '____'} jour(s) par épisode</strong> (hors indemnités d'entretien, de repas et de déplacement).`)
+      : ((c.clForceMajeure === 'sans_plafond' || c.clForceMajeure === true)
+          ? clBox('Clause retenue (sans plafond) — Maintien du salaire en cas de force majeure / crise sanitaire', `En cas d'impossibilité d'accueil par décision des pouvoirs publics ou événement climatique majeur, la rémunération mensualisée est maintenue <strong>sans plafond de durée</strong> (hors indemnités d'entretien, de repas et de déplacement).`)
+          : ''),
     texte_modalite_cp_art17: estComplete
       ? `<em>En 52 semaines :</em> versés au moment de la prise (complément éventuel du 10 % versé en juin).`
       : `<em>En 46 semaines ou moins :</em> versés en plus selon la modalité retenue au contrat : <strong>${esc(c.modaliteCP || 'À préciser')}</strong>.`,
