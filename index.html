@@ -1276,6 +1276,10 @@
             <input type="checkbox" id="k-clRupture40e" style="width:auto">
             <span>Clause facultative (Art. 18) : Indemnité de rupture majorée à 1/40e (au lieu de 1/80e)</span>
           </label>
+		  <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clArt18Informe" style="width:auto;margin-top:4px">
+            <span>Lu et informé par le parent (Art. 18) : Le particulier employeur déclare avoir été informé des règles relatives aux ruptures à l'initiative du parent employeur, aux ruptures à l'initiative de l'assistant(e) maternel(le), à la rupture pendant la période d'essai, au préavis, aux indemnités et sommes dues à la fin du contrat, aux documents remis à la fin du contrat, au reçu pour solde de tout compte, ainsi qu'à la déclaration de fin de contrat et au versement du dernier salaire</span>
+          </label>
         </div>
 
         <div style="margin-top:12px">
@@ -1977,7 +1981,7 @@ const CHAMPS = [
 const CHAMPS_CHK = [
   'repriseAnciennete', 'adaptProlong', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
   'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clRupture9m', 'clRupture40e',
-  'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic', 'clArt16Informe', 'clEnfantMaladeAssmat', 'clArt17Informe'
+  'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic', 'clArt16Informe', 'clEnfantMaladeAssmat', 'clArt17Informe', 'clArt18Informe'
 ];
 const g = id => document.getElementById(id);
 let contratActif = null;
@@ -2728,7 +2732,10 @@ async function genererHtmlContrat(c){
       : '',
 	texte_indemnite_rupture: (c.clRupture9m ? 'Due dès le 1er jour (condition des 9 mois supprimée par clause favorable)' : 'Due dès 9 mois d\'ancienneté')
       + ' · Montant : <strong>' + (c.clRupture40e ? '1/40e (clause majorée)' : '1/80e') + '</strong> du total des salaires bruts perçus (exonéré de cotisations et d\'impôt).',
-    bloc_notes_particulieres: c.notes ? `<h4>Dispositions particulières</h4><p>${esc(c.notes).replace(/\n/g, '<br>')}</p>` : ''
+    bloc_art18_informe: c.clArt18Informe
+      ? clBox('Lu et informé — Rupture du contrat et fin de relation (Art. 18)', 'Le particulier employeur déclare avoir été informé des dispositions légales et conventionnelles relatives : aux <strong>ruptures à l\'initiative du parent employeur</strong>, aux <strong>ruptures à l\'initiative de l\'assistant(e) maternel(le)</strong>, à la <strong>rupture pendant la période d\'essai</strong>, au <strong>préavis</strong>, aux <strong>indemnités et sommes dues à la fin du contrat</strong>, aux <strong>documents remis à la fin du contrat</strong>, au <strong>reçu pour solde de tout compte</strong>, ainsi qu\'à la <strong>déclaration de fin de contrat et au versement du dernier salaire</strong>.')
+      : '',
+	bloc_notes_particulieres: c.notes ? `<h4>Dispositions particulières</h4><p>${esc(c.notes).replace(/\n/g, '<br>')}</p>` : ''
   };
 
   return modele.replace(/\{\{(\w+)\}\}/g, (_, cle) => vars[cle] ?? '');
