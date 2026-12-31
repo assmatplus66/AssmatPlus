@@ -7,8 +7,8 @@
 <style>
   :root{--teal:#2c5e5b;--terra:#c86446;--bg:#f8f7ff;--text:#2d3436;--muted:#636e72}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.48;font-size:.88rem;padding:24px 14px}
-  .page{max-width:860px;margin:auto;background:#fff;padding:32px 36px;border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,.07)}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.48;font-size:.86rem;padding:24px 14px}
+  .page{max-width:880px;margin:auto;background:#fff;padding:32px 36px;border-radius:12px;box-shadow:0 6px 28px rgba(0,0,0,.07)}
   .actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #dfe6e9;flex-wrap:wrap;gap:10px}
   .btn{background:#6c5ce7;color:#fff;border:none;padding:9px 18px;border-radius:999px;font-weight:600;cursor:pointer;font-size:.92rem}
   .btn:hover{background:#5243c2}
@@ -20,16 +20,16 @@
 
   .art-bloc{page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;break-after:avoid;margin:20px 0 8px}
   .badge{display:inline-block;background:var(--terra);color:#fff;font-weight:700;font-size:.78rem;padding:3px 13px;border-radius:999px;vertical-align:middle;margin-right:8px}
-  .art-title{display:inline;color:var(--teal);font-size:1.05rem;font-weight:800;text-transform:uppercase;vertical-align:middle}
-  .sub{color:var(--teal);font-weight:700;font-size:.92rem;margin:10px 0 4px;page-break-after:avoid;break-after:avoid}
+  .art-title{display:inline;color:var(--teal);font-size:1.04rem;font-weight:800;text-transform:uppercase;vertical-align:middle}
+  .sub{color:var(--teal);font-weight:700;font-size:.92rem;margin:11px 0 4px;page-break-after:avoid;break-after:avoid}
   p{margin-bottom:6px}
   ul{margin:4px 0 8px 20px}
   li{margin-bottom:3px}
 
   .box{background:#f8f9fa;border:1px solid #cfd8dc;border-radius:8px;padding:10px 14px;margin:8px 0 12px;page-break-inside:avoid;break-inside:avoid}
-  .why{background:#fdf6f3;border-left:4px solid var(--terra);border-radius:6px;padding:8px 12px;margin:6px 0 10px;font-size:.85rem;page-break-inside:avoid;break-inside:avoid}
+  .why{background:#fdf6f3;border-left:4px solid var(--terra);border-radius:6px;padding:9px 13px;margin:8px 0 12px;font-size:.84rem;page-break-inside:avoid;break-inside:avoid}
   .why strong{color:var(--terra)}
-  .ligne{border-bottom:1px dotted #b2bec3;display:inline-block;min-width:220px;height:14px}
+  .ligne{border-bottom:1px dotted #b2bec3;display:inline-block;min-width:210px;height:14px}
 
   table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:.82rem;page-break-inside:avoid;break-inside:avoid}
   th{background:var(--teal);color:#fff;padding:5px 8px;text-align:left;font-weight:600}
@@ -61,147 +61,292 @@
   <div class="doc-header">
     <div>
       <div class="kicker">Préparation d'entretien · CCN IDCC 3239</div>
-      <h1>POINTS À ABORDER AVEC LES PARENTS</h1>
-      <div style="font-size:.82rem;color:var(--muted)">Document de travail — les accords recueillis seront reportés au contrat de travail</div>
+      <h1>POINTS À ABORDER</h1>
+      <div style="font-size:.82rem;color:var(--muted)">Document de travail — les accords recueillis seront reportés au contrat</div>
     </div>
     <img src="logo.jpg" alt="Assmat +" onerror="this.style.display='none'">
   </div>
 
-  <!-- ART 1 -->
-  <div class="art-bloc"><span class="badge">ARTICLE 1</span><h2 class="art-title">— Identification des parties et de l'enfant</h2></div>
+  <!-- ARTICLE 1 -->
+  <div class="art-bloc"><span class="badge">ARTICLE 1</span><h2 class="art-title">— Identification, mode et lieu d'accueil</h2></div>
+  <div class="sub">Employeur désigné</div>
+  <p>Le particulier employeur est un seul : la mère, le père, ou le représentant légal de l'enfant désigné par le juge. L'assistant(e) maternel(le) n'a donc qu'un seul employeur. Le choix des parents doit être arrêté avant la signature, et la personne retenue sera celle qui déclare et rémunère.</p>
   <div class="box">
-    <div class="sub" style="margin-top:0">Employeur désigné</div>
-    <p><small>Le particulier employeur est un seul parent (la mère, le père ou le représentant légal désigné par le juge) : c'est celui qui déclare et rémunère.</small></p>
-    <p>Prénom et nom du parent employeur : <span class="ligne"></span> · Tél. : <span class="ligne" style="min-width:130px"></span><br>
-    Adresse postale : <span class="ligne" style="min-width:320px"></span><br>
-    Courriel : <span class="ligne" style="min-width:210px"></span> · N° Pajemploi / Urssaf (si connu) : <span class="ligne" style="min-width:120px"></span></p>
-
-    <div class="sub">Enfant désigné &amp; embauche</div>
-    <p><small>Un contrat distinct est établi par enfant accueilli. Si un contrat est en cours pour un aîné sans coupure, l'ancienneté est reprise (hors autres droits acquis comme les CP).</small></p>
-    <p style="margin-bottom:0">Prénom et nom de l'enfant : <span class="ligne" style="min-width:200px"></span> · Date de naissance : ___/___/_____<br>
-    Date d'embauche souhaitée : ___/___/_____ · Contrat en cours pour un aîné : [ ☐ Oui ☐ Non ] · [ ☐ ] Reprise d'ancienneté à prévoir</p>
+    Prénom et nom du parent employeur : <span class="ligne" style="min-width:260px"></span><br>
+    Téléphone : <span class="ligne" style="min-width:160px"></span> · Courriel : <span class="ligne" style="min-width:220px"></span><br>
+    Adresse postale : <span class="ligne" style="min-width:340px"></span><br>
+    Numéro Pajemploi / Urssaf, si connu : <span class="ligne" style="min-width:200px"></span>
   </div>
 
-  <!-- ART 3 -->
+  <div class="sub">Enfant désigné</div>
+  <p>Un contrat est établi par enfant accueilli, y compris lorsqu'il s'agit d'enfants de la même famille. Lorsqu'un contrat est déjà en cours pour un aîné, le nouveau contrat est juridiquement distinct, avec reprise de l'ancienneté acquise au titre du contrat le plus ancien — reprise qui ne porte que sur l'ancienneté, et non sur les autres droits acquis.</p>
+  <div class="box">
+    Prénom et nom de l'enfant accueilli : <span class="ligne" style="min-width:240px"></span> · Date de naissance : ___/___/_____<br>
+    Date d'embauche souhaitée : ___/___/_____ · Contrat en cours pour un aîné de la fratrie : [ ☐ Oui ☐ Non ]<br>
+    [ ☐ ] Reprise d'ancienneté à prévoir au contrat
+  </div>
+
+  <!-- ARTICLE 3 -->
   <div class="art-bloc"><span class="badge">ARTICLE 3</span><h2 class="art-title">— Mode et lieu d'accueil</h2></div>
+  <p><strong>Lieu d'accueil retenu :</strong> [ ☐ Domicile de l'assistant(e) maternel(le) ] &nbsp; [ ☐ Maison d'assistants maternels (MAM) ]</p>
+  <div class="sub">Délégation d'accueil en maison d'assistants maternels</div>
+  <p>Chaque parent peut autoriser l'assistant(e) maternel(le) titulaire à déléguer l'accueil de l'enfant à un ou plusieurs assistants maternels de la même maison, et peut retirer son accord à tout moment (CASF art. L. 424-2 à L. 424-4). L'autorisation figure au contrat ; l'accord écrit de chaque délégataire y est annexé et celui-ci reçoit copie du contrat.</p>
   <div class="box">
-    <p><strong>Lieu d'accueil retenu :</strong> [ ☐ Domicile de l'assistant(e) maternel(le) ] &nbsp; [ ☐ Maison d'assistants maternels (MAM) ]</p>
-    <div class="sub">Délégation d'accueil en maison d'assistants maternels (le cas échéant)</div>
-    <p><small>Chaque parent peut autoriser la délégation à d'autres assistants maternels de la MAM et retirer son accord à tout moment (CASF art. L. 424-2 à L. 424-4).</small></p>
-    <p style="margin-bottom:0">Délégataire 1 (Prénom, nom, agrément, capacité) : <span class="ligne" style="min-width:290px"></span><br>
-    Délégataire 2 (Prénom, nom, agrément, capacité) : <span class="ligne" style="min-width:290px"></span><br>
-    Délégataire 3 (Prénom, nom, agrément, capacité) : <span class="ligne" style="min-width:290px"></span></p>
+    <strong>Délégataire 1 :</strong> Prénom et nom : <span class="ligne"></span> · Agrément : <span class="ligne" style="min-width:110px"></span> · Capacité : ____<br>
+    <strong>Deuxième délégataire (le cas échéant) :</strong> Prénom et nom : <span class="ligne" style="min-width:150px"></span> · Agrément : <span class="ligne" style="min-width:100px"></span> · Capacité : ____<br>
+    <strong>Troisième délégataire (le cas échéant) :</strong> Prénom et nom : <span class="ligne" style="min-width:150px"></span> · Agrément : <span class="ligne" style="min-width:100px"></span> · Capacité : ____
   </div>
 
-  <!-- ART 4 -->
-  <div class="art-bloc"><span class="badge">ARTICLE 4</span><h2 class="art-title">— Principe de la mensualisation et type d'accueil</h2></div>
-  <p>Échange oral sur les 5 semaines de congés payés annuels (été / hiver) et les semaines éventuelles de non-accueil des parents :</p>
-  <div class="box">
-    <p><strong>Type d'accueil retenu :</strong> [ ☐ Accueil sur 52 semaines (congés en commun) ] &nbsp; [ ☐ Accueil sur 46 semaines ou moins (<strong>____</strong> sem. programmées) ]</p>
-    <p><strong>Habitudes de pose des 5 semaines communes :</strong> Été : <span class="ligne" style="min-width:160px"></span> · Hiver : <span class="ligne" style="min-width:160px"></span></p>
-    <p style="margin-bottom:0"><strong>Si année incomplète :</strong> Semaines en décalé parents : ____ sem. · Semaines assmat : ____ sem. · Délai de confirmation des dates : ________ (2 mois min. par défaut)</p>
-  </div>
-
-  <!-- ART 5 & 6 -->
+  <!-- ARTICLE 4 -->
   <div class="saut"></div>
-  <div class="art-bloc"><span class="badge">ARTICLE 5</span><h2 class="art-title">— Période d'adaptation (max. 30 jours calendaires)</h2></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 4</span><h2 class="art-title">— Principe de la mensualisation</h2></div>
+  <div class="sub">L'échange oral sur les habitudes de pose de chaque partie</div>
+  <p>Tout salarié a droit à cinq semaines de congés payés par an (code du travail, art. L. 3141-3 ; CCN art. 102.1.1). Avant la signature, les parties s'entretiennent oralement de la façon dont chacune envisage de les poser : les semaines souhaitées par l'assistant(e) maternel(le), entre l'été et l'hiver, et les semaines de congés ou de garde propres aux parents. Cet échange n'est pas formalisé à ce stade ; il permet de retenir le type d'accueil.</p>
+
+  <div class="sub">1. Définition des deux types d'accueil</div>
+  <p><strong>Accueil sur 52 semaines :</strong> l'enfant est confié 52 semaines par période de 12 mois consécutifs, y compris les congés payés du salarié. Les cinq semaines sont prises en même temps par les parties, et comprises dans la mensualisation (CCN art. 97.1 et 109.1).</p>
+  <p><strong>Accueil sur 46 semaines ou moins :</strong> l'enfant est confié 46 semaines ou moins par période de 12 mois consécutifs, hors congés payés du salarié. La mensualisation porte sur les seules semaines programmées, et l'indemnité de congés payés s'y ajoute, calculée au 31 mai (CCN art. 97.1, 109.2 et 102.1.2.2).</p>
+
+  <div class="sub">2. Type d'accueil retenu pour le calcul de la mensualisation</div>
+  <p>[ ☐ ] Accueil sur 52 semaines — congés en commun &nbsp;&nbsp; [ ☐ ] Accueil sur 46 semaines ou moins — congés en décalé (____ sem. programmées)</p>
+
+  <div class="sub">3. Congés communs — habitudes de pose et dates</div>
+  <p>Quel que soit le type d'accueil retenu, les deux parties conviennent des dates de ces cinq semaines : au contrat lorsqu'elles sont connues à la signature, ou par un écrit signé des deux parties avant le 1<sup>er</sup> mars de chaque année, ainsi que le prévoit la convention (CCN art. 102.1.1).</p>
+  <div class="box">
+    Habitudes de pose — été : <span class="ligne" style="min-width:260px"></span><br>
+    Habitudes de pose — hiver : <span class="ligne" style="min-width:255px"></span><br>
+    Autres semaines souhaitées : <span class="ligne" style="min-width:250px"></span>
+  </div>
+
+  <div class="sub">4. Congés décalés — dates connues ou à confirmer</div>
+  <p>Les semaines non travaillées en décalé, demandées par le parent ou par l'assistant(e) maternel(le). Si elles ne sont pas connues à la signature, elles sont communiquées par écrit au moins deux mois calendaires à l'avance (CCN art. 98.1.2) ; toute modification des dates fixées suppose le délai de prévenance prévu au contrat (CCN art. 98.1.1).</p>
+  <div class="box">
+    Nombre en décalé du parent : ____ sem. · Nombre en décalé de l'assistant(e) maternel(le) : ____ sem.<br>
+    Délai retenu pour confirmer les dates : ______ (deux mois ou autre) · Modification — délai de prévenance arrêté : ______ jours
+  </div>
+
+  <!-- ARTICLE 5 & 6 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 5</span><h2 class="art-title">— Période d'adaptation</h2></div>
+  <p>La période d'adaptation est un temps d'accueil progressif qui introduit l'enfant dans son nouveau cadre. Elle est comprise dans l'éventuelle période d'essai et ne peut excéder 30 jours calendaires (CCN art. 94). Ses modalités d'accueil et de rémunération se conviennent d'un commun accord.</p>
+  <div class="sub">1. Planning d'adaptation</div>
+  <p>Le planning se construit pendant l'entretien : jours d'accueil, dates, horaires prévus et présence de la famille. En principe dix jours, prolongeables dans la limite de 30 jours calendaires (CCN art. 94).</p>
   <table>
-    <tr><th>Jour</th><th>Date</th><th>Horaires prévus</th><th>Total h</th><th>Modalité</th></tr>
+    <tr><th>Jour</th><th>Date (__/__/__)</th><th>Horaires prévus</th><th>Total h</th><th>Modalité (Avec parent / Seul)</th></tr>
     <tr><td>Jour 1</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
     <tr><td>Jour 2</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
     <tr><td>Jour 3</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
     <tr><td>Jour 4</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
     <tr><td>Jour 5</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
-    <tr><td>Jours 6 à 10</td><td>__/__ au __/__</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 6</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 7</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 8</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 9</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
+    <tr><td>Jour 10</td><td>__/__/____</td><td>___h___ à ___h___</td><td>___h</td><td>[ ☐ Avec parent ☐ Seul ]</td></tr>
   </table>
-  <p>[ ☐ ] <strong>Prolongation au-delà de 10 jours</strong> (dans la limite de 30 jours calendaires) : <span class="ligne" style="min-width:260px"></span><br>
-  <strong>Indemnité d'entretien pendant l'adaptation :</strong> [ ☐ Option A — Minimum conventionnel proratisé (min. 2,65 €/j) ] &nbsp; [ ☐ Option B — Forfait contractuel dès le 1er jour : _____ €/j ]</p>
+  <p>[ ☐ ] <strong>Prolongation au-delà de 10 jours</strong> (dans la limite de 30 jours calendaires) : <span class="ligne" style="min-width:260px"></span></p>
+  <div class="sub">2. Indemnité d'entretien pendant l'adaptation</div>
+  <p>L'accueil d'adaptation ne se fait pas sur le nombre d'heures prévu au contrat : les parties arrêtent leur mode de fonctionnement. L'indemnité est calculée selon l'article 114.1 de la convention, au prorata des heures d'accueil quotidien ; l'option la plus favorable à l'assistant(e) maternel(le) est appliquée (CASF art. D. 423-7).</p>
+  <p>[ ☐ ] Option A — minimum conventionnel, proratisé, plancher 2,65 € par jour<br>
+  [ ☐ ] Option B — montant journalier supérieur fixé par les parties : ______ € / jour<br>
+  <small>Les montants retenus sont ceux du barème en vigueur au jour de l'entretien. Les heures prévues au contrat mais non effectuées pendant l'adaptation sont déduites du salaire mensuel du premier mois (CCN art. 111).</small></p>
 
-  <div class="art-bloc"><span class="badge">ARTICLE 6</span><h2 class="art-title">— Période d'essai (facultative, non renouvelable)</h2></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 6</span><h2 class="art-title">— Période d'essai</h2></div>
+  <p>La période d'essai permet à chacun d'apprécier si les conditions d'emploi conviennent. Elle n'est pas obligatoire et doit être expressément prévue au contrat (CCN art. 95).</p>
   <div class="box">
     <p>Instauration d'une période d'essai : [ ☐ Oui ☐ Non ] · Date de début : ___/___/_____<br>
-    <strong>Durée :</strong> [ ☐ 1 à 3 j/sem : max. 3 mois ] · [ ☐ 4 j/sem et + : max. 2 mois ] · [ ☐ Fratrie : max. 30 j ] · [ ☐ Durée plus courte : ________ ]<br>
-    <strong>Délai de prévenance optionnel en cas de rupture :</strong> [ ☐ Aucun délai ] [ ☐ 24 h ] [ ☐ 48 h ] [ ☐ 2 sem. ] [ ☐ 1 mois ]</p>
+    <strong>Durée :</strong> [ ☐ 1, 2 ou 3 j/sem — 3 mois max ] · [ ☐ 4 j/sem et + — 2 mois max ] · [ ☐ Fratrie — 30 j calendaires max ] · [ ☐ Durée plus courte : ________ ]<br>
+    <strong>Délai de prévenance en cas de rupture :</strong> [ ☐ Aucun délai ] [ ☐ 24 h ] [ ☐ 48 h ] [ ☐ 2 semaines ] [ ☐ 1 mois ]</p>
+    <p style="margin-bottom:0;font-size:.8rem;color:var(--muted)">Le délai n'est pas obligatoire : la convention ne prévoit aucun préavis pendant l'essai (CASF art. L. 423-2). S'il est retenu par clause expresse, la durée choisie s'applique quel que soit le moment de la rupture ; son inexécution ouvre droit à une indemnité égale au salaire dû pour la durée restant à courir, sauf faute grave. La période n'est pas renouvelable et toute suspension en cours d'essai en prolonge la durée d'autant.</p>
   </div>
 
-  <!-- ART 7 -->
-  <div class="art-bloc"><span class="badge">ARTICLE 7</span><h2 class="art-title">— Durée, planning et repos hebdomadaire</h2></div>
-  <p><strong>Mode d'organisation :</strong> [ ☐ A. Horaires fixes ] &nbsp; [ ☐ B. Planning variable (délai remise : ___ j / modif. : ___ j) ] &nbsp; [ ☐ C. Volume garanti : ___ h/sem (☐ jours fixes / ☐ sans jour fixe) ]</p>
+  <!-- ARTICLE 7 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 7</span><h2 class="art-title">— Durée et organisation du travail</h2></div>
+  <p>Les parties choisissent ci-dessous le mode d'organisation de l'accueil, qui détermine la répartition des heures (CCN art. 96 à 99). Durée journalière habituelle : 9 heures. Durée hebdomadaire conventionnelle : 45 heures. Durée maximale : 48 heures en moyenne sur 4 mois (CCN art. 96.1 à 96.3 ; CASF art. L. 423-22).</p>
+  <div class="sub">1. Mode d'organisation de l'accueil</div>
+  <p>[ ☐ ] <strong>A. Accueil régulier — jours et horaires fixes</strong></p>
   <table>
-    <tr><th>Jour</th><th>Arrivée – Départ</th><th>Total h</th><th>Jour</th><th>Arrivée – Départ</th><th>Total h</th></tr>
-    <tr><td>Lundi</td><td>___h___ à ___h___</td><td>___h</td><td>Jeudi</td><td>___h___ à ___h___</td><td>___h</td></tr>
-    <tr><td>Mardi</td><td>___h___ à ___h___</td><td>___h</td><td>Vendredi</td><td>___h___ à ___h___</td><td>___h</td></tr>
-    <tr><td>Mercredi</td><td>___h___ à ___h___</td><td>___h</td><td>Samedi</td><td>___h___ à ___h___</td><td>___h</td></tr>
-    <tr style="background:#eef7f4;font-weight:700"><td colspan="5">Total hebdomadaire retenu (durée conventionnelle : 45 h, max. 48 h en moyenne sur 4 mois) :</td><td>_____ h/sem</td></tr>
+    <tr><th>Jour</th><th>Heure d'arrivée</th><th>Heure de départ</th><th>Total heures</th></tr>
+    <tr><td>Lundi</td><td>____ h ____</td><td>____ h ____</td><td>____ h</td></tr>
+    <tr><td>Mardi</td><td>____ h ____</td><td>____ h ____</td><td>____ h</td></tr>
+    <tr><td>Mercredi</td><td>____ h ____</td><td>____ h ____</td><td>____ h</td></tr>
+    <tr><td>Jeudi</td><td>____ h ____</td><td>____ h ____</td><td>____ h</td></tr>
+    <tr><td>Vendredi</td><td>____ h ____</td><td>____ h ____</td><td>____ h</td></tr>
+    <tr><td>Samedi</td><td>____ h ____</td><td>____ h ____</td><td>____ h</td></tr>
+    <tr><td>Dimanche</td><td>____ h ____</td><td>____ h ____</td><td>____ h</td></tr>
+    <tr style="background:#eef7f4;font-weight:700"><td colspan="3">Total hebdomadaire de base à reporter au contrat :</td><td>____ h / sem</td></tr>
   </table>
-  <p><strong>Jour de repos hebdomadaire :</strong> Dimanche (ou ________) · Travail exceptionnel : [ ☐ Majoration 25 % ☐ Repos majoré 25 % ☐ Non prévu ]</p>
+  <p>[ ☐ ] <strong>B. Accueil irrégulier — planning variable remis par l'employeur :</strong> Heures/semaine : ____ h · Délai remise planning : ____ j · Délai modification : ____ j par écrit. Une fois remis dans le délai convenu, il est définitif et toute heure au-delà est complémentaire.<br>
+  [ ☐ ] <strong>C. Nombre d'heures garanti :</strong> [ ☐ Avec jours fixes ☐ Sans jour fixe ] · Heures garanties/semaine : ____ h (dépassements facturés en heures complémentaires/majorées, CCN art. 96.4).</p>
 
-  <!-- ART 8 -->
+  <div class="sub">2. Décompte du temps de travail</div>
+  <p>Le travail débute à l'heure prévue au contrat ou au planning, ou à l'heure d'arrivée de l'enfant si elle est antérieure ; il prend fin à l'heure prévue ou à l'heure de départ de l'enfant si elle est postérieure. Le temps de transmission en fait partie. Tout retard doit être signalé au plus tôt : il prolonge le temps d'accueil et le décompte.</p>
+
+  <div class="sub">3. Jour de repos hebdomadaire</div>
+  <p>Un seul jour de repos par semaine, de préférence le dimanche, identique pour tous les employeurs ; repos d'au moins 35 heures consécutives (24 h + 11 h), et pas plus de 6 jours de suite (CASF art. L. 423-21 ; CCN art. 46 et 100). Si l'enfant est exceptionnellement confié ce jour-là, avec accord écrit : soit rémunération majorée de 25 %, soit repos rémunéré majoré (1 h travaillée = 1 h 15 de repos).<br>
+  Jour retenu : ________ · Choix si accueil exceptionnel : [ ☐ Majoration 25 % ☐ Repos majoré 25 % ☐ Non prévu ]</p>
+
+  <!-- ARTICLE 8 -->
   <div class="saut"></div>
   <div class="art-bloc"><span class="badge">ARTICLE 8</span><h2 class="art-title">— Jours fériés</h2></div>
-  <p><strong>1<sup>er</sup> mai :</strong> [ ☐ Chômé (maintenu) ] &nbsp; [ ☐ Travaillé (majoré à 100 %) ] · <em>Journée de solidarité : non applicable.</em><br>
-  <strong>Jours fériés ordinaires :</strong> [ ☐ Tous chômés ] &nbsp; [ ☐ Travaillés (préciser) : <span class="ligne" style="min-width:190px"></span> — Majoration : ____ % (min. 10 %) ]</p>
+  <p>Onze jours fériés légaux, dont le 1<sup>er</sup> mai (CCN art. 47.1 et 47.2 ; C. trav. art. L. 3133-1, CASF art. L. 423-2). Le 1<sup>er</sup> mai est chômé s'il tombe un jour habituellement travaillé, sans réduction de salaire. La journée de solidarité ne s'applique pas aux assistant(e)s maternel(le)s.</p>
+  <p><strong>1. Le 1<sup>er</sup> mai :</strong> [ ☐ Chômé (payé sans condition) ] &nbsp; [ ☐ Travaillé (avec accord exprès — majoration 100 %) ]<br>
+  <strong>2. Les dix jours fériés ordinaires :</strong> chômés par défaut ; ne peuvent être travaillés que d'un commun accord écrit (majoration min. 10 %).<br>
+  [ ☐ Tous chômés ] &nbsp; [ ☐ Travaillés (préciser) : <span class="ligne" style="min-width:190px"></span> — Taux de majoration : ____ % ]</p>
   <div class="why">
-    <strong>Clause facultative — Suppression de la condition d'activité veille/lendemain :</strong> [ ☐ Retenue ] [ ☐ Non retenue ]<br>
-    <em>Pourquoi la retenir :</em> le jour férié chômé étant déjà compris dans la mensualisation, cette clause évite toute vérification complexe si le salarié est absent la veille ou le lendemain, sans aucun surcoût pour l'employeur.
+    <strong>3. Clause facultative — Suppression de la condition d'activité veille/lendemain (CCN art. 47.2) :</strong><br>
+    <em>Condition actuelle :</em> le jour férié chômé n'est payé que si le salarié a travaillé le dernier jour qui précède le férié et le premier jour qui le suit (sauf absence autorisée).<br>
+    <strong>Pourquoi la retenir :</strong> cette clause supprime cette condition — le férié tombant un jour d'accueil prévu reste payé quelle que soit la semaine écoulée, sans vérification à faire. Comme le jour férié chômé est déjà compris dans la mensualisation, elle ne coûte rien de plus à l'employeur et est acquise pour toute la durée du contrat (ne concerne pas le 1<sup>er</sup> mai).<br>
+    [ ☐ Clause retenue ] &nbsp;&nbsp; [ ☐ Clause non retenue ]
   </div>
-  <p>[ ☐ ] <strong>Lu et accepté (planning variable sans jour fixe, art. 98.1.2) :</strong> en semaine avec férié, l'employeur ne planifie que les jours restants de la semaine.</p>
+  <p><strong>4. Semaine d'accueil programmée ou de non-accueil :</strong> en semaine programmée (52 sem. ou ≤ 46 sem.), le férié tombant un jour habituel est maintenu. En semaine de non-accueil programmée (≤ 46 sem.), aucune rémunération ni récupération n'est due.</p>
+  <p><strong>5. Planning variable sans jours fixes (CCN art. 98.1.2) :</strong> lorsqu'un jour férié tombe dans la semaine (ex : 3 j/sem sans jour fixe), l'employeur ne planifie que les jours restants (2 j au lieu de 3). S'il emploie 3 jours en plus du férié, la semaine passe à 4 jours (1 jour supplémentaire à rémunérer).<br>
+  [ ☐ ] Je prends acte de ce qui précède et, le cas échéant, à mettre en place.</p>
 
-  <!-- ART 9 & 10 -->
-  <div class="art-bloc"><span class="badge">ARTICLES 9 &amp; 10</span><h2 class="art-title">— Taux horaire, mensualisation et heures en plus</h2></div>
-  <div class="box">
-    <p><strong>Taux horaire :</strong> _____ € net indicatif (soit _____ € brut) · <strong>Heures/sem :</strong> ____ h · <strong>Semaines/an :</strong> ____<br>
-    <strong>Mensualisation estimée :</strong> _______ € net / mois (_______ € brut / mois) · <em>Pajemploi : ___ h normales / ___ jours d'activité</em><br>
-    [ ☐ ] <strong>Clause (Art. 9) :</strong> Réexamen du taux horaire à chaque date anniversaire <em>(installe un rendez-vous annuel serein sans gêne)</em>.<br>
-    [ ☐ ] <strong>Lu et accepté (Art. 9 — année incomplète) :</strong> Principe de la régularisation annuelle prévisionnelle et définitive en fin de contrat.</p>
-  </div>
-  <div class="box">
-    <p><strong>Majoration au-delà de 45 h/sem :</strong> ____ % (min. 10 %) · <strong>Heures complémentaires (jusqu'à 45 h) :</strong> taux normal (ou ____ %)<br>
-    [ ☐ ] <strong>Lu et accepté (Art. 10) :</strong> Limites d'ordre public (48 h/sem. en moyenne sur 4 mois, 2 250 h/an tous employeurs) &amp; seuil du tiers (16 sem.).<br>
-    [ ☐ ] <strong>Lu et accepté (Art. 10) :</strong> Arrivées anticipées (avec accord) et départs tardifs (le temps court de l'arrivée réelle au départ réel).<br>
-    [ ☐ ] <strong>Clause (Art. 10) :</strong> Tout quart d'heure commencé (arrivée anticipée et départ tardif) est dû.<br>
-    [ ☐ ] <strong>Clause (Art. 10 — contrats &gt; 45 h) :</strong> Maintien des heures majorées en cas de jour férié ou absence du parent.</p>
-  </div>
-
-  <!-- ART 11 à 14 -->
+  <!-- ARTICLE 9 -->
   <div class="saut"></div>
-  <div class="art-bloc"><span class="badge">ARTICLES 11 à 14</span><h2 class="art-title">— Indemnités, repas, déplacements et paiement</h2></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 9</span><h2 class="art-title">— Taux horaire et mensualisation</h2></div>
+  <p>Le taux horaire ne peut être inférieur aux minima conventionnels (CCN art. 107 et annexe 5). Le net dépend des cotisations salariales : il est donné à titre indicatif.</p>
+  <p><strong>1. Taux horaire retenu :</strong> Brut : _____ € / h · Net indicatif : _____ € / h</p>
+  <div class="why">
+    <strong>2. Clause — Réexamen à chaque date anniversaire :</strong> [ ☐ Clause retenue ] &nbsp; [ ☐ Clause non retenue ]<br>
+    <strong>Pourquoi la retenir :</strong> sans cette clause, le taux fixé au départ ne bouge plus et personne n'ose aborder la question. La date anniversaire donne un rendez-vous qui existe de lui-même, au vu du travail accompli, de l'ancienneté et du coût de la vie. Elle n'engage à rien : elle installe seulement le moment d'en parler.
+  </div>
+  <div class="why">
+    <strong>3. Clause — Réexamen du taux en cas de baisse du temps d'accueil :</strong> [ ☐ Clause retenue ] &nbsp; [ ☐ Clause non retenue ]<br>
+    <strong>Pourquoi la retenir :</strong> le taux a été négocié pour un volume d'heures donné. Si ce volume baisse (heures réduites, jours retirés, passage en périscolaire), les parties s'assoient pour réexaminer le taux avant qu'un déséquilibre ne s'installe.
+  </div>
   <div class="box">
-    <p><strong>Entretien (Art. 11) :</strong> [ ☐ Minimum légal en vigueur (min. 2,65 €/j) ] &nbsp; [ ☐ Forfait supérieur : ____ €/j ] · [ ☐ Réexamen anniversaire ]<br>
-    <strong>Repas (Art. 12) :</strong> [ ☐ Fournis par l'assmat ] &nbsp; [ ☐ Fournis par les parents (valeur fiscale : ____ €/j) ] &nbsp; [ ☐ Mixte ]<br>
-    <em>Si fournis par l'assmat :</em> Collation : ___ € · Déjeuner : ___ € · Goûter : ___ € · Dîner : ___ € · [ ☐ Réexamen anniversaire ]<br>
-    <strong>Déplacements (Art. 13) :</strong> [ ☐ Non concerné ] &nbsp; [ ☐ Concerné : ____ €/km (entre barème admin. et fiscal) ]<br>
-    <strong>Paiement (Art. 14) :</strong> Le ___ de chaque mois · [ ☐ Virement ] [ ☐ Chèque ] [ ☑ <strong>Pajemploi+ (recommandé : aucun reste à avancer)</strong> ]</p>
+    <p><strong>4. Calcul de la mensualisation (CCN art. 97, 108.1 et 109.1) :</strong><br>
+    Heures/sem : ____ h · Semaines/an : ____ · Salaire mensuel brut : ______ € · Net indicatif : ______ €<br>
+    <em>Pajemploi (arrondis) :</em> ____ h normales (arrondi au plus proche) · ____ jours d'activité (arrondi à l'entier supérieur).</p>
+    <p style="margin-bottom:0"><strong>5. Régularisation (accueil sur 46 semaines ou moins — CCN art. 109.2 &amp; 124) :</strong> [ ☐ ] <em>Je prends acte de la régularisation annuelle prévisionnelle à chaque date anniversaire</em> (par écrit en 2 exemplaires, sans paiement immédiat) et de la liquidation définitive en fin de contrat.</p>
   </div>
 
-  <!-- ART 15 & 16 -->
-  <div class="art-bloc"><span class="badge">ARTICLES 15 &amp; 16</span><h2 class="art-title">— Absences maladie (enfant &amp; salarié), formation et SPSTN</h2></div>
-  <div class="why">
-    <strong>Art. 15 — Clause 1 : Refus d'accueil pour maladie/éviction avec maintien :</strong> [ ☐ Retenue ] [ ☐ Non retenue ]<br>
-    <em>Pourquoi la retenir :</em> protège la santé des enfants accueillis en posant des critères clairs sans pénaliser le salaire le jour même.<br><br>
-    <strong>Art. 15 — Clause 2 : Renonciation à la déduction des 5 jours maladie enfant :</strong> [ ☐ Retenue ] [ ☐ Non retenue ]<br>
-    <em>Pourquoi la retenir :</em> évite les calculs complexes sur les courtes maladies de l'enfant et permet de le garder au chaud sereinement.
-  </div>
-  <div class="why">
-    <strong>Art. 16 — Clause : Enfant malade de l'assistant(e) maternel(le) (3 j/an ou 5 j si &lt; 1 an / 3 enf.) :</strong> [ ☐ Maintien 100 % ] [ ☐ Sans maintien ]<br>
-    <em>Pourquoi la retenir :</em> ces jours ne sont pas accueillis ; maintenir le salaire évite à votre assmat de devoir choisir entre son enfant et sa paie.<br><br>
-    <strong>Art. 16 — Clause : Force majeure / crise sanitaire :</strong> [ ☐ Retenue avec plafond : ___ j/épisode ] [ ☐ Sans plafond ] [ ☐ Non retenue ]<br>
-    <em>Pourquoi la retenir :</em> en cas de fermeture imposée par les autorités, personne n'est responsable et le salaire reste sécurisé.
-  </div>
-  <p>[ ☐ ] <strong>Lu et informé (Art. 16) :</strong> Absences de l'assmat (événements familiaux maintenus), formation continue (Ipéria) et visites médicales SPSTN/APNI (défrayées par l'APNI, sans maintien de salaire par l'employeur).</p>
-
-  <!-- ART 17 & 18 -->
+  <!-- ARTICLE 10 -->
   <div class="saut"></div>
-  <div class="art-bloc"><span class="badge">ARTICLES 17 &amp; 18</span><h2 class="art-title">— Congés payés et rupture de contrat</h2></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 10</span><h2 class="art-title">— Heures complémentaires et heures majorées</h2></div>
+  <p><strong>1. Majorations :</strong> Heures complémentaires (jusqu'à 45 h/sem) : ____ % (taux de base par défaut) · Heures majorées (à partir de la 46<sup>e</sup> h) : ____ % (minimum 10 %). <em>Conseil : préférer un taux unique pour simplifier les calculs et Pajemploi.</em></p>
   <div class="box">
-    <p><strong>Congés payés (Art. 17) :</strong> [ ☐ ] <em>Le parent a été informé :</em> acquisition 2,5 j/mois (max. 30 j), +2 j/enfant à charge &lt; 15 ans, fixation des dates avant le 1<sup>er</sup> mars, fractionnement, report si arrêt maladie, décompte 6 j/sem. (5 j si férié chômé).<br>
-    <strong>Paiement en 46 sem. ou moins :</strong> [ ☐ En 1 fois en juin ] &nbsp; [ ☐ Lors du congé principal ] &nbsp; [ ☑ <strong>Au fur et à mesure de la prise (lisse le budget)</strong> ]</p>
+    <p><strong>2. Arrivée anticipée et départ tardif :</strong><br>
+    • <em>Arrivée anticipée (avec accord préalable du salarié) :</em> [ ☐ ] Clause retenue — décompte par quart d'heure (15, 30 ou 60 min avant).<br>
+    • <em>Départ tardif :</em> [ ☐ ] Clause retenue — tout quart d'heure commencé est dû (5 min = 1/4 h, 20 min = 2/4 h).<br>
+    <strong>3. Limites et pluralité d'employeurs (art. 96.3 ; CASF L. 423-22) :</strong> max. 48 h/sem en moyenne sur 4 mois et 2 250 h/an tous employeurs confondus (une heure simultanée ne compte qu'une fois). [ ☐ ] <em>Je prends acte et j'accepte ces limites d'ordre public.</em><br>
+    <strong>4. Seuil de tolérance (art. 96.4) :</strong> échange dès que les dépassements sont répétitifs (avant les 16 sem. consécutives). [ ☐ Retenue ] [ ☐ Non retenue ]</p>
   </div>
+  <div class="why">
+    <strong>5. Contrats de plus de 45 heures hebdomadaires (mensualisation calée sur 45 h) :</strong><br>
+    [ ☐ ] <em>Le parent employeur a pris acte et accepte le maintien des heures majorées en cas de jour férié chômé ou d'absence du parent.</em><br>
+    <strong>Pourquoi la retenir :</strong> les heures majorées étaient déjà prévues au contrat et acceptées par le salarié. Si un jour férié ou une absence du parent raccourcit la semaine, la perte de majoration serait une sanction sans faute pour l'assmat. Sans surcoût, la clause maintient simplement ce qui était prévu.
+  </div>
+
+  <!-- ARTICLE 11 & 12 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 11</span><h2 class="art-title">— Indemnité d'entretien</h2></div>
+  <p>Versée par jour de <strong>présence effective</strong> (non due en absence, ni pendant les CP, hors assiette des CP, non soumise à cotisations). Minimum : 90 % du MG pour 9 h, proratisé, plancher 2,65 €/jour (CCN art. 114.1).</p>
+  <p><strong>Mode retenu :</strong> [ ☐ Au minimum applicable ] &nbsp; [ ☐ Forfait supérieur : ____ €/j ] &nbsp; [ ☐ À l'heure : ____ €/h ]</p>
+  <div class="why">
+    <strong>Clause — Réexamen à chaque date anniversaire :</strong> [ ☐ Clause retenue ] [ ☐ Non retenue ]<br>
+    <strong>Pourquoi la retenir :</strong> la date anniversaire lève la gêne d'aborder l'évolution du coût de la vie : le montant se revoit ensemble par avenant (le minimum légal, lui, suit de plein droit le minimum garanti).
+  </div>
+
+  <div class="art-bloc"><span class="badge">ARTICLE 12</span><h2 class="art-title">— Indemnité de repas</h2></div>
+  <p>Seul le repas fourni par l'assistant(e) maternel(le) ouvre droit à l'indemnité (non salariale, non due en absence). Si les parents fournissent les repas, la valeur évaluée au contrat est un avantage en nature imposable (hors lait maternel ; l'eau relève de l'entretien).</p>
+  <table>
+    <tr><th>Repas</th><th>Fourni par les parents</th><th>Fourni par l'assmat (tarif)</th></tr>
+    <tr><td>Collation du matin / Petit-déj</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — ____ €</td></tr>
+    <tr><td>Déjeuner</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — ____ €</td></tr>
+    <tr><td>Goûter</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — ____ €</td></tr>
+    <tr><td>Dîner</td><td>[ ☐ oui ]</td><td>[ ☐ oui ] — ____ €</td></tr>
+  </table>
+  <p><strong>Si fournis par les parents (avantage en nature) :</strong> Avant 1 an : ____ €/j · 1 à 3 ans : ____ €/j · 3 à 6 ans : ____ €/j</p>
+  <div class="why">
+    <strong>Clause — Réexamen du tarif des repas à la date anniversaire :</strong> [ ☐ Clause retenue ] [ ☐ Non retenue ]<br>
+    <strong>Pourquoi la retenir :</strong> le coût des denrées augmente chaque année et l'appétit de l'enfant évolue ; ce rendez-vous annuel évite toute gêne.
+  </div>
+
+  <!-- ARTICLE 13 & 14 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 13</span><h2 class="art-title">— Indemnité kilométrique (frais de déplacement)</h2></div>
+  <p>Due si déplacement nécessaire demandé par l'employeur et accepté avec le véhicule du salarié (CCN art. 57 et 113 ; exonérée jusqu'au barème fiscal, répartie au prorata des enfants transportés).<br>
+  [ ☐ Non concerné ] &nbsp; [ ☐ Concerné : Barème admin. (___ CV) / Barème fiscal (___ CV, +20 % si électrique) / Tarif fixe : ____ €/km ]</p>
+  <div class="why">
+    <strong>Clause — Vérification des barèmes à chaque revalorisation :</strong> [ ☐ Clause retenue ] [ ☐ Non retenue ]<br>
+    <strong>Pourquoi la retenir :</strong> évite de passer sous le minimum administratif (rappel pour l'employeur) ou au-dessus du plafond fiscal (perte d'exonération).
+  </div>
+
+  <div class="art-bloc"><span class="badge">ARTICLE 14</span><h2 class="art-title">— Paiement du salaire et déclaration Pajemploi</h2></div>
   <div class="box">
-    <p><strong>Rupture de contrat (Art. 18) :</strong> [ ☐ ] <em>Le parent a été informé :</em> modes de rupture (retrait, démission, essai), préavis (8 j &lt; 3 mois · 15 j de 3 mois à &lt; 1 an · 1 mois ≥ 1 an), solde de tout compte (salaire, régul., ICCP, indemnité 1/80<sup>e</sup>), documents de fin de contrat, reçu pour solde et déclaration Pajemploi.<br>
-    <strong>Clauses facultatives d'indemnité de rupture :</strong><br>
-    • Clause 1 (suppression de la condition des 9 mois — due dès le 1<sup>er</sup> jour) : [ ☐ Retenue ] [ ☐ Non retenue ]<br>
-    • Clause 2 (montant majoré supérieur au 1/80<sup>e</sup> légal) : [ ☐ Retenue : <span class="ligne" style="min-width:160px"></span> ] [ ☐ Non retenue ]</p>
+    <p><strong>Date de versement :</strong> le ___ de chaque mois (ou dernier jour ouvré précédent si week-end/férié) · <strong>Relevé mensuel remis au plus tard :</strong> le ___ du mois.<br>
+    <strong>Mode de règlement :</strong> [ ☐ Virement bancaire ] &nbsp; [ ☐ Chèque ] &nbsp; [ ☑ <strong>Pajemploi+ (vivement recommandé : prélèvement du reste à charge et versement direct par l'Urssaf)</strong> ]<br>
+    <strong>Titres CESU préfinancés :</strong> [ ☐ Sans titres ] [ ☐ CESU papier ] [ ☐ e-CESU dématérialisés (recommandé) ]</p>
+  </div>
+
+  <!-- ARTICLE 15 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 15</span><h2 class="art-title">— Absences pour maladie de l'enfant</h2></div>
+  <p>Les absences non prévues de l'enfant sont rémunérées. Avec un certificat médical (ou hospitalisation), la convention permet de déduire jusqu'à <strong>5 jours par an</strong> (courtes absences) et jusqu'à <strong>14 jours calendaires consécutifs</strong> (CCN art. 105 ; CASF art. L. 423-20).</p>
+  <div class="why">
+    <strong>1. Clause 1 — Refus d'accueil pour maladie ou éviction et maintien du salaire (DREETS Occitanie 16/03/2023) :</strong><br>
+    L'accueil peut être refusé en cas de fièvre, vomissements/diarrhées importants ou maladie contagieuse ; l'employeur renonce à l'art. L. 423-20 et maintient le salaire (hors indemnités).<br>
+    <strong>Pourquoi la retenir :</strong> sans elle, l'assistant(e) maternel(le) qui écarte un enfant malade sans certificat s'expose à une retenue alors qu'elle protège l'enfant et les autres accueillis. Avec elle, la décision prise de bonne foi le jour même ne coûte rien à l'un ni à l'autre.<br>
+    [ ☐ Clause retenue ] &nbsp; [ ☐ Clause non retenue ]
+  </div>
+  <div class="why">
+    <strong>2. Clause 2 — Renonciation à la déduction des 5 jours (art. 105) :</strong><br>
+    L'employeur renonce à déduire les 5 jours d'absence maladie avec certificat médical (et s'engage à reprendre le paiement au-delà de 14 jours consécutifs plutôt que de rompre).<br>
+    <strong>Pourquoi la retenir :</strong> sans elle, le parent n'a le choix qu'entre la déduction et le refus de l'accueil. Avec elle, l'enfant peut rester chez lui sans calcul compliqué ni amputation du salaire.<br>
+    [ ☐ Clause retenue ] &nbsp; [ ☐ Clause non retenue ] &nbsp; <em>(Si non retenue, nb de jours déduits : ____ / 5)</em>
+  </div>
+
+  <!-- ARTICLE 16 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 16</span><h2 class="art-title">— Absences de l'assistant(e) maternel(le), formation et santé</h2></div>
+  <p><strong>1. Absences sans maintien de salaire :</strong> maladie/AT (IJ Sécu + prévoyance Ircem), convenance personnelle, congé enfant malade du salarié (3 j/an, ou 5 j si enfant &lt; 1 an ou 3 enfants &lt; 16 ans), grève, absence injustifiée (retenue art. 111, indemnités non dues).</p>
+  <div class="why">
+    <strong>2. Clause — Maintien du salaire en cas de force majeure ou crise sanitaire :</strong><br>
+    [ ☐ Clause retenue avec plafond : ___ j/épisode ] &nbsp; [ ☐ Clause retenue sans plafond ] &nbsp; [ ☐ Clause non retenue ]<br>
+    <strong>Pourquoi la retenir :</strong> l'absence est subie par l'assistant(e) maternel(le) suite à une décision administrative (fermeture, évacuation) ou catastrophe naturelle : elle était prête à accueillir et perdrait son salaire sans faute de sa part.
+  </div>
+  <div class="why">
+    <strong>3. Clause — Congé pour enfant malade du salarié (3 j ou 5 j) :</strong> [ ☐ Option maintien 100 % ] &nbsp; [ ☐ Option sans maintien ]<br>
+    <strong>Pourquoi le prévoir :</strong> trois à cinq jours non rémunérés pèsent lourd dans une année quand son propre enfant tombe malade. Le maintien évite au salarié d'avoir à choisir entre son enfant et son salaire.
+  </div>
+  <p><strong>4. Congés maintenus à 100 % pour événements familiaux (art. 48-1-3-1) :</strong> Mariage/PACS salarié (4 j), mariage enfant (1 j), naissance/adoption (3 j), décès enfant (12 j ou 14 j + 8 j deuil), annonce handicap/pathologie chronique enfant (5 j), décès conjoint/parents/frère/sœur (3 j), grand-parent/petit-enfant (1 j).<br>
+  <strong>5. Formation continue (Ipéria, art. 104) &amp; suivi santé au travail (SPSTN / APNI, art. 43) :</strong> salaire maintenu pendant la formation sur temps d'accueil ; visite médicale défrayée directement par l'APNI (36,50 € présentiel / 12,75 € distance), sans maintien de salaire par l'employeur.<br>
+  [ ☐ ] <em>Le parent employeur a pris acte et a été informé des règles de l'Article 16 (absences, formation, SPSTN/APNI).</em></p>
+
+  <!-- ARTICLE 17 -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 17</span><h2 class="art-title">— Congés payés, droits et prise</h2></div>
+  <p>Acquisition dès le 1<sup>er</sup> jour travaillé : 2,5 jours ouvrables par mois (max. 30 j, du 1<sup>er</sup> juin au 31 mai). Au 31 mai, comparaison obligatoire entre <strong>règle du 10 %</strong> et <strong>maintien de salaire</strong> (la plus favorable retenue).</p>
+  <div class="box">
+    <p><strong>Points d'information à valider avec le parent employeur :</strong><br>
+    • <strong>Jours supplémentaires pour enfant à charge :</strong> +2 j ouvrables par enfant &lt; 15 ans au 30 avril (plafond 30 j pour les 21 ans et +).<br>
+    • <strong>Fixation des dates :</strong> arrêtées par écrit au plus tard le <strong>1<sup>er</sup> mars</strong> (4 sem. été dont 12 j continus + 1 sem. hiver). En multi-employeurs, à défaut d'accord, le salarié fixe les dates.<br>
+    • <strong>Fractionnement du congé principal :</strong> +1 j (3 à 5 j pris hors mai–oct.) ou +2 j (6 j et +), hors 5<sup>e</sup> semaine, sans renonciation possible.<br>
+    • <strong>Report en cas d'arrêt maladie :</strong> les CP coïncidant avec un arrêt maladie ne sont pas perdus et sont reportés.<br>
+    • <strong>Décompte &amp; jours fériés :</strong> 6 jours ouvrables par semaine (5 jours si un férié chômé tombe du lundi au samedi).<br>
+    [ ☐ ] <em>Le parent employeur a été informé de l'ensemble de ces dispositions (Art. 17).</em></p>
+    <p style="margin-bottom:0"><strong>Mode de versement en accueil sur 46 semaines ou moins</strong> <em>(le 10 % mensuel dès le 1<sup>er</sup> mois est interdit)</em> :<br>
+    [ ☐ En une fois au mois de juin ] &nbsp; [ ☐ Lors de la prise principale ] &nbsp; [ ☑ <strong>Au fur et à mesure de la prise (conseillé : lisse le budget des parents)</strong> ]</p>
+  </div>
+
+  <!-- ARTICLE 18 & CLÔTURE -->
+  <div class="saut"></div>
+  <div class="art-bloc"><span class="badge">ARTICLE 18</span><h2 class="art-title">— Rupture de contrat</h2></div>
+  <div class="box">
+    <p><strong>1. Modes de rupture :</strong> pendant la période d'essai (par écrit, sans préavis ni indemnité de rupture) · retrait de l'enfant par l'employeur (LRAR ou remise contre décharge, sans motif illicite) · démission du salarié (écrite) · rupture d'un commun accord · suspension/retrait d'agrément ou faute grave/lourde (sans préavis ni indemnité de rupture).</p>
+    <p><strong>2. Préavis (hors essai, faute grave/lourde et retrait d'agrément — CCN art. 120) :</strong> <strong>8 jours calendaires</strong> (&lt; 3 mois d'ancienneté) · <strong>15 jours calendaires</strong> (3 mois à &lt; 1 an) · <strong>1 mois</strong> (1 an et +), à compter de la 1<sup>re</sup> présentation ou remise en main propre. Suspendu uniquement par AT/MP, maternité ou CP.</p>
+    <p><strong>3. Solde de tout compte &amp; documents obligatoires :</strong> dernier salaire, régularisation définitive (≤ 46 sem.), ICCP (comparaison 10 % / maintien), indemnité de rupture (1/80<sup>e</sup> des salaires bruts dès 9 mois en cas de retrait d'enfant, exonérée de cotisations et d'impôt). Remise du dernier bulletin (après déclaration de fin de contrat Pajemploi), certificat de travail, attestation France Travail et reçu pour solde de tout compte.<br>
+    [ ☐ ] <em>Le parent employeur a été informé de l'ensemble des règles de rupture, préavis, indemnités et documents (Art. 18).</em></p>
+  </div>
+  <div class="why">
+    <strong>4. Clauses facultatives relatives à l'indemnité de rupture (art. 121.1) :</strong><br>
+    • <strong>Clause 1 — Suppression de la condition des 9 mois (due dès le 1<sup>er</sup> jour) :</strong> [ ☐ Retenue ] [ ☐ Non retenue ]<br>
+    • <strong>Clause 2 — Montant majoré supérieur au 1/80<sup>e</sup> légal :</strong> [ ☐ Retenue : <span class="ligne" style="min-width:130px"></span> ] [ ☐ Non retenue ]<br>
+    <strong>Pourquoi ce montant est négociable :</strong> il n'existe pas d'indemnité légale de licenciement pour les assistants maternels ; seule l'indemnité conventionnelle de 1/80<sup>e</sup> s'applique, et elle reste modeste (environ une demi-mensualité après 3 ans). Comme elle n'est pas d'ordre public, les parties peuvent librement convenir d'un montant plus favorable.
   </div>
 
   <!-- CLÔTURE -->
