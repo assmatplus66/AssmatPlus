@@ -474,21 +474,6 @@
     <div id="modal-fiche-contenu" class="fiche-contenu" style="flex:1;overflow-y:auto;padding:18px 28px 28px;line-height:1.6"></div>
   </div>
 </div>
-par celui-ci :
-
-<!-- Fenêtre de lecture / impression d'une fiche dynamique -->
-<div class="modal-bg" id="modal-fiche">
-  <div class="modal-box large" style="padding-top:0">
-    <div style="position:sticky;top:0;background:#fff;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0 12px;margin-bottom:16px;border-bottom:2px solid #f0eeff">
-      <h3 id="modal-fiche-titre" style="color:var(--primary);margin:0;flex:1;min-width:200px"></h3>
-      <div style="display:flex;align-items:center;gap:12px">
-        <button type="button" class="btn btn-sm" onclick="imprimerFicheModale()">🖨️ Imprimer / PDF</button>
-        <button type="button" class="modal-close" style="position:static" onclick="g('modal-fiche').classList.remove('show')" title="Fermer">✖</button>
-      </div>
-    </div>
-    <div id="modal-fiche-contenu" class="fiche-contenu" style="line-height:1.6"></div>
-  </div>
-</div>
 
 <!-- Fenêtre discrète d'invitation à laisser un avis avant départ -->
 <div class="modal-bg" id="modal-exit-avis">
@@ -1108,6 +1093,13 @@ par celui-ci :
           </div>
           <div id="k-non-accueil-verif" style="margin-top:8px;font-size:.9rem"></div>
         </div>
+		
+		<div style="margin-top:10px">
+		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+			 <input type="checkbox" id="k-clPlanningVar" style="width:auto">
+			 <span>Lu et accepté par le parent (Art. 7 &amp; 8) : Clause « Planning variable sans jours fixes » (en cas de jour férié, l'employeur ne planifie que les jours restants de la semaine)</span>
+		   </label>
+		 </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Article 8 — Jours fériés</h4>
@@ -1152,20 +1144,33 @@ par celui-ci :
           </div>
           <div><label for="k-maj">Majoration au-delà de 45 h (%)</label><input type="number" id="k-maj" step="1" value="10"></div>
         </div>
-        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clReexamenTaux" style="width:auto">
-            <span>Clause facultative (Art. 9) : Réexamen du taux horaire à chaque date anniversaire</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clQuartHeure" style="width:auto">
-            <span>Clause facultative (Art. 10) : Tout quart d'heure commencé (départ tardif) est dû</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clMajFerie" style="width:auto">
-            <span>Clause facultative (Art. 10) : Maintien des heures majorées en cas de férié ou absence du parent</span>
-          </label>
-        </div>
+		
+		<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+			 <input type="checkbox" id="k-clReexamenTaux" style="width:auto">
+			 <span>Clause facultative (Art. 9) : Réexamen du taux horaire à chaque date anniversaire</span>
+		   </label>
+		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+			 <input type="checkbox" id="k-clRegulOk" style="width:auto">
+			 <span>Lu et accepté par le parent (Art. 9) : Principe de la régularisation prévisionnelle annuelle et définitive en fin de contrat (année incomplète)</span>
+		   </label>
+		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+			 <input type="checkbox" id="k-clLimitePlur" style="width:auto">
+			 <span>Lu et accepté par le parent (Art. 10) : Limites des dépassements (48 h/sem. en moyenne, 2 250 h/an), pluralité d'employeurs et seuil du tiers (16 semaines)</span>
+		   </label>
+		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+			 <input type="checkbox" id="k-clArriveeAntic" style="width:auto">
+			 <span>Clause facultative (Art. 10) : Arrivée anticipée de l'enfant (avec accord de l'assmat, décomptée au quart d'heure commencé comme les retards du soir)</span>
+		   </label>
+		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+			 <input type="checkbox" id="k-clQuartHeure" style="width:auto">
+			 <span>Clause facultative (Art. 10) : Tout quart d'heure commencé (départ tardif) est dû</span>
+		   </label>
+		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+			 <input type="checkbox" id="k-clMajFerie" style="width:auto">
+			 <span>Clause facultative (Art. 10) : Maintien des heures majorées en cas de férié ou absence du parent</span>
+		   </label>
+		</div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Articles 11 à 14 — Indemnités, repas et paiement</h4>
@@ -1944,7 +1949,8 @@ const CHAMPS = [
 ];
 const CHAMPS_CHK = [
   'repriseAnciennete', 'adaptProlong', 'clFerieSansCond', 'clReexamenTaux', 'clQuartHeure',
-  'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clForceMajeure', 'clRupture9m', 'clRupture40e'
+  'clMajFerie', 'clRefusMaladie', 'clRenonc5j', 'clForceMajeure', 'clRupture9m', 'clRupture40e',
+  'clPlanningVar', 'clRegulOk', 'clLimitePlur', 'clArriveeAntic'
 ];
 const g = id => document.getElementById(id);
 let contratActif = null;
@@ -2627,8 +2633,14 @@ async function genererHtmlContrat(c){
       : '',
     taux_brut: euro(tBrut),
     taux_net: euro(tNet),
-    bloc_clause_reexamen_taux: c.clReexamenTaux
+    bloc_clause_plan_var: c.clPlanningVar
+	  ? clBox('Lu et accepté — Planning variable sans jours fixes (CCN art. 98.1.2)', 'Lorsque le contrat prévoit un nombre de jours d\'accueil sans jours fixes et qu\'un jour férié tombe sur cette semaine, l\'employeur définit et planifie uniquement les jours restants de la semaine (tout jour d\'accueil supplémentaire est rémunéré en sus).')
+	  : '',
+	bloc_clause_reexamen_taux: c.clReexamenTaux
       ? clBox('Clause retenue — Réexamen du taux horaire à chaque date anniversaire', 'Les parties font un point chaque année à la date anniversaire pour envisager une éventuelle revalorisation.')
+      : '',
+    bloc_clause_regul_ok: c.clRegulOk
+      ? clBox('Lu et accepté — Régularisation (année incomplète, CCN art. 109.2 & 124)', 'Le particulier employeur déclare avoir pris connaissance et accepter le mécanisme de régularisation prévisionnelle annuelle (à chaque date anniversaire) et de liquidation définitive en fin de contrat.')
       : '',
     calcul_mensu_retenu: estComplete
       ? `${euro(tBrut)} × ${num(+c.heures)} h × 52 ÷ 12 = <strong>${euro(r.salaire)} brut / mois</strong> (soit <strong>${euro(r.salaireNet)} net / mois</strong>)`
@@ -2640,8 +2652,10 @@ async function genererHtmlContrat(c){
       : `<br><em>Semaines sans accueil programmées :</em> ${naHtml}<br><strong>Régularisation annuelle :</strong> établie par écrit à chaque date anniversaire (CCN art. 109.2) et liquidée en fin de contrat.`,
     maj_pct: num(+(c.maj || 10)),
     taux_maj_brut: euro(tauxMajBrut),
-    bloc_clauses_art10: (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé', 'Tout quart d\'heure de dépassement entamé au départ tardif est dû.') : '')
-      + (c.clMajFerie ? clBox('Clause retenue — Maintien des heures majorées', 'Les heures majorées prévues au contrat restent dues même en cas de semaine comportant un jour férié ou une absence du parent.') : ''),
+    bloc_clauses_art10: (c.clLimitePlur ? clBox('Lu et accepté — Limites des dépassements, pluralité d\'employeurs et seuil du tiers (art. 96.3 & 96.4)', 'Le particulier employeur reconnaît que les dépassements ne peuvent franchir 48 h/sem. en moyenne sur 4 mois ni 2 250 h/an tous employeurs confondus, et que si les heures complémentaires excèdent le tiers du contrat pendant 16 semaines consécutives, les parties échangent sur l\'organisation du travail.') : '')
+	  + (c.clArriveeAntic ? clBox('Clause retenue — Arrivée anticipée de l\'enfant', 'Toute arrivée anticipée avant l\'heure prévue nécessite l\'accord de l\'assistant(e) maternel(le) et est décomptée par quart d\'heure entier, tout quart d\'heure commencé étant dû (selon les mêmes modalités que les départs tardifs).') : '')
+	  + (c.clQuartHeure ? clBox('Clause retenue — Quart d\'heure commencé (départ tardif)', 'Tout quart d\'heure de dépassement entamé au départ tardif est dû.') : '')
+	  + (c.clMajFerie ? clBox('Clause retenue — Maintien des heures majorées', 'Les heures majorées prévues au contrat restent dues même en cas de semaine comportant un jour férié ou une absence du parent.') : ''),
     entretien: c.entretien ? euro(+c.entretien) + ' / jour' : 'Barème légal en vigueur',
     bloc_repas_art12: repasOpt === '1'
       ? `<p><strong>Repas fournis par l'assistant(e) maternel(le) :</strong> base convenue : <strong>${c.repas ? euro(+c.repas) + '/jour' : '____ €'}</strong> (Petit-déj : ${fmtEur(c.repasPtDej)} | Déjeuner : ${fmtEur(c.repasDej)} | Goûter : ${fmtEur(c.repasGouter)} | Dîner : ${fmtEur(c.repasDiner)}).</p>`
@@ -4264,12 +4278,14 @@ const EXPLICATIONS_CONTRAT = {
         <li><strong>Régularisation (46 semaines ou moins) :</strong> comparaison annuelle prévisionnelle écrite à la date anniversaire (sans paiement immédiat) et liquidation définitive en fin de contrat (un trop-perçu reste acquis au salarié).</li>
       </ul>
       <h2>Article 10 — Heures complémentaires et majorées</h2>
-      <p><small>CCN art. 96.1 à 96.4, 99, 108.1 et 110.1.</small></p>
-      <ul>
-        <li><strong>Heures complémentaires (jusqu'à 45 h/sem.) :</strong> payées au taux horaire normal. Si elles dépassent le tiers du contrat pendant <strong>16 semaines consécutives</strong> (ou de façon répétée), un avenant doit être envisagé.</li>
-        <li><strong>Heures majorées (à partir de la 46<sup>e</sup> heure) :</strong> majoration minimale de <strong>10 %</strong>. Pour les contrats de plus de 45 h, la mensualisation est calée sur 45 h au taux normal et les heures majorées s'ajoutent chaque mois au réel.</li>
-        <li><strong>Exonération :</strong> les heures complémentaires/majorées bénéficient d'une réduction de cotisations salariales et d'une exonération d'impôt dans les limites légales.</li>
-      </ul>`
+	   <p><small>CCN art. 96.1 à 96.4, 99, 108.1 et 110.1 ; CASF art. L. 423-22.</small></p>
+	   <ul>
+		 <li><strong>Heures complémentaires (jusqu'à 45 h/sem.) :</strong> payées au taux horaire normal.</li>
+		 <li><strong>Heures majorées (à partir de la 46<sup>e</sup> heure) :</strong> majoration minimale de <strong>10 %</strong>. Pour les contrats de plus de 45 h, la mensualisation est calée sur 45 h au taux normal et les heures majorées s'ajoutent chaque mois au réel.</li>
+		 <li><strong>Arrivée anticipée &amp; départ tardif :</strong> nécessitent l'accord préalable du salarié (et peuvent être décomptés par quart d'heure commencé si les clauses sont retenues).</li>
+		 <li><strong>Limites des dépassements, pluralité d'employeurs et seuil du tiers :</strong> ces dépassements ne peuvent conduire à franchir <strong>48 heures de travail par semaine en moyenne sur quatre mois</strong>, ni le plafond de <strong>2 250 heures par an</strong>, tous contrats confondus (limites d'ordre public). Lorsque l'assistant(e) maternel(le) a plusieurs employeurs, il lui appartient de les informer de sa charge horaire totale. Aucun employeur ne peut demander un dépassement sans s'être assuré que le plafond annuel ne sera pas franchi (ce plafond s'apprécie du point de vue du salarié, et une heure d'accueil qui bénéficie simultanément à plusieurs enfants ne compte qu'une fois). Lorsque, à la demande du particulier employeur, les heures complémentaires excèdent le <strong>tiers de la durée prévue au contrat pendant 16 semaines consécutives</strong>, les parties se rencontrent afin d'échanger sur les modalités d'organisation du travail (CCN art. 96.4).</li>
+		 <li><strong>Exonération :</strong> les heures complémentaires/majorées bénéficient d'une réduction de cotisations salariales et d'une exonération d'impôt dans les limites légales.</li>
+	   </ul>`
   },
   art11_14: {
     titre: "Articles 11 à 14 — Indemnités, repas, déplacements et paiement",
