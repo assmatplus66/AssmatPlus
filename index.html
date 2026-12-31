@@ -1118,12 +1118,12 @@
 		
         <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clFerieSansCond" style="width:auto">
-            <span>Clause facultative (Art. 8) : Suppression de la condition d'activité encadrant le jour férié (maintenu sans condition de présence veille/lendemain)</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
             <input type="checkbox" id="k-clPlanningVar" style="width:auto">
             <span>Lu et accepté par le parent (Art. 8) : Planning variable sans jours fixes (en cas de jour férié, l'employeur ne planifie que les jours restants de la semaine)</span>
+          </label>
+		  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clFerieSansCond" style="width:auto">
+            <span>Clause facultative (Art. 8) : Suppression de la condition d'activité encadrant le jour férié (maintenu sans condition de présence veille/lendemain)</span>
           </label>
         </div>
 
@@ -2354,14 +2354,20 @@ function afficherRappels(){
   const rappels = [];
 
   // 1. Dates clés annuelles de la convention collective
-  if (mois === 1 && jour <= 20) {
-    rappels.push('💶 <strong>Nouvelle année :</strong> pensez à vérifier les éventuelles revalorisations du SMIC horaire et du minimum garanti.');
+  if (mois === 1) {
+    if (jour <= 20) {
+      rappels.push('💶 <strong>Nouvelle année :</strong> pensez à vérifier les éventuelles revalorisations du SMIC horaire et du minimum garanti.');
+    }
+    rappels.push('🏖️ <strong>Congés annuels :</strong> pensez dès maintenant à réfléchir aux dates de vos 5 semaines de congés payés (4 semaines en été dont 12 j continus, 1 semaine en hiver) à communiquer avant le 1er mars.');
   }
-  if (mois === 2) {
-    rappels.push('🏖️ <strong>Échéance du 1er mars :</strong> pensez à fixer par écrit les dates des congés payés avec les parents employeurs (Annexe 6).');
+  if (mois === 2 && jour < 14) {
+    rappels.push('🏖️ <strong>Échéance du 1er mars :</strong> commencez à échanger avec les parents employeurs pour valider vos dates de congés payés (onglet <em>📑 Annexes &amp; Suivi → Dates CP</em>).');
+  }
+  if (mois === 2 && jour >= 14) {
+    rappels.push('⏰ <strong>Rappel urgent — Échéance du 1er mars :</strong> l\'échéance arrive ! Pensez à fixer et remettre par écrit vos dates de congés payés aux parents avant le 1er mars (onglet <em>📑 Annexes &amp; Suivi → Dates CP</em>).');
   }
   if ((mois === 5 && jour >= 15) || (mois === 6 && jour <= 15)) {
-    rappels.push('🧮 <strong>Fin de période de référence (31 mai) :</strong> pensez à calculer les congés payés acquis pour chaque enfant (et les jours supplémentaires pour enfant à charge).');
+    rappels.push('🧮 <strong>Fin de période de référence (31 mai) :</strong> pensez à calculer les congés payés acquis pour chaque enfant (onglet <em>📑 Annexes &amp; Suivi → Calcul CP 31 mai</em>).');
   }
   if (jour >= 25) {
     rappels.push('📅 <strong>Fin de mois :</strong> pensez à préparer et imprimer le <em>Relevé mensuel</em> avant la déclaration Pajemploi.');
@@ -2369,8 +2375,9 @@ function afficherRappels(){
 
   // 2. Date anniversaire des contrats en année incomplète (régularisation)
   lireContrats().forEach(c => {
-    if (c.type !== 'incomplete' || !c.debut) return;
-    const embauche = new Date(c.debut + 'T00:00:00');
+    const dateRef = c.debut || c.premierJour;
+    if (c.type !== 'incomplete' || !dateRef) return;
+    const embauche = new Date(dateRef + 'T00:00:00');
     if (isNaN(embauche)) return;
 
     const anniv = new Date(auj.getFullYear(), embauche.getMonth(), embauche.getDate());
@@ -2382,7 +2389,7 @@ function afficherRappels(){
 
     if (diffJours >= -15 && diffJours <= 30 && auj > embauche) {
       const dateTxt = anniv.toLocaleDateString('fr-FR');
-      rappels.push(`⚖️ <strong>Contrat de ${esc(c.prenom)} :</strong> date anniversaire le ${dateTxt} — pensez à établir le point annuel de régularisation prévisionnelle (Annexe 5).`);
+      rappels.push(`⚖️ <strong>Contrat de ${esc(c.prenom)} :</strong> date anniversaire le ${dateTxt} — pensez à établir le point annuel de régularisation prévisionnelle.`);
     }
   });
 
@@ -2392,7 +2399,7 @@ function afficherRappels(){
         <div class="rappels-head">
           <strong>🔔 Rappels : aucune échéance urgente aujourd'hui</strong>
         </div>
-        <div style="font-size:.86rem;color:var(--muted)">Prochains repères automatiques : relevé mensuel dès le 25 du mois, dates de CP (février), calcul des CP (fin mai) et dates anniversaires.</div>
+        <div style="font-size:.86rem;color:var(--muted)">Prochains repères automatiques : relevé mensuel dès le 25 du mois, réflexion CP (janvier), rappel 1er mars (mi-février), calcul des CP (fin mai) et dates anniversaires.</div>
       </div>`;
     return;
   }
