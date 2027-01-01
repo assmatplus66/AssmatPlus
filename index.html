@@ -432,12 +432,6 @@
   .mdp-wrap input{padding-right:42px}
   .mdp-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.15rem;padding:4px 6px;color:var(--muted)}
   .mdp-eye:hover{color:var(--primary)}
-
-  /* Mode Saisie rapide (contrat déjà en cours) vs Complet */
-  .form-contrat.mode-rapide .only-full{display:none !important}
-  .mode-form-switch{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;background:#fff;padding:10px;border-radius:12px;border:2px solid #e0dcff}
-  .mode-form-btn{flex:1;min-width:200px;padding:10px 14px;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--muted);transition:.2s}
-  .mode-form-btn.on{background:#f3f1ff;border-color:var(--primary);color:var(--primary)}
   
     /* Module Bilan d'ouverture (Stepper 4 étapes) */
   .bo-stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
@@ -1033,7 +1027,7 @@
           <li><strong>📋 Préparation entretien :</strong> ouvre votre fiche complète de préparation de rendez-vous (avec les arguments pour chaque clause) à imprimer ou consulter avant de rencontrer les parents.</li>
           <li><strong>🤝 Engagement réciproque :</strong> prépare la promesse d'embauche (art. 93 CCN) avec vos coordonnées pré-remplies, le planning et le calcul automatique de l'indemnité forfaitaire (1/2 mois brut) en chiffres et en lettres.</li>
           <li><strong>🔄 Reprendre un contrat en cours :</strong> lance l'assistant en 4 étapes (<em>Bilan d'ouverture</em>) pour reprendre un CDI déjà commencé sans recalculer les anciens bulletins (compteurs CP, régularisation, cumul brut, archives PDF et validation conjointe).</li>
-          <li><strong>➕ Nouveau contrat :</strong> permet de rédiger un nouveau contrat complet (<em>mode complet</em>) ou d'enregistrer rapidement un contrat existant (<em>mode saisie rapide</em>). Renseignez au minimum le prénom de l'enfant, les heures par semaine et votre <strong>taux horaire net</strong>.</li>
+          <li><strong>➕ Nouveau contrat :</strong> permet de rédiger un nouveau contrat CDI complet. Renseignez au minimum le prénom de l'enfant, les heures par semaine et votre <strong>taux horaire net</strong> (le brut se calcule tout seul si vous laissez la case vide). Les sections avec une flèche s'ouvrent d'un clic.</li>
           <li><strong>💾 Sauvegarder / 📂 Restaurer :</strong> télécharge une copie de secours de vos fiches au format <code>.json</code> sur votre appareil (ou permet de les réimporter). Vos dossiers sont également enregistrés sur votre compte sécurisé pour les retrouver sur tous vos appareils.</li>
         </ul>
 
@@ -1057,11 +1051,6 @@
 	  <div class="form-contrat" id="form-contrat">
         <h3 id="form-titre" style="margin-bottom:14px">Nouveau contrat</h3>
         <input type="hidden" id="k-id">
-
-        <div class="mode-form-switch">
-          <button type="button" class="mode-form-btn on" id="btn-form-complet" onclick="setModeFormContrat('complet')">📄 Nouveau contrat à rédiger (complet)</button>
-          <button type="button" class="mode-form-btn" id="btn-form-rapide" onclick="setModeFormContrat('rapide')">⚡ Contrat déjà en cours (saisie rapide)</button>
-        </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
           <h4 style="margin:0">Article 1 — Enfant, employeur(s) et assistant(e) maternel(le)</h4>
@@ -2335,12 +2324,6 @@ function lireTableNonAccueilForm(){
 }
 
 /* Formulaire */
-function setModeFormContrat(mode){
-  const estRapide = (mode === 'rapide');
-  g('form-contrat').classList.toggle('mode-rapide', estRapide);
-  if (g('btn-form-complet')) g('btn-form-complet').classList.toggle('on', !estRapide);
-  if (g('btn-form-rapide'))  g('btn-form-rapide').classList.toggle('on', estRapide);
-}
 
 function majSemainesContrat(){
   const inc = (g('k-type').value === 'incomplete');
