@@ -439,6 +439,20 @@
   .mode-form-btn{flex:1;min-width:200px;padding:10px 14px;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--muted);transition:.2s}
   .mode-form-btn.on{background:#f3f1ff;border-color:var(--primary);color:var(--primary)}
   
+    /* Module Bilan d'ouverture (Stepper 4 étapes) */
+  .bo-stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+  .bo-step-btn{padding:10px 8px;border:2px solid #e0dcff;border-radius:10px;background:#fff;cursor:pointer;font-weight:700;font-size:.82rem;color:var(--muted);text-align:center;transition:.2s}
+  .bo-step-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .bo-step-btn.done{border-color:var(--ok);color:var(--ok);background:#f0faf6}
+  .bo-pane{display:none}
+  .bo-pane.on{display:block}
+  .bo-alerte{padding:10px 14px;border-radius:8px;font-size:.88rem;margin:10px 0}
+  .bo-alerte.err{background:#fff5f2;border-left:4px solid var(--warn);color:#b73e22}
+  .bo-alerte.info{background:#fff8e1;border-left:4px solid #f39c12;color:#8a5a00}
+  .bo-alerte.ok{background:#f0faf6;border-left:4px solid var(--ok);color:#00896b}
+  .bo-tip{display:inline-block;background:#eef7ff;color:#0969da;border-radius:6px;padding:6px 10px;font-size:.82rem;margin-top:6px}
+  @media(max-width:700px){.bo-stepper{grid-template-columns:1fr 1fr}}
+
   </style>
 
 </head>
@@ -996,6 +1010,7 @@
           <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
 		  <a href="preparation-entretien.html" target="_blank" class="btn btn-outline no-invite">📋 Préparation entretien</a>
 		  <button class="btn btn-outline no-invite" onclick="ouvrirEngagementReciproque()">🤝 Engagement réciproque</button>
+		  <button class="btn btn-outline no-invite" onclick="ouvrirBilanOuverture()">🔄 Reprendre un contrat en cours</button>
 		  <button class="btn no-invite" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
         </div>
       </div>
@@ -2605,7 +2620,8 @@ function afficherContrats(){
         <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
         <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
         <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📑 Relevé mensuel et CP</button>
-        ${!c._estPartage ? `
+        ${c.bilanOuverture ? `<button class="btn btn-sm btn-outline" onclick="ouvrirBilanOuverture('${c.id}')">📋 Bilan d'ouverture</button>` : ''}
+		${!c._estPartage ? `
           <button class="btn btn-sm btn-outline" onclick="partagerContrat('${c.id}')">🤝 Partager</button>
           <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>
           <button class="btn btn-sm btn-outline" onclick="ouvrirFormContrat('${c.id}')">✏️ Modifier</button>
@@ -4861,6 +4877,614 @@ function majAvenant(){
       </p>
     </div>
   `;
+}
+
+/* ========== MODULE BILAN D'OUVERTURE (REPRISE DE CONTRAT EN COURS) ========== */
+let boEtape = 1;
+let boIdCourant = null;
+
+function ouvrirBilanOuverture(id = null){
+  fermerFormContrat();
+  const c = id ? lireContrats().find(x => x.id === id) : null;
+  const bo = (c && c.bilanOuverture) ? c.bilanOuverture : {};
+  const estInvite = !!(c && c._estPartage);
+  boIdCourant = c ? c.id : null;
+  boEtape = 1;
+
+  // Vérification du droit à l'erreur (30 jours après validation initiale)
+  let verrouille30j = false;
+  let joursRestants30j = 30;
+  if (bo.valideLe) {
+    const dtVal = new Date(bo.valideLe);
+    const diffJ = Math.floor((new Date() - dtVal) / 86400000);
+    joursRestants30j = Math.max(0, 30 - diffJ);
+    if (diffJ > 30) verrouille30j = true;
+  }
+  const lectureSeule = estInvite || verrouille30j;
+  const disAttr = lectureSeule ? 'disabled' : '';
+
+  const p = profilAssmat || {};
+  const now = new Date();
+  const premMois = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-01';
+  const anRef = (now.getMonth() + 1 >= 6) ? now.getFullYear() : (now.getFullYear() - 1);
+
+  const empVal = c ? (c.employeur || '') : '';
+  const enfPre = c ? (c.prenom || '') : '';
+  const enfNom = c ? (c.nomEnfant || c.famille || '') : '';
+  const assVal = c ? (c.assmat || p.assmat || '') : (p.assmat || '');
+  const typeVal = c ? (c.type || 'complete') : 'complete';
+  const semVal = c ? (c.semaines || 42) : 42;
+  const hVal = c ? (c.heures || 40) : 40;
+  const jVal = c ? (c.joursSemaine || 4) : 4;
+  const tNetVal = c ? (tauxNetContrat(c) || 4.00) : 4.00;
+  const tBrutVal = c && c.taux ? c.taux : '';
+  const salInit = c ? calculsContrat(c).salaireNet.toFixed(2) : ((tNetVal * hVal * (typeVal === 'complete' ? 52 : semVal) / 12).toFixed(2));
+  const entVal = c ? (c.entretien || '3.96') : '3.96';
+  const repVal = c ? (c.repas || '4.50') : '4.50';
+
+  const bandeauStatut = bo.valideLe
+    ? (verrouille30j
+        ? `<div class="bo-alerte ok">🔒 <strong>Bilan d'ouverture verrouillé (v${bo.version || 1})</strong> — validé le ${new Date(bo.valideLe).toLocaleDateString('fr-FR')} (délai de 30 jours écoulé).</div>`
+        : `<div class="bo-alerte info">✏️ <strong>Bilan validé (v${bo.version || 1})</strong> — Droit à l'erreur actif : ajustement possible pendant encore <strong>${joursRestants30j} jour(s)</strong> (générera une version v${(bo.version || 1) + 1} avec notification au parent).</div>`)
+    : `<div class="bo-alerte info">📋 <strong>Reprise de contrat en cours :</strong> renseignez les 4 étapes à la date de reprise choisie. Aucun bulletin rétroactif ne sera facturé ni généré.</div>`;
+
+  g('apercu-contrat').innerHTML = `
+    <div class="apercu-actions no-print">
+      <strong>🔄 Bilan d'ouverture — Reprise de CDI en cours${c ? ' (' + esc(c.prenom) + ')' : ''}</strong>
+      <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
+    </div>
+
+    <div class="form-contrat show no-print" id="form-bo">
+      ${bandeauStatut}
+
+      <div class="bo-stepper">
+        <button type="button" class="bo-step-btn on" id="bo-tab-1" onclick="allerEtapeBO(1)">1. Identité &amp; Cadre</button>
+        <button type="button" class="bo-step-btn" id="bo-tab-2" onclick="allerEtapeBO(2)">2. Compteurs CP</button>
+        <button type="button" class="bo-step-btn" id="bo-tab-3" onclick="allerEtapeBO(3)">3. Heures &amp; Régul.</button>
+        <button type="button" class="bo-step-btn" id="bo-tab-4" onclick="allerEtapeBO(4)">4. Fin &amp; Validation</button>
+      </div>
+
+      <!-- ÉTAPE 1 -->
+      <div class="bo-pane on" id="bo-pane-1">
+        <h4 style="margin-bottom:12px">Étape 1 — Identité et cadre contractuel en vigueur</h4>
+        <div class="grid">
+          <div><label for="bo-debut">Date d'ancienneté réelle du contrat *</label><input type="date" id="bo-debut" value="${esc(c?.debut || '')}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-reprise">Date de reprise effective sur Assmat + *</label><input type="date" id="bo-reprise" value="${esc(bo.dateReprise || premMois)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-employeur">Parent employeur (Prénom et nom) *</label><input type="text" id="bo-employeur" value="${esc(empVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-prenom">Prénom de l'enfant *</label><input type="text" id="bo-prenom" value="${esc(enfPre)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-nom-enf">Nom de l'enfant</label><input type="text" id="bo-nom-enf" value="${esc(enfNom)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-assmat">Assistant(e) maternel(le) (Prénom et nom)</label><input type="text" id="bo-assmat" value="${esc(assVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div>
+            <label for="bo-type">Mode d'accueil</label>
+            <select id="bo-type" ${disAttr} onchange="g('bo-sem-box').style.display = this.value === 'incomplete' ? 'block' : 'none'; majApercuBO()">
+              <option value="complete" ${typeVal === 'complete' ? 'selected' : ''}>Année complète (52 semaines)</option>
+              <option value="incomplete" ${typeVal === 'incomplete' ? 'selected' : ''}>Année incomplète (46 semaines ou moins)</option>
+            </select>
+          </div>
+          <div id="bo-sem-box" style="display:${typeVal === 'incomplete' ? 'block' : 'none'}">
+            <label for="bo-semaines">Semaines programmées / an *</label>
+            <input type="number" id="bo-semaines" max="46" value="${esc(semVal)}" ${disAttr} oninput="majApercuBO()">
+          </div>
+          <div><label for="bo-heures">Heures d'accueil / semaine *</label><input type="number" id="bo-heures" step="0.25" value="${esc(hVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-jours">Jours d'accueil / semaine</label><input type="number" id="bo-jours" max="6" value="${esc(jVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-taux-net">Taux horaire net (€) *</label><input type="number" id="bo-taux-net" step="0.01" value="${esc(tNetVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-taux-brut">Taux horaire brut (€) <small>(auto si vide)</small></label><input type="number" id="bo-taux-brut" step="0.01" value="${esc(tBrutVal)}" placeholder="Calculé si vide" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-sal-actuel">Salaire mensualisé net actuel (€)</label><input type="number" id="bo-sal-actuel" step="0.01" value="${esc(bo.salaireActuel ?? salInit)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="bo-entretien" step="0.01" value="${esc(entVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div>
+            <label for="bo-repas-opt">Repas fournis par</label>
+            <select id="bo-repas-opt" ${disAttr} onchange="majApercuBO()">
+              <option value="1" ${(c?.repasOption || '1') === '1' ? 'selected' : ''}>L'assistant(e) maternel(le)</option>
+              <option value="2" ${c?.repasOption === '2' ? 'selected' : ''}>Les parents employeurs</option>
+              <option value="3" ${c?.repasOption === '3' ? 'selected' : ''}>Organisation mixte</option>
+            </select>
+          </div>
+          <div><label for="bo-repas">Indemnité repas / jour (€)</label><input type="number" id="bo-repas" step="0.01" value="${esc(repVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-km">Indemnité kilométrique (€/km)</label><input type="number" id="bo-km" step="0.01" value="${esc(c?.km || '')}" ${disAttr} oninput="majApercuBO()"></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" id="bo-a-avenant" ${bo.aAvenant ? 'checked' : ''} ${disAttr} style="width:auto" onchange="g('bo-avenant-box').style.display = this.checked ? 'block' : 'none'; majApercuBO()">
+            <span>Ce contrat a déjà fait l'objet d'un ou plusieurs avenants</span>
+          </label>
+          <div id="bo-avenant-box" style="display:${bo.aAvenant ? 'block' : 'none'};max-width:260px;margin-top:8px">
+            <label for="bo-date-avenant">Date du dernier avenant applicable</label>
+            <input type="date" id="bo-date-avenant" value="${esc(bo.dateAvenant || '')}" ${disAttr} oninput="majApercuBO()">
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <label style="margin-bottom:6px">📅 Planning type hebdomadaire (Lundi à Dimanche)</label>
+          <div style="overflow-x:auto"><table class="adapt-form-table" id="bo-plan-table"></table></div>
+        </div>
+
+        <div id="bo-alertes-1"></div>
+        <div style="margin-top:16px;display:flex;justify-content:flex-end">
+          <button type="button" class="btn btn-sm" onclick="allerEtapeBO(2)">Étape suivante : Compteurs CP →</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 2 -->
+      <div class="bo-pane" id="bo-pane-2">
+        <h4 style="margin-bottom:8px">Étape 2 — Compteurs de Congés Payés (CP)</h4>
+        <div class="bo-tip">💡 <strong>Aide :</strong> les soldes saisis ci-dessous doivent correspondre à votre dernier bulletin Pajemploi ou au suivi antérieur validé entre les parties.</div>
+        <div class="grid" style="margin-top:14px">
+          <div><label for="bo-cp-deb">Début période de référence N</label><input type="date" id="bo-cp-deb" value="${esc(bo.cpDeb || (anRef + '-06-01'))}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-cp-fin">Fin période de référence N</label><input type="date" id="bo-cp-fin" value="${esc(bo.cpFin || ((anRef + 1) + '-05-31'))}" ${disAttr} oninput="majApercuBO()"></div>
+          <div>
+            <label for="bo-cp-methode">Méthode retenue au dernier 31 mai</label>
+            <select id="bo-cp-methode" ${disAttr} onchange="majApercuBO()">
+              <option value="maintien" ${bo.cpMethode === 'maintien' ? 'selected' : ''}>Maintien de salaire</option>
+              <option value="dixieme" ${bo.cpMethode === 'dixieme' ? 'selected' : ''}>Règle du 10 %</option>
+            </select>
+          </div>
+          <div><label for="bo-cp-n1">Jours ouvrables acquis NON pris sur N-1</label><input type="number" id="bo-cp-n1" step="0.5" min="0" value="${esc(bo.cpN1 ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-cp-n">Jours en cours d'acquisition sur N</label><input type="number" id="bo-cp-n" step="0.5" min="0" value="${esc(bo.cpN ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-cp-verse">Indemnité CP déjà versée sur la période (€ net)</label><input type="number" id="bo-cp-verse" step="0.01" min="0" value="${esc(bo.cpVerse ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-cp-antic">Congés pris par anticipation sur N (j)</label><input type="number" id="bo-cp-antic" step="0.5" min="0" value="${esc(bo.cpAntic ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-cp-fract">Jours de fractionnement restants (j)</label><input type="number" id="bo-cp-fract" step="1" min="0" max="2" value="${esc(bo.cpFract ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-cp-enf">Jours pour enfants à charge (&lt; 15 ans) (j)</label><input type="number" id="bo-cp-enf" step="2" min="0" value="${esc(bo.cpEnf ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+        </div>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <button type="button" class="btn btn-sm btn-outline" onclick="allerEtapeBO(1)">← Étape précédente</button>
+          <button type="button" class="btn btn-sm" onclick="allerEtapeBO(3)">Étape suivante : Heures &amp; Régul. →</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 3 -->
+      <div class="bo-pane" id="bo-pane-3">
+        <h4 style="margin-bottom:8px">Étape 3 — Heures, absences et régularisation</h4>
+        <div class="bo-tip">⚖️ <strong>Règle métier :</strong> le compteur de régularisation (base mensualisée seule) et le compteur annuel des 2 250 h (toutes heures confondues) sont strictement séparés.</div>
+
+        <div id="bo-regul-box" style="margin-top:14px;display:${typeVal === 'incomplete' ? 'block' : 'none'};background:#fff;padding:14px;border-radius:10px;border:1px solid #e0dcff">
+          <strong style="color:var(--primary)">1. Compteur de régularisation (année incomplète uniquement)</strong>
+          <div class="grid" style="margin-top:10px">
+            <div><label for="bo-reg-date">Date de la dernière régularisation (ou embauche)</label><input type="date" id="bo-reg-date" value="${esc(bo.regDate || '')}" ${disAttr} oninput="majApercuBO()"></div>
+            <div>
+              <label for="bo-reg-statut">Statut de la régularisation antérieure</label>
+              <select id="bo-reg-statut" ${disAttr} onchange="majApercuBO()">
+                <option value="soldee" ${bo.regStatut === 'soldee' ? 'selected' : ''}>Soldée</option>
+                <option value="reliquat" ${bo.regStatut === 'reliquat' ? 'selected' : ''}>Reliquat en attente</option>
+                <option value="a_calculer" ${bo.regStatut === 'a_calculer' ? 'selected' : ''}>À calculer</option>
+              </select>
+            </div>
+            <div><label for="bo-reg-eff">Heures base mensualisée effectuées / assimilées (hors HC/HM)</label><input type="number" id="bo-reg-eff" step="0.25" min="0" value="${esc(bo.regEff ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+            <div><label for="bo-reg-pay">Heures rémunérées par la mensualisation</label><input type="number" id="bo-reg-pay" step="0.25" min="0" value="${esc(bo.regPay ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;background:#fff;padding:14px;border-radius:10px;border:1px solid #e0dcff">
+          <strong style="color:var(--primary)">2. Compteur annuel des 2 250 h &amp; Variables du mois de bascule</strong>
+          <div class="grid" style="margin-top:10px">
+            <div>
+              <label for="bo-2250">Heures d'accueil effectives sur l'année civile (1er janv. – 31 déc.)</label>
+              <input type="number" id="bo-2250" step="0.25" min="0" value="${esc(bo.cumul2250 ?? 0)}" ${disAttr} oninput="majApercuBO()">
+              <div class="hint">Toutes heures confondues (mensualisées + complémentaires + majorées)</div>
+            </div>
+            <div><label for="bo-var-hc">Heures compl. / maj. restant à payer (mois de bascule)</label><input type="number" id="bo-var-hc" step="0.25" min="0" value="${esc(bo.varHC ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+            <div><label for="bo-var-abs">Absences non rémunérées en cours (heures)</label><input type="number" id="bo-var-abs" step="0.25" min="0" value="${esc(bo.varAbs ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <button type="button" class="btn btn-sm btn-outline" onclick="allerEtapeBO(2)">← Étape précédente</button>
+          <button type="button" class="btn btn-sm" onclick="allerEtapeBO(4)">Étape suivante : Fin &amp; Validation →</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 4 -->
+      <div class="bo-pane" id="bo-pane-4">
+        <h4 style="margin-bottom:12px">Étape 4 — Fin de contrat, pièces de référence et validation conjointe</h4>
+
+        <div style="background:#fff;padding:14px;border-radius:10px;border:1px solid #e0dcff;margin-bottom:14px">
+          <strong style="color:var(--primary)">1. Préparation de la fin de contrat (Indemnité de rupture 1/80e)</strong>
+          <div class="grid" style="margin-top:10px">
+            <div><label for="bo-cumul-brut">Cumul total des salaires bruts perçus depuis le début (€)</label><input type="number" id="bo-cumul-brut" step="0.01" min="0" value="${esc(bo.cumulBrut ?? 0)}" ${disAttr} oninput="majApercuBO()"></div>
+            <div style="display:flex;align-items:center">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:18px">
+                <input type="checkbox" id="bo-cumul-estime" ${bo.cumulEstime ? 'checked' : ''} ${disAttr} style="width:auto" onchange="majApercuBO()">
+                <span>Estimation à vérifier sur anciens bulletins</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#fff;padding:14px;border-radius:10px;border:1px solid #e0dcff;margin-bottom:14px">
+          <strong style="color:var(--primary)">2. Checklist administrative</strong>
+          <div class="grid" style="margin-top:10px">
+            <div><label for="bo-ref-paj">Dernier bulletin Pajemploi de référence</label><input type="text" id="bo-ref-paj" placeholder="ex : Décembre 2026" value="${esc(bo.refPajemploi || '')}" ${disAttr} oninput="majApercuBO()"></div>
+            <div>
+              <label for="bo-paj-plus">Statut Pajemploi+</label>
+              <select id="bo-paj-plus" ${disAttr} onchange="majApercuBO()">
+                <option value="Activé" ${bo.pajPlus === 'Activé' ? 'selected' : ''}>Activé</option>
+                <option value="Non activé" ${bo.pajPlus === 'Non activé' ? 'selected' : ''}>Non activé</option>
+              </select>
+              <div class="hint">Échéance informative au 1er septembre 2027 (sous réserve des décrets d'application)</div>
+            </div>
+            <div><label for="bo-date-spstn">Date indicative suivi santé au travail (SPSTN)</label><input type="date" id="bo-date-spstn" value="${esc(bo.dateSpstn || '')}" ${disAttr} oninput="majApercuBO()"></div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:18px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="bo-chk-rc" ${bo.chkRC ? 'checked' : ''} ${disAttr} style="width:auto" onchange="majApercuBO()"><span>Attestation RC Pro en vigueur</span></label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="bo-chk-auto" ${bo.chkAuto ? 'checked' : ''} ${disAttr} style="width:auto" onchange="majApercuBO()"><span>Attestation assurance véhicule en vigueur</span></label>
+          </div>
+        </div>
+
+        <div style="background:#fff;padding:14px;border-radius:10px;border:1px solid #e0dcff;margin-bottom:14px">
+          <strong style="color:var(--primary)">3. Dossier « Archives avant reprise » (optionnel, stockage privé RGPD)</strong>
+          <p style="font-size:.82rem;color:var(--muted);margin:4px 0 10px">Déposez d'anciens bulletins PDF à titre d'archives uniquement (ils ne génèrent aucun calcul rétroactif).</p>
+          ${!lectureSeule ? `
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="file" id="bo-archive-file" accept=".pdf" style="max-width:320px">
+            <button type="button" class="btn btn-sm btn-outline" onclick="ajouterArchiveBO()">📤 Déposer ce PDF</button>
+          </div>` : ''}
+          <div id="bo-archives-liste" style="margin-top:10px"></div>
+        </div>
+
+        <div style="background:#f3f1ff;padding:14px 16px;border-radius:10px;border:2px solid var(--primary)">
+          <strong style="color:var(--primary)">4. Validation conjointe obligatoire</strong>
+          <p style="font-size:.85rem;font-style:italic;margin:6px 0 10px">« Les parties déclarent d'un commun accord que les paramètres, soldes de congés payés et compteurs déclarés à la date de reprise reflètent la situation du contrat, sous réserve d'erreur matérielle constatée ultérieurement sur justificatifs. L'historique antérieur n'est pas recalculé par la plateforme. »</p>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px;font-weight:600">
+            <input type="checkbox" id="bo-val-assmat" ${bo.valAssmat ? 'checked' : ''} ${(estInvite || verrouille30j) ? 'disabled' : ''} style="width:auto" onchange="majApercuBO()">
+            <span>Validation de l'assistant(e) maternel(le)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+            <input type="checkbox" id="bo-val-parent" ${bo.valParent ? 'checked' : ''} ${(!estInvite && c?._shared_email) || verrouille30j ? 'disabled' : ''} style="width:auto" onchange="majApercuBO()">
+            <span>Validation du parent employeur ${(!estInvite && c?._shared_email) ? '<small style="font-weight:400;color:var(--muted)">(à cocher par le parent via son accès partagé)</small>' : ''}</span>
+          </label>
+        </div>
+
+        <div id="bo-alertes-4" style="margin-top:12px"></div>
+
+        <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <button type="button" class="btn btn-sm btn-outline" onclick="allerEtapeBO(3)">← Étape précédente</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            ${!verrouille30j ? `<button type="button" class="btn" onclick="enregistrerBilanOuverture()">💾 Enregistrer le Bilan d'ouverture</button>` : ''}
+            <button type="button" class="btn btn-outline" id="bo-btn-pdf" onclick="imprimerBilanOuverturePDF()">🖨️ Imprimer PDF « Bilan d'ouverture »</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contrat-doc" id="bo-apercu-doc"></div>
+  `;
+
+  afficherTablePlanBO(c?.planningJours || []);
+  afficherArchivesBO(bo.archives || []);
+  majApercuBO();
+  g('apercu-contrat').classList.add('show');
+  g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function allerEtapeBO(n){
+  boEtape = n;
+  for (let i = 1; i <= 4; i++){
+    g('bo-pane-' + i).classList.toggle('on', i === n);
+    g('bo-tab-' + i).classList.toggle('on', i === n);
+    g('bo-tab-' + i).classList.toggle('done', i < n);
+  }
+  if (g('bo-regul-box')) {
+    g('bo-regul-box').style.display = (g('bo-type').value === 'incomplete') ? 'block' : 'none';
+  }
+}
+
+function afficherTablePlanBO(jours = []){
+  let html = '<tr><th>Jour</th><th>Accueil</th><th>De</th><th>À</th><th>Heures</th></tr>';
+  JOURS_PLANNING.forEach((nom, i) => {
+    const j = jours[i] || { oui: (i < 4), debut: '', fin: '', heures: '' };
+    const estOui = (j.oui !== false && j.oui !== 'Non');
+    html += `<tr>
+      <td><strong>${nom}</strong></td>
+      <td><select data-bp="${i}" data-f="oui" onchange="majApercuBO()"><option value="Oui" ${estOui ? 'selected' : ''}>Oui</option><option value="Non" ${!estOui ? 'selected' : ''}>Non</option></select></td>
+      <td><input type="text" data-bp="${i}" data-f="debut" value="${esc(j.debut || '')}" placeholder="8h30" oninput="majApercuBO()"></td>
+      <td><input type="text" data-bp="${i}" data-f="fin" value="${esc(j.fin || '')}" placeholder="17h30" oninput="majApercuBO()"></td>
+      <td><input type="number" data-bp="${i}" data-f="heures" step="0.25" value="${esc(j.heures || '')}" placeholder="9" oninput="majApercuBO()"></td>
+    </tr>`;
+  });
+  g('bo-plan-table').innerHTML = html;
+}
+
+function lireTablePlanBO(){
+  const jours = [];
+  for (let i = 0; i < 7; i++){
+    const q = f => g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="${f}"]`).value.trim();
+    jours.push({ oui: q('oui') === 'Oui', debut: q('debut'), fin: q('fin'), heures: q('heures') });
+  }
+  return jours;
+}
+
+function lireDonneesBO(){
+  const v = id => g(id) ? g(id).value.trim() : '';
+  const n = id => parseFloat(g(id)?.value) || 0;
+  const chk = id => !!g(id)?.checked;
+  return {
+    debut: v('bo-debut'),
+    dateReprise: v('bo-reprise'),
+    employeur: v('bo-employeur'),
+    prenom: v('bo-prenom'),
+    nomEnfant: v('bo-nom-enf'),
+    assmat: v('bo-assmat'),
+    type: v('bo-type'),
+    semaines: v('bo-semaines'),
+    heures: v('bo-heures'),
+    joursSemaine: v('bo-jours'),
+    tauxNet: v('bo-taux-net'),
+    tauxBrutManuel: v('bo-taux-brut'),
+    salaireActuel: n('bo-sal-actuel'),
+    entretien: v('bo-entretien'),
+    repasOption: v('bo-repas-opt'),
+    repas: v('bo-repas'),
+    km: v('bo-km'),
+    aAvenant: chk('bo-a-avenant'),
+    dateAvenant: v('bo-date-avenant'),
+    planningJours: lireTablePlanBO(),
+    cpDeb: v('bo-cp-deb'),
+    cpFin: v('bo-cp-fin'),
+    cpMethode: v('bo-cp-methode'),
+    cpN1: n('bo-cp-n1'),
+    cpN: n('bo-cp-n'),
+    cpVerse: n('bo-cp-verse'),
+    cpAntic: n('bo-cp-antic'),
+    cpFract: n('bo-cp-fract'),
+    cpEnf: n('bo-cp-enf'),
+    regDate: v('bo-reg-date'),
+    regStatut: v('bo-reg-statut'),
+    regEff: n('bo-reg-eff'),
+    regPay: n('bo-reg-pay'),
+    cumul2250: n('bo-2250'),
+    varHC: n('bo-var-hc'),
+    varAbs: n('bo-var-abs'),
+    cumulBrut: n('bo-cumul-brut'),
+    cumulEstime: chk('bo-cumul-estime'),
+    refPajemploi: v('bo-ref-paj'),
+    pajPlus: v('bo-paj-plus'),
+    dateSpstn: v('bo-date-spstn'),
+    chkRC: chk('bo-chk-rc'),
+    chkAuto: chk('bo-chk-auto'),
+    valAssmat: chk('bo-val-assmat'),
+    valParent: chk('bo-val-parent')
+  };
+}
+
+function verifierCoherenceBO(d){
+  const bloquantes = [];
+  const infos = [];
+
+  const tNet = parseFloat(d.tauxNet) || 0;
+  const tBrut = parseFloat(d.tauxBrutManuel) || (tNet / COEFF_NET);
+  if (tBrut > 0 && tBrut < TAUX_MIN_ASSMAT) {
+    bloquantes.push(`Le taux horaire (${euro(tBrut)} brut/h) est inférieur au minimum légal en vigueur (${euro(TAUX_MIN_ASSMAT)} brut/h).`);
+  }
+  if (d.debut && d.dateReprise && d.dateReprise < d.debut) {
+    bloquantes.push(`La date de reprise (${fmtDate(d.dateReprise)}) ne peut pas être antérieure à la date de début du contrat (${fmtDate(d.debut)}).`);
+  }
+
+  const hSem = parseFloat(d.heures) || 0;
+  const sem = d.type === 'complete' ? 52 : (parseFloat(d.semaines) || 42);
+  if (hSem > 45) infos.push(`Durée hebdomadaire supérieure à 45 h : les heures à partir de la 46e h doivent être majorées (min. +10 %).`);
+  const ent = parseFloat(d.entretien) || 0;
+  if (ent > 0 && ent < ENTRETIEN_MIN) infos.push(`L'indemnité d'entretien saisie (${euro(ent)}) est inférieure au plancher légal (${euro(ENTRETIEN_MIN)}/jour).`);
+
+  const salCalcNet = tNet * hSem * sem / 12;
+  if (d.salaireActuel > 0 && Math.abs(d.salaireActuel - salCalcNet) > 15) {
+    infos.push(`Écart constaté entre le salaire actuel saisi (${euro(d.salaireActuel)}) et la mensualisation recalculée (${euro(salCalcNet)} net).`);
+  }
+  if (d.cumul2250 > 2000) {
+    infos.push(`Attention : le cumul annuel d'heures effectives (${num(d.cumul2250)} h) approche ou dépasse le plafond légal de 2 250 h/an.`);
+  }
+  return { bloquantes, infos, tBrut, salCalcNet };
+}
+
+function majApercuBO(){
+  const d = lireDonneesBO();
+  const { bloquantes, infos, tBrut } = verifierCoherenceBO(d);
+
+  const htmlAlertes = bloquantes.map(m => `<div class="bo-alerte err">⛔ <strong>Bloquant :</strong> ${m}</div>`).join('')
+    + infos.map(m => `<div class="bo-alerte info">ℹ️ ${m}</div>`).join('');
+  if (g('bo-alertes-1')) g('bo-alertes-1').innerHTML = htmlAlertes;
+
+  const estValide = d.valAssmat && d.valParent;
+  if (g('bo-btn-pdf')) g('bo-btn-pdf').disabled = !estValide || bloquantes.length > 0;
+  if (g('bo-alertes-4')) {
+    g('bo-alertes-4').innerHTML = !estValide
+      ? `<div class="bo-alerte info">⚠️ La génération du PDF officiel « Bilan d'ouverture » nécessite la validation conjointe (les deux cases cochées ci-dessus).</div>`
+      : `<div class="bo-alerte ok">✔️ Validation conjointe complète — le PDF « Bilan d'ouverture » est prêt à être imprimé.</div>`;
+  }
+
+  const c = boIdCourant ? lireContrats().find(x => x.id === boIdCourant) : null;
+  const boEx = (c && c.bilanOuverture) ? c.bilanOuverture : {};
+  const ver = boEx.version || 1;
+  const horodatage = boEx.valideLe ? new Date(boEx.valideLe).toLocaleString('fr-FR') : new Date().toLocaleString('fr-FR');
+  const ecartReg = d.regEff - d.regPay;
+
+  let planTxt = '';
+  d.planningJours.forEach((p, i) => {
+    if (p.oui) planTxt += `${JOURS_PLANNING[i].slice(0,3)} (${p.debut || '?'}–${p.fin || '?'} : ${p.heures || '?'}h) · `;
+  });
+
+  g('bo-apercu-doc').innerHTML = `
+    <div class="a7-entete">
+      <div>
+        <h3>BILAN D'OUVERTURE — REPRISE DE CONTRAT EN COURS (v${ver})</h3>
+        <div style="font-size:.82rem;color:#636e72">Enfant : <strong>${esc((d.prenom + ' ' + d.nomEnfant).trim())}</strong> · Date d'ancienneté : ${fmtDate(d.debut)} · Reprise le : <strong>${fmtDate(d.dateReprise)}</strong></div>
+      </div>
+      <div class="a7-mois-badge">${estValide ? '✔️ Validé conjointement' : '⏳ Brouillon'} · ${horodatage}</div>
+    </div>
+
+    <table>
+      <tr><th colspan="2">1. Identité et cadre contractuel en vigueur</th></tr>
+      <tr><td style="width:42%">Parties</td><td>Parent employeur : <strong>${champ(d.employeur)}</strong> · Assmat : <strong>${champ(d.assmat)}</strong></td></tr>
+      <tr><td>Mode d'accueil</td><td>${d.type === 'complete' ? 'Année complète (52 semaines)' : 'Année incomplète (' + esc(d.semaines) + ' semaines)'} · ${num(+d.heures)} h/sem sur ${esc(d.joursSemaine)} j/sem</td></tr>
+      <tr><td>Planning type</td><td>${planTxt || 'À préciser'}</td></tr>
+      <tr><td>Avenants antérieurs</td><td>${d.aAvenant ? 'Oui — dernier avenant applicable le ' + fmtDate(d.dateAvenant) : 'Aucun'}</td></tr>
+      <tr><td>Paramètres financiers</td><td>Taux : <strong>${euro(+d.tauxNet)} net/h</strong> (${euro(tBrut)} brut/h) · Mensualisation actuelle : <strong>${euro(d.salaireActuel)} net</strong><br>Entretien : ${euro(+d.entretien)}/j · Repas : ${d.repasOption === '2' ? 'Parents' : euro(+d.repas) + '/j'} · Km : ${d.km ? euro(+d.km) + '/km' : 'Non'}</td></tr>
+    </table>
+
+    <table>
+      <tr><th colspan="2">2. Compteurs de Congés Payés (période ${fmtDate(d.cpDeb)} – ${fmtDate(d.cpFin)})</th></tr>
+      <tr><td style="width:42%">Méthode retenue &amp; Soldes</td><td>Méthode : <strong>${d.cpMethode === 'dixieme' ? 'Règle du 10 %' : 'Maintien de salaire'}</strong> · Solde N-1 non pris : <strong>${num(d.cpN1)} j</strong> · Acquis sur N : <strong>${num(d.cpN)} j</strong></td></tr>
+      <tr><td>Anticipation, supp. &amp; versement</td><td>Pris par anticipation : ${num(d.cpAntic)} j · Fractionnement : ${num(d.cpFract)} j · Enfants à charge : ${num(d.cpEnf)} j · Indemnité déjà versée : ${euro(d.cpVerse)}</td></tr>
+    </table>
+
+    <table>
+      <tr><th colspan="2">3. Heures, absences et régularisation (compteurs séparés)</th></tr>
+      ${d.type === 'incomplete' ? `<tr><td style="width:42%">Régularisation (base mensualisée)</td><td>Dernière régul. : ${fmtDate(d.regDate)} (${esc(d.regStatut)}) · Effectuées : ${num(d.regEff)} h / Payées : ${num(d.regPay)} h → Écart : <strong>${ecartReg > 0 ? '+' : ''}${num(ecartReg)} h</strong></td></tr>` : ''}
+      <tr><td>Compteur annuel 2 250 h (année civile)</td><td>Cumul effectif : <strong>${num(d.cumul2250)} h / 2 250 h</strong></td></tr>
+      <tr><td>Variables du mois de bascule</td><td>HC/HM restant à payer : ${num(d.varHC)} h · Absences non rémunérées : ${num(d.varAbs)} h</td></tr>
+    </table>
+
+    <table>
+      <tr><th colspan="2">4. Fin de contrat, checklist &amp; validation conjointe</th></tr>
+      <tr><td style="width:42%">Cumul total salaires bruts perçus</td><td><strong>${euro(d.cumulBrut)}</strong> ${d.cumulEstime ? '<em>(Estimation à vérifier sur anciens bulletins)</em>' : ''}</td></tr>
+      <tr><td>Checklist administrative</td><td>Bulletin Pajemploi réf. : ${champ(d.refPajemploi)} · Pajemploi+ : ${esc(d.pajPlus)} · RC Pro : ${d.chkRC ? '☑' : '☐'} · Auto : ${d.chkAuto ? '☑' : '☐'} · Suivi santé : ${fmtDate(d.dateSpstn)}</td></tr>
+    </table>
+
+    <div class="encadre-info" style="font-size:.82rem">
+      « Les parties déclarent d'un commun accord que les paramètres, soldes de congés payés et compteurs déclarés à la date de reprise reflètent la situation du contrat, sous réserve d'erreur matérielle constatée ultérieurement sur justificatifs. L'historique antérieur n'est pas recalculé par la plateforme. »
+    </div>
+
+    <div class="signatures">
+      <div><strong>Signature du Particulier Employeur</strong> (${d.valParent ? '☑ Validé numériquement' : '☐ En attente'})<br>${champ(d.employeur)}</div>
+      <div><strong>Signature de l'Assistant(e) Maternel(le)</strong> (${d.valAssmat ? '☑ Validé numériquement' : '☐ En attente'})<br>${champ(d.assmat)}</div>
+    </div>
+  `;
+}
+
+async function enregistrerBilanOuverture(){
+  const d = lireDonneesBO();
+  if (!d.prenom || !d.debut || !d.dateReprise || !d.heures || !d.tauxNet) {
+    return alert("Merci de renseigner au minimum la date d'ancienneté, la date de reprise, le prénom de l'enfant, les heures et le taux horaire net.");
+  }
+  const { bloquantes } = verifierCoherenceBO(d);
+  if (bloquantes.length) return alert('Validation bloquée :\n- ' + bloquantes.join('\n- '));
+
+  const existant = boIdCourant ? lireContrats().find(x => x.id === boIdCourant) : null;
+  const id = boIdCourant || Date.now().toString();
+  boIdCourant = id;
+
+  const boEx = (existant && existant.bilanOuverture) ? existant.bilanOuverture : {};
+  const etaitDejaValide = !!boEx.valideLe;
+  const estValideMaintenant = d.valAssmat && d.valParent;
+  const nouvelleVersion = etaitDejaValide ? ((boEx.version || 1) + 1) : 1;
+
+  const bilanData = {
+    ...d,
+    version: nouvelleVersion,
+    valideLe: estValideMaintenant ? (boEx.valideLe || new Date().toISOString()) : null,
+    archives: boEx.archives || []
+  };
+
+  // Initialisation du contrat et des compteurs à partir de la date de reprise
+  const c = existant ? { ...existant } : { ...profilAssmat };
+  c.id = id;
+  c.prenom = d.prenom;
+  c.nomEnfant = d.nomEnfant;
+  c.famille = d.nomEnfant || d.employeur;
+  c.employeur = d.employeur;
+  c.assmat = d.assmat;
+  c.debut = d.debut;
+  c.type = d.type;
+  c.semaines = d.semaines;
+  c.heures = d.heures;
+  c.joursSemaine = d.joursSemaine;
+  c.tauxNet = d.tauxNet;
+  c.taux = d.tauxBrutManuel;
+  c.entretien = d.entretien;
+  c.repasOption = d.repasOption;
+  c.repas = d.repas;
+  c.km = d.km;
+  c.planningJours = d.planningJours;
+  c.bilanOuverture = bilanData;
+
+  // Alimentation initiale des compteurs du Relevé mensuel à la date de reprise (aucun mois antérieur généré)
+  if (!c.histoMois) c.histoMois = {};
+  const moisReprise = d.dateReprise.slice(0, 7);
+  const anRef = (parseInt(moisReprise.slice(5, 7)) >= 6) ? parseInt(moisReprise.slice(0, 4)) : (parseInt(moisReprise.slice(0, 4)) - 1);
+  c.cpInitPeriode = anRef + '-06';
+  c.cpInitAcqN1 = String(d.cpN1);
+  c.cpInitPrisN1 = '0';
+  c.cpInitAcqN = String(d.cpN);
+  c.cpInitPrisN = String(d.cpAntic);
+
+  if (utilisateurActuel && sb) {
+    const payload = { id, donnees: c, updated_at: new Date().toISOString() };
+    if (!existant) payload.owner_id = utilisateurActuel.id;
+    const { error } = existant && existant._estPartage
+      ? await sb.from('contrats').update({ donnees: c, updated_at: new Date().toISOString() }).eq('id', id)
+      : await sb.from('contrats').upsert(payload);
+    if (error) return alert('Erreur lors de l\'enregistrement : ' + error.message);
+    await chargerContratsSupabase();
+  } else {
+    const liste = lireContrats();
+    const idx = liste.findIndex(x => x.id === id);
+    if (idx >= 0) liste[idx] = c; else liste.push(c);
+    ecrireContrats(liste);
+    afficherContrats();
+  }
+
+  // Notification au parent employeur si ajustement v2 (Droit à l'erreur 30 jours)
+  if (etaitDejaValide && c._shared_email) {
+    fetch(URL_AVIS, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        type: 'bilan_ouverture_v2',
+        version: nouvelleVersion,
+        parent_email: c._shared_email,
+        titulaire_email: utilisateurActuel?.email || '',
+        enfant: c.prenom,
+        url_site: window.location.origin + window.location.pathname
+      })
+    }).catch(() => {});
+  }
+
+  alert(etaitDejaValide
+    ? `Bilan d'ouverture mis à jour (version v${nouvelleVersion}) !`
+    : "Bilan d'ouverture enregistré ! Les compteurs sont initialisés à la date de reprise.");
+  ouvrirBilanOuverture(id);
+}
+
+async function ajouterArchiveBO(){
+  if (!boIdCourant || !sb || !utilisateurActuel) {
+    return alert("Enregistrez d'abord le Bilan d'ouverture une première fois avant d'y joindre des archives PDF.");
+  }
+  const file = g('bo-archive-file')?.files[0];
+  if (!file) return alert('Choisissez un fichier PDF à déposer.');
+  const path = `${boIdCourant}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+  const { error } = await sb.storage.from('archives_contrats').upload(path, file);
+  if (error) return alert('Erreur lors du dépôt : ' + error.message);
+
+  const c = lireContrats().find(x => x.id === boIdCourant);
+  if (!c || !c.bilanOuverture) return;
+  if (!c.bilanOuverture.archives) c.bilanOuverture.archives = [];
+  c.bilanOuverture.archives.push({ nom: file.name, path });
+  await sb.from('contrats').update({ donnees: c }).eq('id', boIdCourant);
+  g('bo-archive-file').value = '';
+  afficherArchivesBO(c.bilanOuverture.archives);
+}
+
+function afficherArchivesBO(liste){
+  const zone = g('bo-archives-liste');
+  if (!zone) return;
+  zone.innerHTML = liste.length ? liste.map((a, idx) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f0;font-size:.86rem">
+      <span>📄 ${esc(a.nom)}</span>
+      <button type="button" class="btn btn-sm btn-outline" onclick="telechargerArchiveBO('${esc(a.path)}')">Télécharger</button>
+    </div>`).join('') : '<span style="font-size:.82rem;color:var(--muted)">Aucune archive déposée.</span>';
+}
+
+async function telechargerArchiveBO(path){
+  const { data, error } = await sb.storage.from('archives_contrats').createSignedUrl(path, 120);
+  if (error) return alert('Erreur : ' + error.message);
+  window.open(data.signedUrl, '_blank');
+}
+
+function imprimerBilanOuverturePDF(){
+  majApercuBO();
+  g('print-simu').innerHTML = `<div class="contrat-doc">${g('bo-apercu-doc').innerHTML}</div>`;
+  document.body.classList.add('print-simu');
+  window.onafterprint = () => document.body.classList.remove('print-simu');
+  window.print();
 }
 
 function fermerApercu(){
