@@ -5315,6 +5315,7 @@ async function envoyerAvis(){
   g('avis-msg').value = '';
   setNoteAvis(5);
   setTimeout(afficherAvis, 1000);
+  localStorage.setItem('assmatAvisLaisse', '1');
   alert("Merci pour votre avis ! Il a bien été transmis et sera publié dès validation par l'administratrice.");
 }
 
@@ -6104,7 +6105,7 @@ document.addEventListener('click', e => {
 });
 
 function ouvrirExitAvis(){
-  if (sessionStorage.getItem('exitAvisVu') || location.hash === '#avis') return;
+  if (localStorage.getItem('assmatAvisLaisse') || sessionStorage.getItem('exitAvisVu') || location.hash === '#avis' || roleActuel === 'admin') return;
   sessionStorage.setItem('exitAvisVu', '1');
   g('modal-exit-avis').classList.add('show');
 }
