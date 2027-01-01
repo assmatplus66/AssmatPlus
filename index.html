@@ -2348,6 +2348,12 @@ async function enregistrerContrat(){
   if (c.type === 'incomplete' && (!c.semaines || c.semaines > 46))
     return alert('En année incomplète, indiquez un nombre de semaines entre 1 et 46.');
 
+  const existant = g('k-id').value ? lireContrats().find(x => x.id === g('k-id').value) : null;
+  if (existant) {
+    if (existant.histoMois) c.histoMois = existant.histoMois;
+    if (existant.datesCP1erMars) c.datesCP1erMars = existant.datesCP1erMars;
+  }
+  
   const id = g('k-id').value || Date.now().toString();
   c.id = id;
 
