@@ -5012,7 +5012,8 @@ function majDevis(){
 
     const nbEnfTxt = g('dev-enfants')?.selectedOptions[0]?.textContent || '1 enfant';
     blocCMGHtml = `
-      <table style="margin-top:12px">
+      <div class="saut-page"></div>
+      <table style="margin-top:0">
         <tr><th colspan="2" style="background:#6c5ce7 !important">💶 Estimation des aides CAF (CMG) &amp; Reste à charge des parents</th></tr>
         <tr><td>Coût mensuel total (salaire net + indemnités lissées)</td><td style="text-align:right;width:24%"><strong>${euro(totalMoisNet)}</strong></td></tr>
         <tr><td>Aide CAF estimée (CMG — ${esc(nbEnfTxt)}, rev. ${euro(revenuBrut)}/mois)</td><td style="text-align:right;color:#00896b;font-weight:700">- ${euro(cmgEstime)}</td></tr>
