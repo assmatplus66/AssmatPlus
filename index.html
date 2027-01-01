@@ -2639,7 +2639,7 @@ function afficherContrats(){
 		${!c._estPartage ? `
           <button class="btn btn-sm btn-outline" onclick="partagerContrat('${c.id}')">🤝 Partager</button>
           <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>
-          <button class="btn btn-sm btn-outline" onclick="ouvrirFormContrat('${c.id}')">✏️ Modifier</button>
+          <button class="btn btn-sm btn-outline" onclick="${c.bilanOuverture ? 'ouvrirBilanOuverture' : 'ouvrirFormContrat'}('${c.id}')">✏️ Modifier</button>
           <button class="btn btn-sm btn-danger" onclick="supprimerContrat('${c.id}')">🗑️</button>
         ` : ''}
       </div>
