@@ -5877,11 +5877,9 @@ async function enregistrerBilanOuverture(){
   c.cpInitPrisN = String(d.cpAntic);
 
   if (utilisateurActuel && sb) {
-    const payload = { id, donnees: c, updated_at: new Date().toISOString() };
-    if (!existant) payload.owner_id = utilisateurActuel.id;
-    const { error } = existant && existant._estPartage
+    const { error } = existant
       ? await sb.from('contrats').update({ donnees: c, updated_at: new Date().toISOString() }).eq('id', id)
-      : await sb.from('contrats').upsert(payload);
+      : await sb.from('contrats').insert({ id, owner_id: utilisateurActuel.id, donnees: c, updated_at: new Date().toISOString() });
     if (error) return alert('Erreur lors de l\'enregistrement : ' + error.message);
     await chargerContratsSupabase();
   } else {
