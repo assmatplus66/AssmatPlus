@@ -427,6 +427,12 @@
   .a7-bloc tr.hl{background:#f0faf6;font-weight:700;font-size:.88rem}
   @media(max-width:700px){.a7-grid-bas{grid-template-columns:1fr}}
   
+    /* Bouton afficher/masquer mot de passe */
+  .mdp-wrap{position:relative}
+  .mdp-wrap input{padding-right:42px}
+  .mdp-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.15rem;padding:4px 6px;color:var(--muted)}
+  .mdp-eye:hover{color:var(--primary)}
+
   </style>
 
 </head>
@@ -447,11 +453,17 @@
       </div>
       <div id="auth-mdp-box" style="margin-bottom:14px">
         <label for="auth-mdp">Mot de passe</label>
-        <input type="password" id="auth-mdp" name="password" autocomplete="current-password" placeholder="Votre mot de passe">
+        <div class="mdp-wrap">
+          <input type="password" id="auth-mdp" name="password" autocomplete="current-password" placeholder="Votre mot de passe">
+          <button type="button" class="mdp-eye" onclick="voirMdp('auth-mdp', this)" title="Afficher / masquer le mot de passe">👁️</button>
+        </div>
       </div>
       <div id="auth-mdp2-box" style="margin-bottom:14px;display:none">
         <label for="auth-mdp2">Confirmer le mot de passe</label>
-        <input type="password" id="auth-mdp2" name="password_confirm" autocomplete="new-password" placeholder="Retapez votre mot de passe">
+        <div class="mdp-wrap">
+          <input type="password" id="auth-mdp2" name="password_confirm" autocomplete="new-password" placeholder="Retapez votre mot de passe">
+          <button type="button" class="mdp-eye" onclick="voirMdp('auth-mdp2', this)" title="Afficher / masquer le mot de passe">👁️</button>
+        </div>
       </div>
       <div id="auth-msg" style="font-size:.9rem;margin-bottom:12px;display:none"></div>
       <button type="submit" class="btn" style="width:100%" id="auth-submit">Se connecter</button>
@@ -5671,6 +5683,13 @@ if (sb) sb.auth.onAuthStateChange((event) => {
   }
   chargerSession();
 });
+
+function voirMdp(id, btn){
+  const inp = g(id);
+  const estCache = (inp.type === 'password');
+  inp.type = estCache ? 'text' : 'password';
+  btn.textContent = estCache ? '🙈' : '👁️';
+}
 
 /* Fenêtre de connexion */
 function ouvrirAuth(){
