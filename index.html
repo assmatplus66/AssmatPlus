@@ -626,7 +626,7 @@
         <li><strong>Comprendre vos calculs plutôt que subir une « boîte noire » :</strong> chaque simulateur et chaque fiche explique <em>comment</em> le résultat est obtenu (mensualisation, congés payés, absences, régularisation, indemnités), avec des exemples chiffrés et les références juridiques associées.</li>
         <li><strong>Des fiches claires et sourcées sur les sujets sensibles :</strong> jours fériés, fiscalité, multi-employeurs, avenants, ruptures : des synthèses structurées et accessibles, adossées aux textes officiels.</li>
         <li><strong>Une approche pensée par une formatrice de terrain :</strong> chaque support a été conçu au plus près des réalités concrètes de l'accueil à domicile, avec un souci constant de pédagogie et de rigueur.</li>
-        <li><strong>Une liberté totale, sans engagement piégeux :</strong> formule mensuelle sans engagement ou formule annuelle « Tranquillité » à 79 € / an avec webinaires collectifs tous les deux mois.</li>
+        <li><strong>Une liberté totale, sans engagement piégeux :</strong> formule mensuelle sans engagement ou formule annuelle « Tranquillité » à 99 € / an avec webinaires collectifs tous les deux mois.</li>
       </ul>
     </div>
   </div>
@@ -1481,8 +1481,8 @@
       <div class="plan featured">
         <div class="tag">Tranquillité · Tout inclus</div>
         <h3>Abonnement Annuel</h3>
-        <div class="price">79 € <small>/ an</small></div>
-        <p style="color:var(--ok);font-weight:600">Soit 6,58 € / mois · Économisez 27,80 €</p>
+        <div class="price">99 € <small>/ an</small></div>
+        <p style="color:var(--ok);font-weight:600">Soit 8,25 € / mois · Économisez 55,80 €</p>
         <ul>
           <li>✅ Contrats &amp; documents illimités</li>
           <li>✅ Tous les simulateurs (CP, absences, régul.…)</li>
@@ -1492,12 +1492,12 @@
           <li>✅ Accès partagé Parent / Assmat inclus</li>
           <li>✅ <strong>Webinaires collectifs en visio (tous les 2 mois)</strong></li>
         </ul>
-        <button type="button" class="btn btn-abo" disabled onclick="souscrire('annuel')">S'abonner (79 € / an)</button>
+        <button type="button" class="btn btn-abo" disabled onclick="souscrire('annuel')">S'abonner (99 € / an)</button>
       </div>
 
       <div class="plan">
         <h3>Abonnement Mensuel</h3>
-        <div class="price">8,90 € <small>/ mois</small></div>
+        <div class="price">12,90 € <small>/ mois</small></div>
         <p style="color:var(--muted);font-size:.9rem">Sans engagement</p>
         <ul>
           <li>✅ Contrats &amp; documents illimités</li>
@@ -1508,7 +1508,7 @@
           <li>✅ Accès partagé Parent / Assmat inclus</li>
           <li class="no">Webinaires collectifs (réservés à l'annuel)</li>
         </ul>
-        <button type="button" class="btn btn-outline btn-abo" disabled onclick="souscrire('mensuel')">S'abonner (8,90 € / mois)</button>
+        <button type="button" class="btn btn-outline btn-abo" disabled onclick="souscrire('mensuel')">S'abonner (12,90 € / mois)</button>
       </div>
     </div>
 
@@ -1966,8 +1966,8 @@
       <p>Les prix sont indiqués en euros TTC (TVA non applicable, art. 293 B du CGI) :</p>
       <ul style="margin:8px 0 12px 20px">
         <li><strong>Offre Découverte :</strong> gratuite (accès aux simulateurs Mensualisation et Heures complémentaires, à la FAQ et à un aperçu de fiches pédagogiques).</li>
-        <li><strong>Abonnement Mensuel :</strong> 8,90 € / mois, sans engagement, renouvelable tacitement chaque mois jusqu'à résiliation.</li>
-        <li><strong>Abonnement Annuel « Tranquillité » :</strong> 79,00 € / an (soit 6,58 € / mois), donnant accès à l'ensemble des fonctionnalités pendant 12 mois ainsi qu'aux webinaires collectifs tous les deux mois.</li>
+        <li><strong>Abonnement Mensuel :</strong> 12,90 € / mois, sans engagement, renouvelable tacitement chaque mois jusqu'à résiliation.</li>
+        <li><strong>Abonnement Annuel « Tranquillité » :</strong> 99,00 € / an (soit 8,25 € / mois), donnant accès à l'ensemble des fonctionnalités pendant 12 mois ainsi qu'aux webinaires collectifs tous les deux mois.</li>
       </ul>
 
       <h3 style="margin-top:20px">3. Paiement</h3>
@@ -6073,8 +6073,8 @@ async function chargerDonneesAdmin(){
 
     g('adm-stats').innerHTML = `
       <div class="stat-box"><strong>${abosActifs.length}</strong><span>Abonnements actifs</span></div>
-      <div class="stat-box"><strong>${nbMensuels}</strong><span>Mensuels (8,90 €)</span></div>
-      <div class="stat-box"><strong>${nbAnnuels}</strong><span>Annuels (79 €)</span></div>
+      <div class="stat-box"><strong>${nbMensuels}</strong><span>Mensuels (12,90 €)</span></div>
+      <div class="stat-box"><strong>${nbAnnuels}</strong><span>Annuels (99 €)</span></div>
       <div class="stat-box"><strong>${nbPartages}</strong><span>Accès partagés</span></div>
     `;
 
@@ -6266,7 +6266,7 @@ async function chargerProfilAssmat(){
   if (g('prof-invite-email')) g('prof-invite-email').value = inviteEmailActuel;
   const echTxt = echeanceActuelle ? new Date(echeanceActuelle).toLocaleDateString('fr-FR') : 'fin de la période en cours';
   if (roleActuel === 'abonnee') {
-    const formTxt = formuleActuelle === 'annuel' ? 'Annuel (79 €/an)' : (formuleActuelle === 'mensuel' ? 'Mensuel (8,90 €/mois)' : 'Abonnement actif');
+    const formTxt = formuleActuelle === 'annuel' ? 'Annuel (99 €/an)' : (formuleActuelle === 'mensuel' ? 'Mensuel (12,90 €/mois)' : 'Abonnement actif');
     const statTxt = statutAboActuel === 'resiliation_programmee' ? `Résiliation programmée (accès ouvert jusqu'au ${echTxt})` : `Actif · Prochaine échéance : ${echTxt}`;
     g('prof-abo-details').textContent = `${formTxt} — ${statTxt}`;
     g('prof-resilier-box').style.display = (statutAboActuel !== 'resiliation_programmee') ? 'block' : 'none';
@@ -6299,7 +6299,7 @@ async function resilierMonAbonnement(){
 
   statutAboActuel = 'resiliation_programmee';
   const echTxt = echeanceActuelle ? new Date(echeanceActuelle).toLocaleDateString('fr-FR') : 'fin de période en cours';
-  const formTxt = formuleActuelle === 'annuel' ? 'Annuel (79 €/an)' : 'Mensuel (8,90 €/mois)';
+  const formTxt = formuleActuelle === 'annuel' ? 'Annuel (99 €/an)' : 'Mensuel (12,90 €/mois)';
 
   fetch(URL_AVIS, {
     method: 'POST', mode: 'no-cors',
