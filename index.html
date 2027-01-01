@@ -2453,7 +2453,13 @@ async function partagerContrat(id){
   if (saisie === null) return;
 
   const email = saisie.trim().toLowerCase();
-  const { error } = await sb.from('contrats').update({ shared_email: email || null }).eq('id', id);
+  const majPayload = { shared_email: email || null };
+  if (email && c.bilanOuverture && !c.bilanOuverture.valParent) {
+    c.bilanOuverture.partageLe = new Date().toISOString();
+    c.bilanOuverture.relance5jEnvoyee = false;
+    majPayload.donnees = c;
+  }
+  const { error } = await sb.from('contrats').update(majPayload).eq('id', id);
   if (error) return alert('Erreur : ' + error.message);
 
   if (email) {
@@ -4973,13 +4979,21 @@ function ouvrirBilanOuverture(id = null){
           <div><label for="bo-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="bo-entretien" step="0.01" value="${esc(entVal)}" ${disAttr} oninput="majApercuBO()"></div>
           <div>
             <label for="bo-repas-opt">Repas fournis par</label>
-            <select id="bo-repas-opt" ${disAttr} onchange="majApercuBO()">
-              <option value="1" ${(c?.repasOption || '1') === '1' ? 'selected' : ''}>L'assistant(e) maternel(le)</option>
-              <option value="2" ${c?.repasOption === '2' ? 'selected' : ''}>Les parents employeurs</option>
-              <option value="3" ${c?.repasOption === '3' ? 'selected' : ''}>Organisation mixte</option>
+            <div>
+            <label for="bo-repas-opt">Repas fournis par</label>
+            <select id="bo-repas-opt" ${disAttr} onchange="majVisibiliteRepasBO();majApercuBO()">
+              <option value="1" ${(c?.repasOption || '1') === '1' ? 'selected' : ''}>Option 1 : L'assistant(e) maternel(le)</option>
+              <option value="2" ${c?.repasOption === '2' ? 'selected' : ''}>Option 2 : Les parents employeurs</option>
+              <option value="3" ${c?.repasOption === '3' ? 'selected' : ''}>Option 3 : Organisation mixte</option>
             </select>
           </div>
-          <div><label for="bo-repas">Indemnité repas / jour (€)</label><input type="number" id="bo-repas" step="0.01" value="${esc(repVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div class="bo-rep1"><label for="bo-repas">Base repas / jour (€)</label><input type="number" id="bo-repas" step="0.01" value="${esc(repVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div class="bo-rep1"><label for="bo-repas-ptdej">Petit-déj / Collation (€)</label><input type="number" id="bo-repas-ptdej" step="0.01" value="${esc(c?.repasPtDej || '')}" placeholder="ex : 1.00" ${disAttr} oninput="majApercuBO()"></div>
+          <div class="bo-rep1"><label for="bo-repas-dej">Déjeuner (€)</label><input type="number" id="bo-repas-dej" step="0.01" value="${esc(c?.repasDej || '')}" placeholder="ex : 3.50" ${disAttr} oninput="majApercuBO()"></div>
+          <div class="bo-rep1"><label for="bo-repas-gouter">Goûter (€)</label><input type="number" id="bo-repas-gouter" step="0.01" value="${esc(c?.repasGouter || '')}" placeholder="ex : 1.00" ${disAttr} oninput="majApercuBO()"></div>
+          <div class="bo-rep1"><label for="bo-repas-diner">Dîner (€)</label><input type="number" id="bo-repas-diner" step="0.01" value="${esc(c?.repasDiner || '')}" placeholder="ex : 3.50" ${disAttr} oninput="majApercuBO()"></div>
+          <div class="bo-rep2"><label for="bo-repas-valjour">Valeur fiscale repas parents / jour (€)</label><input type="number" id="bo-repas-valjour" step="0.01" value="${esc(c?.repasValJour || '')}" placeholder="ex : 5.45" ${disAttr} oninput="majApercuBO()"></div>
+          <div class="bo-rep3"><label for="bo-repas-mixte">Précision organisation mixte</label><input type="text" id="bo-repas-mixte" value="${esc(c?.repasMixte || '')}" placeholder="ex : goûter par assmat, déjeuner par parents" ${disAttr} oninput="majApercuBO()"></div>
           <div><label for="bo-km">Indemnité kilométrique (€/km)</label><input type="number" id="bo-km" step="0.01" value="${esc(c?.km || '')}" ${disAttr} oninput="majApercuBO()"></div>
         </div>
 
@@ -5193,6 +5207,13 @@ function lireTablePlanBO(){
   return jours;
 }
 
+function majVisibiliteRepasBO(){
+  const opt = g('bo-repas-opt')?.value || '1';
+  document.querySelectorAll('.bo-rep1').forEach(el => el.style.display = (opt === '1' || opt === '3') ? 'block' : 'none');
+  document.querySelectorAll('.bo-rep2').forEach(el => el.style.display = (opt === '2' || opt === '3') ? 'block' : 'none');
+  document.querySelectorAll('.bo-rep3').forEach(el => el.style.display = (opt === '3') ? 'block' : 'none');
+}
+
 function lireDonneesBO(){
   const v = id => g(id) ? g(id).value.trim() : '';
   const n = id => parseFloat(g(id)?.value) || 0;
@@ -5214,6 +5235,12 @@ function lireDonneesBO(){
     entretien: v('bo-entretien'),
     repasOption: v('bo-repas-opt'),
     repas: v('bo-repas'),
+	repasPtDej: v('bo-repas-ptdej'),
+    repasDej: v('bo-repas-dej'),
+    repasGouter: v('bo-repas-gouter'),
+    repasDiner: v('bo-repas-diner'),
+    repasValJour: v('bo-repas-valjour'),
+    repasMixte: v('bo-repas-mixte'),
     km: v('bo-km'),
     aAvenant: chk('bo-a-avenant'),
     dateAvenant: v('bo-date-avenant'),
@@ -5317,7 +5344,9 @@ function majApercuBO(){
       <tr><td>Mode d'accueil</td><td>${d.type === 'complete' ? 'Année complète (52 semaines)' : 'Année incomplète (' + esc(d.semaines) + ' semaines)'} · ${num(+d.heures)} h/sem sur ${esc(d.joursSemaine)} j/sem</td></tr>
       <tr><td>Planning type</td><td>${planTxt || 'À préciser'}</td></tr>
       <tr><td>Avenants antérieurs</td><td>${d.aAvenant ? 'Oui — dernier avenant applicable le ' + fmtDate(d.dateAvenant) : 'Aucun'}</td></tr>
-      <tr><td>Paramètres financiers</td><td>Taux : <strong>${euro(+d.tauxNet)} net/h</strong> (${euro(tBrut)} brut/h) · Mensualisation actuelle : <strong>${euro(d.salaireActuel)} net</strong><br>Entretien : ${euro(+d.entretien)}/j · Repas : ${d.repasOption === '2' ? 'Parents' : euro(+d.repas) + '/j'} · Km : ${d.km ? euro(+d.km) + '/km' : 'Non'}</td></tr>
+      <tr><td>Paramètres financiers</td><td>Taux : <strong>${euro(+d.tauxNet)} net/h</strong> (${euro(tBrut)} brut/h) · Mensualisation actuelle : <strong>${euro(d.salaireActuel)} net</strong><br>Entretien : ${euro(+d.entretien)}/j · Km : ${d.km ? euro(+d.km) + '/km' : 'Non'}<br>Repas : ${d.repasOption === '2'
+        ? `Fournis par les parents (val. fiscale : ${d.repasValJour ? euro(+d.repasValJour) + '/j' : '—'})`
+        : `${d.repas ? euro(+d.repas) + '/j' : '—'} (Petit-déj : ${d.repasPtDej ? euro(+d.repasPtDej) : '—'} | Déj : ${d.repasDej ? euro(+d.repasDej) : '—'} | Goûter : ${d.repasGouter ? euro(+d.repasGouter) : '—'} | Dîner : ${d.repasDiner ? euro(+d.repasDiner) : '—'})${d.repasOption === '3' ? ` · Mixte : ${esc(d.repasMixte || '—')} (val. parents : ${d.repasValJour ? euro(+d.repasValJour) + '/j' : '—'})` : ''}`}</td></tr>
     </table>
 
     <table>
@@ -5371,6 +5400,10 @@ async function enregistrerBilanOuverture(){
     ...d,
     version: nouvelleVersion,
     valideLe: estValideMaintenant ? (boEx.valideLe || new Date().toISOString()) : null,
+    partageLe: (existant && existant._shared_email && d.valAssmat && !d.valParent)
+      ? (boEx.partageLe || new Date().toISOString())
+      : (boEx.partageLe || null),
+    relance5jEnvoyee: boEx.relance5jEnvoyee || false,
     archives: boEx.archives || []
   };
 
@@ -5392,6 +5425,12 @@ async function enregistrerBilanOuverture(){
   c.entretien = d.entretien;
   c.repasOption = d.repasOption;
   c.repas = d.repas;
+  c.repasPtDej = d.repasPtDej;
+  c.repasDej = d.repasDej;
+  c.repasGouter = d.repasGouter;
+  c.repasDiner = d.repasDiner;
+  c.repasValJour = d.repasValJour;
+  c.repasMixte = d.repasMixte;
   c.km = d.km;
   c.planningJours = d.planningJours;
   c.bilanOuverture = bilanData;
@@ -5480,6 +5519,7 @@ async function telechargerArchiveBO(path){
 }
 
 function imprimerBilanOuverturePDF(){
+  majVisibiliteRepasBO();
   majApercuBO();
   g('print-simu').innerHTML = `<div class="contrat-doc">${g('bo-apercu-doc').innerHTML}</div>`;
   document.body.classList.add('print-simu');
