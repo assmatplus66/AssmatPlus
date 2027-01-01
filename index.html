@@ -1040,7 +1040,7 @@
             <strong>🧮 Calcul CP (31 mai)</strong> (comparaison Maintien / 10 % affichant uniquement la méthode la plus avantageuse) et
             <strong>🏖️ Dates CP (1er mars)</strong> (fixation annuelle des périodes de congés).</li>
           <li><strong>⚖️ Régularisation</strong> <em>(contrats en année incomplète uniquement)</em> : établit le bilan annuel de régularisation prévisionnelle à partir de vos relevés mensuels (sur 12 ou 13 lignes avec prorata d'entrée/anniversaire, hors HC/HM), prêt à imprimer en PDF et à notifier au parent.</li>
-          <li><strong>📋 Bilan d'ouverture</strong> <em>(contrats repris)</em> : permet de consulter, ajuster (droit à l'erreur de 30 jours) ou imprimer le bilan de reprise validé conjointement avec le parent.</li>
+          <li><strong>📋 Ancien contrat</strong> <em>(contrats repris)</em> : ouvre le <em>Bilan d'ouverture</em> validé conjointement avec le parent pour le consulter, l'ajuster (droit à l'erreur de 30 jours) ou l'imprimer en PDF.</li>
           <li><strong>🤝 Partager :</strong> invite gratuitement le parent employeur (ou l'assmat) par e-mail à consulter <strong>uniquement ce dossier</strong> (cloisonnement strict).</li>
           <li><strong>📝 Avenant :</strong> génère un avenant personnalisable (1 ou plusieurs clauses modifiées) prêt à imprimer et signer.</li>
           <li><strong>✏️ Modifier / 🗑️ :</strong> met à jour la fiche du contrat (sans effacer vos relevés mensuels déjà enregistrés) ou supprime le dossier.</li>
@@ -2630,10 +2630,11 @@ function afficherContrats(){
       ${c.notes ? `<p class="meta">📝 ${esc(c.notes)}</p>` : ''}
       <div class="actions">
         <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
-        <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
+        ${c.bilanOuverture
+          ? `<button class="btn btn-sm btn-outline" onclick="ouvrirBilanOuverture('${c.id}')">📋 Ancien contrat</button>`
+          : `<button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>`}
         <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📑 Relevé mensuel et CP</button>
-		${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
-        ${c.bilanOuverture ? `<button class="btn btn-sm btn-outline" onclick="ouvrirBilanOuverture('${c.id}')">📋 Bilan d'ouverture</button>` : ''}
+        ${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
 		${!c._estPartage ? `
           <button class="btn btn-sm btn-outline" onclick="partagerContrat('${c.id}')">🤝 Partager</button>
           <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>
@@ -5296,24 +5297,48 @@ function ouvrirBilanOuverture(id = null){
         <div class="grid">
           <div><label for="bo-debut">Date d'ancienneté réelle du contrat *</label><input type="date" id="bo-debut" value="${esc(c?.debut || '')}" ${disAttr} oninput="majApercuBO()"></div>
           <div><label for="bo-reprise">Date de reprise effective sur Assmat + *</label><input type="date" id="bo-reprise" value="${esc(bo.dateReprise || premMois)}" ${disAttr} oninput="majApercuBO()"></div>
-          <div><label for="bo-employeur">Parent employeur (Prénom et nom) *</label><input type="text" id="bo-employeur" value="${esc(empVal)}" ${disAttr} oninput="majApercuBO()"></div>
           <div><label for="bo-prenom">Prénom de l'enfant *</label><input type="text" id="bo-prenom" value="${esc(enfPre)}" ${disAttr} oninput="majApercuBO()"></div>
           <div><label for="bo-nom-enf">Nom de l'enfant</label><input type="text" id="bo-nom-enf" value="${esc(enfNom)}" ${disAttr} oninput="majApercuBO()"></div>
           <div><label for="bo-assmat">Assistant(e) maternel(le) (Prénom et nom)</label><input type="text" id="bo-assmat" value="${esc(assVal)}" ${disAttr} oninput="majApercuBO()"></div>
+        </div>
+
+        <h5 style="margin:16px 0 10px;color:var(--primary)">Particulier employeur 1</h5>
+        <div class="grid">
+          <div><label for="bo-employeur">Prénom et nom *</label><input type="text" id="bo-employeur" value="${esc(empVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-num-paj">N° Pajemploi</label><input type="text" id="bo-num-paj" value="${esc(c?.numPajemploi || '')}" placeholder="ex : Y..." ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-tel-emp">Téléphone</label><input type="tel" id="bo-tel-emp" value="${esc(c?.telephoneEmployeur || '')}" placeholder="ex : 06 12 34 56 78" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-email-emp">E-mail</label><input type="email" id="bo-email-emp" value="${esc(c?.emailEmployeur || '')}" placeholder="ex : parent@mail.fr" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-adr-emp">Adresse</label><input type="text" id="bo-adr-emp" value="${esc(c?.adresseEmployeur || '')}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-cp-emp">Code postal</label><input type="text" id="bo-cp-emp" value="${esc(c?.cpEmployeur || '')}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-ville-emp">Ville</label><input type="text" id="bo-ville-emp" value="${esc(c?.villeEmployeur || '')}" ${disAttr} oninput="majApercuBO()"></div>
+        </div>
+
+        <details style="margin-top:12px" ${c?.employeur2 ? 'open' : ''}>
+          <summary>➕ Particulier employeur 2 (facultatif)</summary>
+          <div class="grid" style="margin-top:12px">
+            <div><label for="bo-employeur2">Prénom et nom</label><input type="text" id="bo-employeur2" value="${esc(c?.employeur2 || '')}" placeholder="ex : Thomas Martin" ${disAttr} oninput="majApercuBO()"></div>
+            <div><label for="bo-adr-emp2">Adresse complète</label><input type="text" id="bo-adr-emp2" value="${esc(c?.adresseEmployeur2 || '')}" placeholder="Laisser vide si identique" ${disAttr} oninput="majApercuBO()"></div>
+            <div><label for="bo-tel-emp2">Téléphone</label><input type="tel" id="bo-tel-emp2" value="${esc(c?.telephoneEmployeur2 || '')}" ${disAttr} oninput="majApercuBO()"></div>
+            <div><label for="bo-email-emp2">E-mail</label><input type="email" id="bo-email-emp2" value="${esc(c?.emailEmployeur2 || '')}" ${disAttr} oninput="majApercuBO()"></div>
+          </div>
+        </details>
+
+        <h5 style="margin:18px 0 10px;color:var(--primary)">Conditions d'accueil et rémunération</h5>
+        <div class="grid">
           <div>
             <label for="bo-type">Mode d'accueil</label>
-            <select id="bo-type" ${disAttr} onchange="g('bo-sem-box').style.display = this.value === 'incomplete' ? 'block' : 'none'; majApercuBO()">
+            <select id="bo-type" ${disAttr} onchange="g('bo-sem-box').style.display = this.value === 'incomplete' ? 'block' : 'none'; majSalaireBO(); majApercuBO()">
               <option value="complete" ${typeVal === 'complete' ? 'selected' : ''}>Année complète (52 semaines)</option>
               <option value="incomplete" ${typeVal === 'incomplete' ? 'selected' : ''}>Année incomplète (46 semaines ou moins)</option>
             </select>
           </div>
           <div id="bo-sem-box" style="display:${typeVal === 'incomplete' ? 'block' : 'none'}">
             <label for="bo-semaines">Semaines programmées / an *</label>
-            <input type="number" id="bo-semaines" max="46" value="${esc(semVal)}" ${disAttr} oninput="majApercuBO()">
+            <input type="number" id="bo-semaines" max="46" value="${esc(semVal)}" ${disAttr} oninput="majSalaireBO(); majApercuBO()">
           </div>
-          <div><label for="bo-heures">Heures d'accueil / semaine *</label><input type="number" id="bo-heures" step="0.25" value="${esc(hVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-heures">Heures d'accueil / semaine *</label><input type="number" id="bo-heures" step="0.25" value="${esc(hVal)}" ${disAttr} oninput="majSalaireBO(); majApercuBO()"></div>
           <div><label for="bo-jours">Jours d'accueil / semaine</label><input type="number" id="bo-jours" max="6" value="${esc(jVal)}" ${disAttr} oninput="majApercuBO()"></div>
-          <div><label for="bo-taux-net">Taux horaire net (€) *</label><input type="number" id="bo-taux-net" step="0.01" value="${esc(tNetVal)}" ${disAttr} oninput="majApercuBO()"></div>
+          <div><label for="bo-taux-net">Taux horaire net (€) *</label><input type="number" id="bo-taux-net" step="0.01" value="${esc(tNetVal)}" ${disAttr} oninput="majSalaireBO(); majApercuBO()"></div>
           <div><label for="bo-taux-brut">Taux horaire brut (€) <small>(auto si vide)</small></label><input type="number" id="bo-taux-brut" step="0.01" value="${esc(tBrutVal)}" placeholder="Calculé si vide" ${disAttr} oninput="majApercuBO()"></div>
           <div><label for="bo-sal-actuel">Salaire mensualisé net actuel (€)</label><input type="number" id="bo-sal-actuel" step="0.01" value="${esc(bo.salaireActuel ?? salInit)}" ${disAttr} oninput="majApercuBO()"></div>
           <div><label for="bo-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="bo-entretien" step="0.01" value="${esc(entVal)}" ${disAttr} oninput="majApercuBO()"></div>
@@ -5503,6 +5528,7 @@ function ouvrirBilanOuverture(id = null){
 
   afficherTablePlanBO(c?.planningJours || []);
   majVisibiliteRepasBO();
+  if (!bo.salaireActuel && !c) majSalaireBO();
   afficherArchivesBO(bo.archives || []);
   majApercuBO();
   g('apercu-contrat').classList.add('show');
@@ -5521,6 +5547,20 @@ function allerEtapeBO(n){
   }
 }
 
+function majSalaireBO(){
+  const type = g('bo-type')?.value || 'complete';
+  const sem  = (type === 'complete') ? 52 : (parseFloat(g('bo-semaines')?.value) || 0);
+  const hSem = parseFloat(g('bo-heures')?.value) || 0;
+  const tNet = parseFloat(g('bo-taux-net')?.value) || 0;
+
+  if (g('bo-taux-brut')) {
+    g('bo-taux-brut').placeholder = tNet > 0 ? (tNet / COEFF_NET).toFixed(2) + ' (auto)' : 'Calculé si vide';
+  }
+  if (g('bo-sal-actuel') && sem > 0 && hSem > 0 && tNet > 0) {
+    g('bo-sal-actuel').value = (tNet * hSem * sem / 12).toFixed(2);
+  }
+}
+
 function afficherTablePlanBO(jours = []){
   let html = '<tr><th>Jour</th><th>Accueil</th><th>De</th><th>À</th><th>Heures</th></tr>';
   JOURS_PLANNING.forEach((nom, i) => {
@@ -5528,13 +5568,39 @@ function afficherTablePlanBO(jours = []){
     const estOui = (j.oui !== false && j.oui !== 'Non');
     html += `<tr>
       <td><strong>${nom}</strong></td>
-      <td><select data-bp="${i}" data-f="oui" onchange="majApercuBO()"><option value="Oui" ${estOui ? 'selected' : ''}>Oui</option><option value="Non" ${!estOui ? 'selected' : ''}>Non</option></select></td>
-      <td><input type="text" data-bp="${i}" data-f="debut" value="${esc(j.debut || '')}" placeholder="8h30" oninput="majApercuBO()"></td>
-      <td><input type="text" data-bp="${i}" data-f="fin" value="${esc(j.fin || '')}" placeholder="17h30" oninput="majApercuBO()"></td>
+      <td><select data-bp="${i}" data-f="oui" onchange="majLignePlanBO(${i})"><option value="Oui" ${estOui ? 'selected' : ''}>Oui</option><option value="Non" ${!estOui ? 'selected' : ''}>Non</option></select></td>
+      <td><input type="text" data-bp="${i}" data-f="debut" value="${esc(j.debut || '')}" placeholder="8h30" oninput="calculerHeuresPlanBO(${i})"></td>
+      <td><input type="text" data-bp="${i}" data-f="fin" value="${esc(j.fin || '')}" placeholder="17h30" oninput="calculerHeuresPlanBO(${i})"></td>
       <td><input type="number" data-bp="${i}" data-f="heures" step="0.25" value="${esc(j.heures || '')}" placeholder="9" oninput="majApercuBO()"></td>
     </tr>`;
   });
   g('bo-plan-table').innerHTML = html;
+}
+
+function majLignePlanBO(i){
+  const oui = g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="oui"]`).value === 'Oui';
+  if (!oui) {
+    g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="debut"]`).value = '';
+    g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="fin"]`).value = '';
+    g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="heures"]`).value = '';
+  }
+  majApercuBO();
+}
+
+function calculerHeuresPlanBO(i){
+  const deb = g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="debut"]`).value.trim();
+  const fin = g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="fin"]`).value.trim();
+  const parseH = s => {
+    const m = s.match(/^(\d{1,2})\s*[hH:]\s*(\d{0,2})$/);
+    if (!m) return null;
+    return parseInt(m[1], 10) + (parseInt(m[2] || '0', 10) / 60);
+  };
+  const h1 = parseH(deb), h2 = parseH(fin);
+  if (h1 !== null && h2 !== null && h2 > h1) {
+    g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="heures"]`).value = (Math.round((h2 - h1) * 100) / 100);
+    g('bo-plan-table').querySelector(`[data-bp="${i}"][data-f="oui"]`).value = 'Oui';
+  }
+  majApercuBO();
 }
 
 function lireTablePlanBO(){
@@ -5561,6 +5627,16 @@ function lireDonneesBO(){
     debut: v('bo-debut'),
     dateReprise: v('bo-reprise'),
     employeur: v('bo-employeur'),
+    numPajemploi: v('bo-num-paj'),
+    telEmployeur: v('bo-tel-emp'),
+    emailEmployeur: v('bo-email-emp'),
+    adresseEmployeur: v('bo-adr-emp'),
+    cpEmployeur: v('bo-cp-emp'),
+    villeEmployeur: v('bo-ville-emp'),
+    employeur2: v('bo-employeur2'),
+    adresseEmployeur2: v('bo-adr-emp2'),
+    telEmployeur2: v('bo-tel-emp2'),
+    emailEmployeur2: v('bo-email-emp2'),
     prenom: v('bo-prenom'),
     nomEnfant: v('bo-nom-enf'),
     assmat: v('bo-assmat'),
@@ -5574,7 +5650,7 @@ function lireDonneesBO(){
     entretien: v('bo-entretien'),
     repasOption: v('bo-repas-opt'),
     repas: v('bo-repas'),
-	repasPtDej: v('bo-repas-ptdej'),
+    repasPtDej: v('bo-repas-ptdej'),
     repasDej: v('bo-repas-dej'),
     repasGouter: v('bo-repas-gouter'),
     repasDiner: v('bo-repas-diner'),
@@ -5668,6 +5744,11 @@ function majApercuBO(){
     if (p.oui) planTxt += `${JOURS_PLANNING[i].slice(0,3)} (${p.debut || '?'}–${p.fin || '?'} : ${p.heures || '?'}h) · `;
   });
 
+  const adrEmp1BO = [d.adresseEmployeur, d.cpEmployeur, d.villeEmployeur].filter(Boolean).join(' ');
+  const emp2BO = d.employeur2
+    ? `<br>Employeur 2 : <strong>${esc(d.employeur2)}</strong>${d.adresseEmployeur2 ? ' · ' + esc(d.adresseEmployeur2) : ''}${d.telEmployeur2 ? ' · Tél. : ' + esc(d.telEmployeur2) : ''}${d.emailEmployeur2 ? ' · ' + esc(d.emailEmployeur2) : ''}`
+    : '';
+
   g('bo-apercu-doc').innerHTML = `
     <div class="a7-entete">
       <div>
@@ -5679,7 +5760,7 @@ function majApercuBO(){
 
     <table>
       <tr><th colspan="2">1. Identité et cadre contractuel en vigueur</th></tr>
-      <tr><td style="width:42%">Parties</td><td>Parent employeur : <strong>${champ(d.employeur)}</strong> · Assmat : <strong>${champ(d.assmat)}</strong></td></tr>
+      <tr><td style="width:42%">Parties</td><td>Employeur 1 : <strong>${champ(d.employeur)}</strong>${d.numPajemploi ? ' · N° Pajemploi : ' + esc(d.numPajemploi) : ''}${adrEmp1BO ? ' · ' + esc(adrEmp1BO) : ''}${d.telEmployeur ? ' · Tél. : ' + esc(d.telEmployeur) : ''}${d.emailEmployeur ? ' · ' + esc(d.emailEmployeur) : ''}${emp2BO}<br>Assmat : <strong>${champ(d.assmat)}</strong></td></tr>
       <tr><td>Mode d'accueil</td><td>${d.type === 'complete' ? 'Année complète (52 semaines)' : 'Année incomplète (' + esc(d.semaines) + ' semaines)'} · ${num(+d.heures)} h/sem sur ${esc(d.joursSemaine)} j/sem</td></tr>
       <tr><td>Planning type</td><td>${planTxt || 'À préciser'}</td></tr>
       <tr><td>Avenants antérieurs</td><td>${d.aAvenant ? 'Oui — dernier avenant applicable le ' + fmtDate(d.dateAvenant) : 'Aucun'}</td></tr>
@@ -5753,6 +5834,16 @@ async function enregistrerBilanOuverture(){
   c.nomEnfant = d.nomEnfant;
   c.famille = d.nomEnfant || d.employeur;
   c.employeur = d.employeur;
+    c.numPajemploi = d.numPajemploi;
+  c.telephoneEmployeur = d.telEmployeur;
+  c.emailEmployeur = d.emailEmployeur;
+  c.adresseEmployeur = d.adresseEmployeur;
+  c.cpEmployeur = d.cpEmployeur;
+  c.villeEmployeur = d.villeEmployeur;
+  c.employeur2 = d.employeur2;
+  c.adresseEmployeur2 = d.adresseEmployeur2;
+  c.telephoneEmployeur2 = d.telEmployeur2;
+  c.emailEmployeur2 = d.emailEmployeur2;
   c.assmat = d.assmat;
   c.debut = d.debut;
   c.type = d.type;
