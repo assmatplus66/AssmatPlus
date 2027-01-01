@@ -3138,7 +3138,10 @@ function chargerMoisA7(){
   // 2. Cumul jours ouvrables travaillés et CP anticipés depuis le 1er juin (période de référence CP)
   const anneeRefCP = (numMois >= 6) ? anneeMois : (anneeMois - 1);
   const cleDebutCP = anneeRefCP + '-06';
-  let ouvrablesAnt = 0, cpAnticNAnt = 0;
+  const estPeriodeInit = (!c.cpInitPeriode || cleDebutCP === c.cpInitPeriode);
+
+  let ouvrablesAnt = estPeriodeInit ? Math.round(((parseFloat(c.cpInitAcqN) || 0) / 2.5) * 24) : 0;
+  let cpAnticNAnt  = estPeriodeInit ? (parseFloat(c.cpInitPrisN) || 0) : 0;
   Object.keys(histo).forEach(k => {
     if (k >= cleDebutCP && k < moisStr) {
       ouvrablesAnt += (parseFloat(histo[k].ouvrablesTrav) || 0);
@@ -3148,7 +3151,7 @@ function chargerMoisA7(){
   if (g('a7-ouvrables-ant')) g('a7-ouvrables-ant').value = ouvrablesAnt;
   if (g('a7-cp-antic-ant'))  g('a7-cp-antic-ant').value  = cpAnticNAnt;
 
-  // 3. Solde CP N-1 (report automatique du mois précédent ou bascule au 1er juin) et régularisation
+  // 3. Solde CP N-1 (report automatique du mois précédent, reprise initiale ou bascule au 1er juin) et régularisation
   const cleDebN1 = (anneeRefCP - 1) + '-06';
   const cleFinN1 = anneeRefCP + '-05';
   let ouvrablesN1 = 0, anticN1 = 0;
@@ -3159,12 +3162,13 @@ function chargerMoisA7(){
     }
   });
   const acquisN1Auto = Math.max(0, Math.min(30, Math.ceil(Math.floor(ouvrablesN1 / 24) * 2.5)) - anticN1);
+  const initRestN1   = estPeriodeInit ? Math.max(0, (parseFloat(c.cpInitAcqN1) || 0) - (parseFloat(c.cpInitPrisN1) || 0)) : 0;
 
   const moisPrec = Object.keys(histo).filter(k => k < moisStr).sort();
   const dernierCle = moisPrec.length ? moisPrec[moisPrec.length - 1] : null;
   const dernier = dernierCle ? histo[dernierCle] : null;
 
-  let soldeReporte = acquisN1Auto;
+  let soldeReporte = acquisN1Auto > 0 ? acquisN1Auto : initRestN1;
   if (dernier && dernierCle >= cleDebutCP) {
     const soldePrec = parseFloat(dernier.cpSolde) || 0;
     const acquisPrec = parseFloat(dernier.cpAcquis) || 0;
@@ -4979,8 +4983,6 @@ function ouvrirBilanOuverture(id = null){
           <div><label for="bo-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="bo-entretien" step="0.01" value="${esc(entVal)}" ${disAttr} oninput="majApercuBO()"></div>
           <div>
             <label for="bo-repas-opt">Repas fournis par</label>
-            <div>
-            <label for="bo-repas-opt">Repas fournis par</label>
             <select id="bo-repas-opt" ${disAttr} onchange="majVisibiliteRepasBO();majApercuBO()">
               <option value="1" ${(c?.repasOption || '1') === '1' ? 'selected' : ''}>Option 1 : L'assistant(e) maternel(le)</option>
               <option value="2" ${c?.repasOption === '2' ? 'selected' : ''}>Option 2 : Les parents employeurs</option>
@@ -5164,6 +5166,7 @@ function ouvrirBilanOuverture(id = null){
   `;
 
   afficherTablePlanBO(c?.planningJours || []);
+  majVisibiliteRepasBO();
   afficherArchivesBO(bo.archives || []);
   majApercuBO();
   g('apercu-contrat').classList.add('show');
