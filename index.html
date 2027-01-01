@@ -453,6 +453,13 @@
   .bo-tip{display:inline-block;background:#eef7ff;color:#0969da;border-radius:6px;padding:6px 10px;font-size:.82rem;margin-top:6px}
   @media(max-width:700px){.bo-stepper{grid-template-columns:1fr 1fr}}
 
+    /* Indicateurs Régularisation prévisionnelle */
+  .reg-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+  .reg-badge.ok{background:#e8f8f5;color:#00896b}
+  .reg-badge.ambre{background:#fff8e1;color:#b7791f;border:1px solid #fdcb6e}
+  .a7-bloc.regul{border:2px solid #6c5ce7}
+  .a7-bloc.regul .a7-bloc-titre{background:#6c5ce7}
+
   </style>
 
 </head>
@@ -606,7 +613,7 @@
       <a href="#contrats" class="quick-card">
         <div class="ico">📄</div>
         <h4>Contrat CDI &amp; Annexes</h4>
-        <p>Modèle conforme IDCC 3239 + relevé mensuel Pajemploi (Annexe 7).</p>
+        <p>Modèle conforme IDCC 3239 + relevé mensuel Pajemploi.</p>
       </a>
       <a href="#tarifs" class="quick-card">
         <div class="ico">💎</div>
@@ -630,7 +637,7 @@
         <h3>👨‍👩‍👧 Pour les parents employeurs</h3>
         <ul>
           <li>Comprendre facilement la mensualisation, les absences et les congés payés.</li>
-          <li>Préparer la déclaration Pajemploi chaque mois grâce au relevé Annexe 7.</li>
+          <li>Préparer la déclaration Pajemploi chaque mois grâce au relevé.</li>
           <li>Démarrer l'accueil sur des bases claires avec un contrat complet.</li>
         </ul>
 		<a href="#parents" class="btn btn-sm btn-outline" style="margin-top:14px">Découvrir l'espace Parents employeurs</a>
@@ -2626,6 +2633,7 @@ function afficherContrats(){
         <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
         <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
         <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📑 Relevé mensuel et CP</button>
+		${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
         ${c.bilanOuverture ? `<button class="btn btn-sm btn-outline" onclick="ouvrirBilanOuverture('${c.id}')">📋 Bilan d'ouverture</button>` : ''}
 		${!c._estPartage ? `
           <button class="btn btn-sm btn-outline" onclick="partagerContrat('${c.id}')">🤝 Partager</button>
@@ -2920,6 +2928,7 @@ async function voirContrat(id){
         <button class="btn btn-sm" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirCalculCP31Mai('${c.id}')">🧮 Calcul CP (31 mai)</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirDatesCP1erMars('${c.id}')">🏖️ Dates CP (1er mars)</button>
+		${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
       </div>
       <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
     </div>
@@ -2987,6 +2996,7 @@ function imprimerAnnexe7(id){
         <button class="btn btn-sm" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirCalculCP31Mai('${c.id}')">🧮 Calcul CP (31 mai)</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirDatesCP1erMars('${c.id}')">🏖️ Dates CP (1er mars)</button>
+		${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
       </div>
       <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
     </div>
@@ -3037,7 +3047,14 @@ function imprimerAnnexe7(id){
         <div><label for="a7-jcp">Pajemploi : Jours de CP</label><input type="number" id="a7-jcp" step="1" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-ouvrables">Jours ouvrables travaillés ce mois</label><input type="number" id="a7-ouvrables" step="1" value="26" oninput="majAnnexe7()"></div>
         <div><label for="a7-ouvrables-ant">Jours ouvrables travaillés depuis le 1er juin (ant.)</label><input type="number" id="a7-ouvrables-ant" step="1" min="0" value="0" oninput="majAnnexe7()"></div>
-        <div><label for="a7-regul">Écart régularisation cumulé (h)</label><input type="number" id="a7-regul" step="0.25" value="0" oninput="majAnnexe7()"></div>
+        <div style="${c.type === 'incomplete' ? '' : 'display:none'}">
+          <label for="a7-regul-ant">Solde régul. cumulé mois précédent (h)</label>
+          <input type="number" id="a7-regul-ant" step="0.25" value="0" oninput="recalculerHeuresA7()">
+          <input type="hidden" id="a7-regul" value="0">
+          <input type="hidden" id="a7-reg-trav" value="0">
+          <input type="hidden" id="a7-reg-pay" value="0">
+          <input type="hidden" id="a7-reg-ecart" value="0">
+        </div>
         <div><label for="a7-cp-acquis">CP N-1 disponibles (solde) (j)</label><input type="number" id="a7-cp-acquis" step="0.5" value="0" oninput="majAnnexe7()"></div>
         <div>
           <label for="a7-cp-pris">CP pris ce mois (j)</label>
@@ -3177,7 +3194,13 @@ function chargerMoisA7(){
 
   g('a7-cp-acquis').value = soldeReporte;
   g('a7-cp-pris').value   = sauveMois ? (sauveMois.cpPris ?? 0) : 0;
-  g('a7-regul').value     = sauveMois ? (sauveMois.regul ?? 0) : (dernier ? (dernier.regul ?? 0) : 0);
+  const initRegBO = (c.bilanOuverture && c.type === 'incomplete')
+    ? ((parseFloat(c.bilanOuverture.regEff) || 0) - (parseFloat(c.bilanOuverture.regPay) || 0))
+    : 0;
+  if (g('a7-regul-ant')) {
+    g('a7-regul-ant').value = dernier ? (dernier.regul ?? initRegBO) : initRegBO;
+  }
+  g('a7-regul').value = sauveMois ? (sauveMois.regul ?? 0) : (dernier ? (dernier.regul ?? initRegBO) : initRegBO);
 
   let html = '<tr><th>Jour</th><th>Date</th><th>Accueil</th><th>Heures</th><th>Entretien (€)</th><th>Repas (€)</th><th>Horaire / Note</th><th>+/- (h)</th></tr>';
   lignes.forEach((l, i) => {
@@ -3224,6 +3247,9 @@ async function sauverMoisA7(){
   const cpPrisSurN    = (c.type === 'complete') ? Math.max(0, cpPris - cpAcquis) : 0;
   const ouvrablesTrav = parseFloat(g('a7-ouvrables').value) || 0;
   const regul         = parseFloat(g('a7-regul').value) || 0;
+  const hContractuelles = parseFloat(g('a7-reg-trav')?.value) || 0;
+  const hMensuPayees    = parseFloat(g('a7-reg-pay')?.value) || 0;
+  const ecartRegul      = parseFloat(g('a7-reg-ecart')?.value) || 0;
 
   if (!c.histoMois) c.histoMois = {};
   c.histoMois[moisStr] = {
@@ -3234,6 +3260,9 @@ async function sauverMoisA7(){
     cpPrisSurN,
     cpSolde: Math.max(0, cpAcquis - cpPrisSurN1),
     regul,
+	hContractuelles,
+    hMensuPayees,
+    ecartRegul,
     entDef: g('a7-ent-def') ? g('a7-ent-def').value : undefined,
     repDef: g('a7-rep-def') ? g('a7-rep-def').value : undefined,
     lignes: lignesSauve
@@ -3370,6 +3399,11 @@ function recalculerHeuresA7(majCP = false){
 
   let hSem = 0, hPrevuesSem = 0, nbJoursSem = 0, totHC = 0, totHM = 0;
   let hPotentiellesMois = 0, hAbsenceDeductibles = 0;
+  let hContractuellesMois = 0, hPotSousPeriode = 0;
+  const moisStrReg = g('a7-mois-pick')?.value || '';
+  const dtDebContrat = c.debut ? new Date(c.debut + 'T00:00:00') : null;
+  const estMoisEntree = dtDebContrat && moisStrReg === (dtDebContrat.getFullYear() + '-' + String(dtDebContrat.getMonth() + 1).padStart(2, '0'));
+  const jourEntree = estMoisEntree ? dtDebContrat.getDate() : 1;
   let nbMaladieMois = 0;
   let nbOuvrablesMois = 0;
   let nbCPMois = 0;
@@ -3404,10 +3438,19 @@ function recalculerHeuresA7(majCP = false){
       else if (h < prev) hAbsenceDeductibles += (prev - h);
     }
 
-    const hReellesJour = (st === '1')
+	const jourNumMois = idx + 1;
+    const dansSousPeriode = (jourNumMois >= jourEntree);
+    if (dansSousPeriode) hPotSousPeriode += prev;
+
+	const hReellesJour = (st === '1')
       ? (delta < 0 && h < prev ? h : Math.max(0, h + delta))
       : h;
     hSem += hReellesJour;
+	
+	// Heures contractuelles travaillées/assimilées (strictement plafonnées au planning, hors HC/HM)
+    if (dansSousPeriode && st !== 'abs_prev_assmat' && st !== 'repos' && st !== 'abs_maladie_enfant' && st !== 'abs_assmat') {
+      hContractuellesMois += Math.min(prev, hReellesJour);
+    }
     hPrevuesSem += prev;
     nbJoursSem++;
 
@@ -3436,6 +3479,22 @@ function recalculerHeuresA7(majCP = false){
     : 0;
 
   g('a7-deduc').value = retenue.toFixed(2);
+    // Suivi régularisation prévisionnelle (année incomplète uniquement)
+  if (c.type === 'incomplete') {
+    const rCtr = calculsContrat(c);
+    const hMensuContrat = rCtr.heuresMensu || 0;
+    const hMensuPayees = (hPotentiellesMois > 0)
+      ? Math.max(0, hMensuContrat * ((hPotSousPeriode - hAbsenceDeductibles) / hPotentiellesMois))
+      : hMensuContrat;
+    const ecartMois = hContractuellesMois - hMensuPayees;
+    const regAnt = parseFloat(g('a7-regul-ant')?.value) || 0;
+    const soldeCumule = regAnt + ecartMois;
+
+    if (g('a7-reg-trav'))  g('a7-reg-trav').value  = hContractuellesMois.toFixed(2);
+    if (g('a7-reg-pay'))   g('a7-reg-pay').value   = hMensuPayees.toFixed(2);
+    if (g('a7-reg-ecart')) g('a7-reg-ecart').value = ecartMois.toFixed(2);
+    if (g('a7-regul'))     g('a7-regul').value     = soldeCumule.toFixed(2);
+  }
   if (majCP && g('a7-cp-pris')) g('a7-cp-pris').value = nbCPMois;
   if (g('a7-ouvrables')) g('a7-ouvrables').value = nbOuvrablesMois;
   g('a7-hc-nb').value = totHC;
@@ -3653,7 +3712,7 @@ function majAnnexe7(){
           <tr><td>Jours réels (abattement impôts)</td><td style="text-align:right"><strong>${totJours} j</strong></td></tr>
           <tr><td>Jours ouvrables du mois</td><td style="text-align:right">${num(v('a7-ouvrables'), 0)} j</td></tr>
           <tr><td>Compteur temps (+/-)</td><td style="text-align:right">${totDelta > 0 ? '+' : ''}${num(totDelta)} h</td></tr>
-          <tr><td>Écart régul. cumulé (année inc.)</td><td style="text-align:right">${num(v('a7-regul'))} h</td></tr>
+          ${c.type === 'incomplete' ? `<tr><td>Solde régul. prévisionnelle</td><td style="text-align:right"><strong>${v('a7-regul') > 0 ? '+' : ''}${num(v('a7-regul'))} h</strong></td></tr>` : ''}
         </table>
       </div>
 
@@ -3669,6 +3728,34 @@ function majAnnexe7(){
           <tr class="hl"><td>Solde période N restant</td><td style="text-align:right">${num(cpRestantN)} j</td></tr>
         </table>
       </div>
+	  
+	  ${c.type === 'incomplete' ? (() => {
+        const regTrav  = v('a7-reg-trav');
+        const regPay   = v('a7-reg-pay');
+        const regEcart = v('a7-reg-ecart');
+        const regSolde = v('a7-regul');
+        const hcHmExcl = v('a7-hc-nb') + (parseFloat(g('a7-hmaj-txt')?.value) || 0);
+        const soldeNet  = regSolde * tauxNetContrat(c);
+        const soldeBrut = regSolde * tauxBrutContrat(c);
+        const badgeReg = regSolde > 0.01
+          ? `<span class="reg-badge ambre">+${num(regSolde)} h en faveur de l'assmat — reporté à titre prévisionnel</span>`
+          : `<span class="reg-badge ok">Excédent rémunéré — rien à payer</span>`;
+        return `
+        <div class="a7-bloc regul" style="grid-column:1/-1">
+          <div class="a7-bloc-titre">⚖️ Suivi de régularisation prévisionnelle (année incomplète — art. 124 CCN)</div>
+          <table>
+            <tr><td>Heures contractuelles du mois (hors HC/HM)</td><td style="text-align:right"><strong>${num(regTrav)} h</strong></td></tr>
+            <tr><td>Heures mensualisées payées (proratisées si entrée/absences)</td><td style="text-align:right"><strong>${num(regPay)} h</strong></td></tr>
+            <tr><td>Heures en plus (HC/HM exclues de la régularisation)</td><td style="text-align:right">${num(hcHmExcl)} h</td></tr>
+            <tr><td>Écart du mois</td><td style="text-align:right"><strong>${regEcart > 0 ? '+' : ''}${num(regEcart)} h</strong></td></tr>
+            <tr class="hl">
+              <td>Solde cumulé prévisionnel (${badgeReg})</td>
+              <td style="text-align:right">${regSolde > 0 ? '+' : ''}${num(regSolde)} h<br><small style="font-weight:400;color:#636e72">(${euro(soldeNet)} net / ${euro(soldeBrut)} brut indicatif)</small></td>
+            </tr>
+          </table>
+        </div>`;
+      })() : ''}
+	  
     </div>
 
     <div class="signatures" style="margin-top:16px">
@@ -3712,6 +3799,7 @@ function ouvrirCalculCP31Mai(id){
         <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm" onclick="ouvrirCalculCP31Mai('${c.id}')">🧮 Calcul CP (31 mai)</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirDatesCP1erMars('${c.id}')">🏖️ Dates CP (1er mars)</button>
+		${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
       </div>
       <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
     </div>
@@ -3928,6 +4016,7 @@ function ouvrirDatesCP1erMars(id){
         <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirCalculCP31Mai('${c.id}')">🧮 Calcul CP (31 mai)</button>
         <button class="btn btn-sm" onclick="ouvrirDatesCP1erMars('${c.id}')">🏖️ Dates CP (1er mars)</button>
+		${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
       </div>
       <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
     </div>
@@ -4157,6 +4246,254 @@ async function sauverDatesCP1erMars(){
     g('cp1m-save-ok').textContent = '✔️ Dates de congés enregistrées !';
     setTimeout(() => { if (g('cp1m-save-ok')) g('cp1m-save-ok').textContent = ''; }, 3500);
   }
+}
+
+/* ---------- Annexe : Régularisation prévisionnelle (Anniversaire / Avenant) ---------- */
+function calculerDonneesSousPeriodeRegul(c, moisStr, jourDeb, jourFin){
+  const [annee, mois] = moisStr.split('-').map(Number);
+  const nbJours = new Date(annee, mois, 0).getDate();
+  const d1 = Math.max(1, jourDeb || 1);
+  const d2 = Math.min(nbJours, jourFin || nbJours);
+
+  const histo = c.histoMois || {};
+  const sauve = histo[moisStr] || null;
+  const lignesBase = genererLignesMoisA7(c, moisStr);
+  const lignes = lignesBase.map((l, idx) => {
+    const s = (sauve && Array.isArray(sauve.lignes)) ? sauve.lignes[idx] : null;
+    return s ? { ...l, statut: s.statut ?? l.statut, heures: s.heures ?? l.heures, delta: s.delta ?? 0 } : l;
+  });
+
+  const rCtr = calculsContrat(c);
+  const hMensu = rCtr.heuresMensu || 0;
+
+  let hPotTot = 0, hPotSous = 0, hTravSous = 0, hAbsSous = 0;
+  lignes.forEach((l, idx) => {
+    const jour = idx + 1;
+    const prev = lignesBase[idx].heures || 0;
+    hPotTot += prev;
+
+    if (jour >= d1 && jour <= d2) {
+      hPotSous += prev;
+      const st = l.statut;
+      const h = parseFloat(l.heures) || 0;
+      const delta = parseFloat(l.delta) || 0;
+      const hReelles = (st === '1') ? (delta < 0 && h < prev ? h : Math.max(0, h + delta)) : h;
+
+      if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
+        hAbsSous += Math.max(0, prev - h);
+      } else if (st === '1') {
+        if (delta < 0) hAbsSous += Math.abs(delta);
+        else if (h < prev) hAbsSous += (prev - h);
+      }
+      if (st !== 'abs_prev_assmat' && st !== 'repos' && st !== 'abs_maladie_enfant' && st !== 'abs_assmat') {
+        hTravSous += Math.min(prev, hReelles);
+      }
+    }
+  });
+
+  const hPaySous = (hPotTot > 0) ? Math.max(0, hMensu * ((hPotSous - hAbsSous) / hPotTot)) : hMensu;
+  return { hTrav: hTravSous, hPay: hPaySous, ecart: hTravSous - hPaySous, estSaisi: !!sauve };
+}
+
+function ouvrirRegulAnnuelle(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  if (c.type !== 'incomplete') return alert("La régularisation prévisionnelle concerne uniquement les contrats en année incomplète.");
+
+  const now = new Date();
+  const dtDeb = c.debut ? new Date(c.debut + 'T00:00:00') : new Date(now.getFullYear(), 0, 1);
+  const anDeb = dtDeb.getFullYear();
+  const maxCycles = Math.max(1, (now.getFullYear() - anDeb) + 1);
+
+  let optsCycle = '';
+  for (let idx = 0; idx < maxCycles; idx++) {
+    const d1 = new Date(anDeb + idx, dtDeb.getMonth(), dtDeb.getDate());
+    const d2 = new Date(anDeb + idx + 1, dtDeb.getMonth(), dtDeb.getDate() - 1);
+    optsCycle += `<option value="${idx}">Cycle ${idx + 1} : du ${d1.toLocaleDateString('fr-FR')} au ${d2.toLocaleDateString('fr-FR')}</option>`;
+  }
+
+  g('apercu-contrat').innerHTML = `
+    <div class="apercu-actions no-print">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <strong>📑 Annexes :</strong>
+        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
+        <button class="btn btn-sm btn-outline" onclick="ouvrirCalculCP31Mai('${c.id}')">🧮 Calcul CP (31 mai)</button>
+        <button class="btn btn-sm btn-outline" onclick="ouvrirDatesCP1erMars('${c.id}')">🏖️ Dates CP (1er mars)</button>
+        <button class="btn btn-sm" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
+    </div>
+    ${blocAvertissementDoc('dl-reg-ann', '🖨️ Télécharger / Imprimer la régularisation (PDF)', 'window.print()')}
+
+    <div class="form-contrat show no-print" id="form-reg-ann" data-id="${c.id}">
+      <h4 style="margin-bottom:12px">⚖️ Bilan de régularisation prévisionnelle — ${esc(c.prenom)}</h4>
+      <div class="grid">
+        <div>
+          <label for="reg-cycle">Période anniversaire à éditer</label>
+          <select id="reg-cycle" onchange="majRegulAnnuelle()">${optsCycle}</select>
+        </div>
+        <div>
+          <label for="reg-report-ant">Solde reporté des cycles précédents (h)</label>
+          <input type="number" id="reg-report-ant" step="0.25" value="0" oninput="majRegulAnnuelle()">
+        </div>
+        <div>
+          <label for="reg-motif">Motif du bilan</label>
+          <select id="reg-motif" onchange="majRegulAnnuelle()">
+            <option value="Date anniversaire du contrat">Date anniversaire du contrat</option>
+            <option value="Avenant modifiant le rythme ou les semaines">Avenant modifiant le rythme / les semaines</option>
+            <option value="Suivi prévisionnel en cours d'année">Suivi prévisionnel en cours d'année</option>
+          </select>
+        </div>
+      </div>
+      ${!c._estPartage && c._shared_email ? `
+      <div style="margin-top:14px">
+        <button type="button" class="btn btn-sm btn-outline" onclick="notifierRegulAnnuelle()">📧 Notifier le parent employeur par e-mail</button>
+      </div>` : ''}
+    </div>
+
+    <div class="contrat-doc" id="reg-ann-doc"></div>
+  `;
+
+  majRegulAnnuelle();
+  g('apercu-contrat').classList.add('show');
+  g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function majRegulAnnuelle(){
+  const id = g('form-reg-ann').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+
+  const cycleIdx = parseInt(g('reg-cycle').value) || 0;
+  const dtDebBase = c.debut ? new Date(c.debut + 'T00:00:00') : new Date(new Date().getFullYear(), 0, 1);
+  const dtDeb = new Date(dtDebBase.getFullYear() + cycleIdx, dtDebBase.getMonth(), dtDebBase.getDate());
+  const dtFin = new Date(dtDebBase.getFullYear() + cycleIdx + 1, dtDebBase.getMonth(), dtDebBase.getDate() - 1);
+
+  const entreeEnCoursDeMois = (dtDeb.getDate() > 1);
+  const nbLignes = entreeEnCoursDeMois ? 13 : 12;
+
+  let soldeCumule = parseFloat(g('reg-report-ant').value) || 0;
+  let totTrav = 0, totPay = 0;
+  let lignesHtml = '';
+
+  for (let i = 0; i < nbLignes; i++){
+    const dtMois = new Date(dtDeb.getFullYear(), dtDeb.getMonth() + i, 1);
+    const an = dtMois.getFullYear();
+    const mo = dtMois.getMonth() + 1;
+    const moisStr = an + '-' + String(mo).padStart(2, '0');
+    const nbJoursMois = new Date(an, mo, 0).getDate();
+
+    let jDeb = 1, jFin = nbJoursMois, tagProrata = '';
+    if (entreeEnCoursDeMois && i === 0) {
+      jDeb = dtDeb.getDate();
+      tagProrata = ' <span class="fiche-tag" style="margin:0 0 0 4px">Prorata entrée</span>';
+    } else if (entreeEnCoursDeMois && i === 12) {
+      jFin = dtFin.getDate();
+      tagProrata = ' <span class="fiche-tag" style="margin:0 0 0 4px">Prorata anniversaire</span>';
+    }
+
+    const res = calculerDonneesSousPeriodeRegul(c, moisStr, jDeb, jFin);
+    totTrav += res.hTrav;
+    totPay  += res.hPay;
+    soldeCumule += res.ecart;
+
+    const pDeb = String(jDeb).padStart(2, '0') + '/' + String(mo).padStart(2, '0') + '/' + an;
+    const pFin = String(jFin).padStart(2, '0') + '/' + String(mo).padStart(2, '0') + '/' + an;
+
+    lignesHtml += `
+      <tr style="${!res.estSaisi ? 'color:#636e72' : ''}">
+        <td>Du ${pDeb} au ${pFin}${tagProrata}${!res.estSaisi ? ' <small>(prévisionnel)</small>' : ''}</td>
+        <td style="text-align:right">${num(res.hTrav)} h</td>
+        <td style="text-align:right">${num(res.hPay)} h</td>
+        <td style="text-align:right">${res.ecart > 0 ? '+' : ''}${num(res.ecart)} h</td>
+        <td style="text-align:right"><strong>${soldeCumule > 0 ? '+' : ''}${num(soldeCumule)} h</strong></td>
+      </tr>`;
+  }
+
+  const tNet  = tauxNetContrat(c);
+  const tBrut = tauxBrutContrat(c);
+  const soldeNet  = soldeCumule * tNet;
+  const soldeBrut = soldeCumule * tBrut;
+  const enfant = esc((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
+  const badge = soldeCumule > 0.01
+    ? `<span class="reg-badge ambre">+${num(soldeCumule)} h en faveur de l'assmat — reporté à titre prévisionnel</span>`
+    : `<span class="reg-badge ok">Excédent rémunéré — rien à payer</span>`;
+
+  g('reg-ann-doc').innerHTML = `
+    <div class="a7-entete">
+      <div>
+        <h3>RÉGULARISATION PRÉVISIONNELLE — ${enfant.toUpperCase()}</h3>
+        <div style="font-size:.82rem;color:#636e72">Employeur : ${champ(c.employeur)} · Assistant(e) maternel(le) : ${champ(c.assmat)}</div>
+      </div>
+      <div class="a7-mois-badge">Période : ${dtDeb.toLocaleDateString('fr-FR')} – ${dtFin.toLocaleDateString('fr-FR')}</div>
+    </div>
+
+    <table>
+      <tr><th style="width:44%">Contexte du contrat</th><th>Détail</th></tr>
+      <tr><td>Date d'ancienneté réelle</td><td>${fmtDate(c.debut)} · Motif : <strong>${esc(g('reg-motif').value)}</strong></td></tr>
+      <tr><td>Rythme programmé</td><td>Année incomplète : <strong>${esc(c.semaines)} semaines / an</strong> · ${num(+c.heures)} h / semaine</td></tr>
+      <tr><td>Taux horaire en vigueur</td><td><strong>${euro(tNet)} net / h</strong> (soit ${euro(tBrut)} brut / h)</td></tr>
+    </table>
+
+    <table>
+      <tr>
+        <th>Période (${nbLignes} lignes)</th>
+        <th style="text-align:right">H. travaillées (hors HC/HM)</th>
+        <th style="text-align:right">H. mensualisées payées</th>
+        <th style="text-align:right">Écart du mois</th>
+        <th style="text-align:right">Solde cumulé</th>
+      </tr>
+      ${lignesHtml}
+      <tr style="background:#f0faf6;font-weight:700">
+        <td>SYNTHÈSE DE LA PÉRIODE</td>
+        <td style="text-align:right">${num(totTrav)} h</td>
+        <td style="text-align:right">${num(totPay)} h</td>
+        <td style="text-align:right">${(totTrav - totPay) > 0 ? '+' : ''}${num(totTrav - totPay)} h</td>
+        <td style="text-align:right">${soldeCumule > 0 ? '+' : ''}${num(soldeCumule)} h</td>
+      </tr>
+    </table>
+
+    <div class="encadre-info" style="margin-top:12px">
+      <strong>Résultat prévisionnel :</strong> ${badge}<br>
+      Équivalent indicatif : <strong>${euro(soldeNet)} net</strong> (soit <strong>${euro(soldeBrut)} brut</strong>) · Ce solde cumulé est reporté automatiquement sur le cycle suivant.<br><br>
+      <em>« Régularisation prévisionnelle (art. 124 CCN IDCC 3239) — aucune somme n'est due en cours de contrat. Ce solde se compense avec les années suivantes et sera définitivement arrêté à la rupture du contrat. »</em>
+    </div>
+
+    <p style="margin-top:14px">Établi le ${new Date().toLocaleDateString('fr-FR')}</p>
+    <div class="signatures">
+      <div><strong>Signature du / des Particulier(s) Employeur(s)</strong><br>${champ(c.employeur)}</div>
+      <div><strong>Signature de l'Assistant(e) Maternel(le)</strong><br>${champ(c.assmat)}</div>
+    </div>
+  `;
+
+  // Sauvegarde temporaire pour le bouton d'envoi e-mail
+  g('reg-ann-doc').dataset.periode = `${dtDeb.toLocaleDateString('fr-FR')} au ${dtFin.toLocaleDateString('fr-FR')}`;
+  g('reg-ann-doc').dataset.trav = num(totTrav);
+  g('reg-ann-doc').dataset.pay  = num(totPay);
+  g('reg-ann-doc').dataset.solde = `${soldeCumule > 0 ? '+' : ''}${num(soldeCumule)} h (${euro(soldeNet)} net / ${euro(soldeBrut)} brut)`;
+}
+
+function notifierRegulAnnuelle(){
+  const id = g('form-reg-ann').dataset.id;
+  const c = lireContrats().find(x => x.id === id);
+  if (!c || !c._shared_email) return;
+
+  fetch(URL_AVIS, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      type: 'notification_regul',
+      parent_email: c._shared_email,
+      titulaire_email: utilisateurActuel?.email || '',
+      enfant: c.prenom,
+      periode: g('reg-ann-doc').dataset.periode,
+      h_trav: g('reg-ann-doc').dataset.trav,
+      h_pay: g('reg-ann-doc').dataset.pay,
+      solde: g('reg-ann-doc').dataset.solde,
+      url_site: window.location.origin + window.location.pathname
+    })
+  }).catch(() => {});
+  alert(`Le bilan de régularisation prévisionnelle a été notifié par e-mail à ${c._shared_email}.`);
 }
 
 /* ---------- Engagement réciproque (art. 93 CCN IDCC 3239) ---------- */
