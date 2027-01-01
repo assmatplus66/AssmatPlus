@@ -2567,8 +2567,10 @@ function afficherContrats(){
         <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
         <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
         <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📑 Annexes &amp; Suivi</button>
+		${!c._estPartage ? `<button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>` : ''}
         ${!c._estPartage ? `
           <button class="btn btn-sm btn-outline" onclick="partagerContrat('${c.id}')">🤝 Partager</button>
+		  <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>
           <button class="btn btn-sm btn-outline" onclick="ouvrirFormContrat('${c.id}')">✏️ Modifier</button>
           <button class="btn btn-sm btn-danger" onclick="supprimerContrat('${c.id}')">🗑️</button>
         ` : ''}
@@ -4584,6 +4586,237 @@ function ouvrirExplicationsArt8(){
     <p>Si l'employeur sollicite l'accueil durant un jour férié ordinaire non prévu au contrat, l'accord écrit de l'assistant(e) maternel(le) est requis. Les 10 jours fériés ordinaires concernés sont : 1<sup>er</sup> janvier, Lundi de Pâques, 8 mai, Ascension, Lundi de Pentecôte, 14 juillet, 15 août, 1<sup>er</sup> novembre, 11 novembre, 25 décembre. Après négociation, le taux de majoration applicable (minimum 10 %) est fixé au contrat.</p>
   `;
   g('modal-fiche').classList.add('show');
+}
+
+/* ---------- Avenant au contrat de travail (art. 41.1 CCN IDCC 3239) ---------- */
+function htmlBlocClauseAvenant(idx){
+  return `
+    <div class="av-clause-item" style="background:#fff;border:1px solid #d5d0ff;border-radius:10px;padding:12px 14px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <strong class="av-clause-num" style="color:var(--primary)">Clause modifiée n° ${idx + 1}</strong>
+        <button type="button" class="btn btn-sm btn-danger av-del-btn" onclick="supprimerClauseAvenant(this)" title="Retirer cette clause">🗑️</button>
+      </div>
+      <div class="grid">
+        <div><label>N° d'article</label><input type="text" data-f="art" placeholder="ex : 9" oninput="majAvenant()"></div>
+        <div><label>Partie / §</label><input type="text" data-f="part" placeholder="ex : 4" oninput="majAvenant()"></div>
+        <div><label>Page</label><input type="text" data-f="page" placeholder="ex : 6" oninput="majAvenant()"></div>
+        <div><label>Intitulé de la clause</label><input type="text" data-f="titre" placeholder="ex : Taux horaire et mensualisation" oninput="majAvenant()"></div>
+      </div>
+      <div style="margin-top:8px">
+        <label>Texte de la modification apportée (apparaîtra en Partie ${idx + 1})</label>
+        <textarea data-f="texte" placeholder="Rédigez ici le nouveau texte qui remplace celui prévu au contrat initial…" oninput="majAvenant()"></textarea>
+      </div>
+    </div>`;
+}
+
+function majNumerosClausesAvenant(){
+  const items = g('av-clauses-liste')?.querySelectorAll('.av-clause-item') || [];
+  items.forEach((el, i) => {
+    el.querySelector('.av-clause-num').textContent = `Clause modifiée n° ${i + 1}`;
+    const lbl = el.querySelector('textarea[data-f="texte"]').previousElementSibling;
+    if (lbl) lbl.textContent = `Texte de la modification apportée (apparaîtra en Partie ${i + 1})`;
+    const btn = el.querySelector('.av-del-btn');
+    if (btn) btn.style.display = (items.length > 1) ? 'inline-block' : 'none';
+  });
+}
+
+function ajouterClauseAvenant(){
+  const zone = g('av-clauses-liste');
+  if (!zone) return;
+  const nb = zone.querySelectorAll('.av-clause-item').length;
+  zone.insertAdjacentHTML('beforeend', htmlBlocClauseAvenant(nb));
+  majNumerosClausesAvenant();
+  majAvenant();
+}
+
+function supprimerClauseAvenant(btn){
+  const zone = g('av-clauses-liste');
+  if (!zone || zone.querySelectorAll('.av-clause-item').length <= 1) return;
+  btn.closest('.av-clause-item').remove();
+  majNumerosClausesAvenant();
+  majAvenant();
+}
+
+function ouvrirAvenant(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c || c._estPartage) return;
+  fermerFormContrat();
+
+  const adrEmp = [c.adresseEmployeur, c.cpEmployeur, c.villeEmployeur].filter(Boolean).join(' ');
+  const empNoms = [c.employeur, c.employeur2].filter(Boolean).join(' / ');
+  const enfNom = ((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
+
+  g('apercu-contrat').innerHTML = `
+    <div class="apercu-actions no-print">
+      <strong>📝 Préparer un Avenant au contrat de travail — ${esc(c.prenom)}</strong>
+      <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
+    </div>
+    ${blocAvertissementDoc('dl-avenant', '🖨️ Télécharger / Imprimer l\'avenant (PDF)', 'window.print()')}
+
+    <div class="form-contrat show no-print" id="form-avenant" data-id="${c.id}">
+      <h4 style="margin-bottom:12px">1. Identification du contrat et des parties</h4>
+      <div class="grid">
+        <div><label for="av-num">Avenant n°</label><input type="text" id="av-num" value="1" oninput="majAvenant()"></div>
+        <div><label for="av-date-init">Date du contrat initial</label><input type="date" id="av-date-init" value="${esc(c.debut || '')}" oninput="majAvenant()"></div>
+        <div><label for="av-emp">Employeur (Prénom et nom)</label><input type="text" id="av-emp" value="${esc(empNoms)}" oninput="majAvenant()"></div>
+        <div><label for="av-assmat">Assistant(e) maternel(le) (Prénom et nom)</label><input type="text" id="av-assmat" value="${esc(c.assmat || '')}" oninput="majAvenant()"></div>
+        <div style="grid-column:1/-1"><label for="av-adr-emp">Adresse de l'employeur</label><input type="text" id="av-adr-emp" value="${esc(adrEmp)}" oninput="majAvenant()"></div>
+        <div><label for="av-enfant">Enfant accueilli (Prénom et nom)</label><input type="text" id="av-enfant" value="${esc(enfNom)}" oninput="majAvenant()"></div>
+        <div><label for="av-nais">Date de naissance</label><input type="date" id="av-nais" value="${esc(c.naissanceEnfant || '')}" oninput="majAvenant()"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:20px 0 10px">
+        <h4 style="margin:0">2 &amp; 3. Clauses modifiées et texte des modifications</h4>
+        <button type="button" class="btn btn-sm btn-outline" onclick="ajouterClauseAvenant()">➕ Ajouter une clause modifiée</button>
+      </div>
+      <div id="av-clauses-liste">${htmlBlocClauseAvenant(0)}</div>
+
+      <div style="margin-top:10px">
+        <label for="av-motif">Motif de la modification</label>
+        <input type="text" id="av-motif" placeholder="ex : Changement des horaires d'accueil / Revalorisation du taux horaire…" oninput="majAvenant()">
+      </div>
+
+      <h4 style="margin:20px 0 12px">4. Date d'application et signatures</h4>
+      <div class="grid">
+        <div><label for="av-date-effet">Date d'effet de l'avenant</label><input type="date" id="av-date-effet" oninput="majAvenant()"></div>
+        <div><label for="av-date-sig">Date de signature prévue</label><input type="date" id="av-date-sig" oninput="majAvenant()"></div>
+        <div><label for="av-fait-a">Fait à (ville)</label><input type="text" id="av-fait-a" value="${esc(c.villeAssmat || '')}" oninput="majAvenant()"></div>
+      </div>
+    </div>
+
+    <div class="contrat-doc" id="av-apercu-doc"></div>
+  `;
+
+  majNumerosClausesAvenant();
+  majAvenant();
+  g('apercu-contrat').classList.add('show');
+  g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+function majAvenant(){
+  const vTxt = id => (g(id)?.value || '').trim();
+  const fmtD = val => val ? new Date(val + 'T00:00:00').toLocaleDateString('fr-FR') : '____ / ____ / ________';
+  const ch   = val => val ? esc(val) : '________________________';
+
+  const items = g('av-clauses-liste')?.querySelectorAll('.av-clause-item') || [];
+  let lignesTabHtml = '';
+  let partiesHtml = '';
+
+  items.forEach((el, idx) => {
+    const art   = el.querySelector('[data-f="art"]').value.trim();
+    const part  = el.querySelector('[data-f="part"]').value.trim();
+    const page  = el.querySelector('[data-f="page"]').value.trim();
+    const titre = el.querySelector('[data-f="titre"]').value.trim();
+    const texte = el.querySelector('[data-f="texte"]').value.trim();
+
+    lignesTabHtml += `
+      <tr>
+        <td>Art. ${art ? esc(art) : '____'}</td>
+        <td>§ ${part ? esc(part) : '____'}</td>
+        <td>p. ${page ? esc(page) : '____'}</td>
+        <td>${titre ? esc(titre) : '……………………………………………………'}</td>
+      </tr>`;
+
+    partiesHtml += `
+      <div style="margin:12px 0;page-break-inside:avoid;break-inside:avoid">
+        <div style="font-weight:700;color:#c86446;font-size:.9rem;margin-bottom:4px">
+          PARTIE ${idx + 1} — Modifications apportées : article ${art ? esc(art) : '____'}, partie ${part ? esc(part) : '____'}, page ${page ? esc(page) : '____'}
+        </div>
+        <div style="background:#f9f8f6;border:1px solid #d5d0c8;border-left:4px solid #c86446;border-radius:8px;padding:10px 14px;min-height:58px">
+          <div style="font-weight:600;color:#2c5e5b;font-size:.82rem;margin-bottom:4px">Texte de la modification apportée :</div>
+          <div style="font-size:.88rem">${texte ? esc(texte).replace(/\n/g, '<br>') : '<br>'}</div>
+          <div style="font-size:.76rem;color:#636e72;font-style:italic;margin-top:6px">(Ce texte remplace le texte précédemment prévu à la clause désignée ; les autres clauses demeurent inchangées.)</div>
+        </div>
+      </div>`;
+  });
+
+  const dateEffet = fmtD(vTxt('av-date-effet'));
+  const dateSig   = fmtD(vTxt('av-date-sig'));
+  const faitA     = ch(vTxt('av-fait-a'));
+  const empNom    = ch(vTxt('av-emp'));
+  const assNom    = ch(vTxt('av-assmat'));
+
+  g('av-apercu-doc').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2c5e5b;padding-bottom:10px;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:.75rem;font-weight:700;color:#636e72;text-transform:uppercase">Avenant au contrat de travail</div>
+        <h3 style="margin:2px 0;text-align:left;color:#c86446;font-size:1.4rem">MODÈLE D'AVENANT</h3>
+        <div style="font-size:.84rem;color:#2c5e5b;font-style:italic">Contrat d'accueil d'un enfant par un(e) assistant(e) maternel(le)</div>
+      </div>
+      <img src="logo.jpg" alt="Assmat +" style="height:50px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+    </div>
+
+    <div style="margin-bottom:10px">
+      <span style="display:inline-block;background:#c86446;color:#fff;font-weight:700;font-size:.8rem;padding:3px 14px;border-radius:999px;margin-right:8px">AVENANT</span>
+      <strong style="color:#2c5e5b;font-size:1.05rem">— AU CONTRAT DE TRAVAIL</strong>
+      <div style="font-size:.76rem;color:#636e72;font-style:italic;margin-top:3px">Cadre juridique : convention collective IDCC 3239, art. 41.1 — code du travail, art. L. 1221-1</div>
+    </div>
+
+    <div style="background:#fdf6f3;border:1.5px solid #c86446;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:.83rem">
+      <strong style="color:#c86446">QUAND SIGNER L'AVENANT ET LE RENDRE APPLICABLE</strong><br>
+      <em>Avant la date d'effet</em> — l'avenant se signe d'abord, il s'applique ensuite ; jamais rétroactif.<br>
+      <em>Dates à privilégier :</em> le 1<sup>er</sup> jour du mois suivant, ou la date anniversaire du contrat — éviter le milieu de mois (calcul au prorata).
+    </div>
+
+    <h4 style="color:#2c5e5b;border-bottom:none;margin:12px 0 6px">1. Identification du contrat et des parties</h4>
+    <table style="font-size:.85rem">
+      <tr>
+        <td>Avenant n° : <strong>${ch(vTxt('av-num'))}</strong></td>
+        <td>Date de signature du contrat initial : <strong>${fmtD(vTxt('av-date-init'))}</strong></td>
+      </tr>
+      <tr>
+        <td>Employeur — Prénom et nom : <strong>${empNom}</strong></td>
+        <td>Assistant(e) maternel(le) — Prénom et nom : <strong>${assNom}</strong></td>
+      </tr>
+      <tr>
+        <td colspan="2">Adresse de l'employeur : ${ch(vTxt('av-adr-emp'))}</td>
+      </tr>
+      <tr>
+        <td>Enfant accueilli — Prénom et nom : <strong>${ch(vTxt('av-enfant'))}</strong></td>
+        <td>Date de naissance : <strong>${fmtD(vTxt('av-nais'))}</strong></td>
+      </tr>
+    </table>
+
+    <h4 style="color:#2c5e5b;border-bottom:none;margin:14px 0 6px">2. Désignation des clauses modifiées</h4>
+    <p style="font-size:.82rem;margin-bottom:6px">Le présent avenant a pour objet la modification des clauses ci-dessous désignées. Le texte de chaque modification figure à la partie 3 « Modifications apportées », dont seul le titre porte l'intitulé : elle renvoie à l'article et à la partie du contrat qu'elle modifie.<br>
+    <small style="color:#636e72">Les modifications peuvent porter sur : la durée du travail et les horaires ; les jours d'accueil et le planning ; la rémunération, le taux horaire et les majorations ; les indemnités d'entretien, de repas et de déplacement ; les congés et leurs dates ; les jours fériés travaillés ; les clauses facultatives retenues ou écartées ; et toute autre clause du contrat.</small></p>
+    <table style="font-size:.84rem">
+      <tr><th style="width:14%">ARTICLE</th><th style="width:14%">PARTIE</th><th style="width:12%">PAGE</th><th>INTITULÉ DE LA CLAUSE</th></tr>
+      ${lignesTabHtml}
+    </table>
+    <p style="font-size:.86rem"><strong>Motif de la modification :</strong> ${vTxt('av-motif') ? esc(vTxt('av-motif')) : '________________________________________________________________'}</p>
+
+    <h4 style="color:#2c5e5b;border-bottom:none;margin:14px 0 6px">3. Modifications apportées</h4>
+    <p style="font-size:.82rem;color:#636e72;margin-bottom:4px">Chaque partie vise l'article et la partie du contrat qu'elle modifie.</p>
+    ${partiesHtml}
+
+    <div style="page-break-inside:avoid;break-inside:avoid;margin-top:14px">
+      <h4 style="color:#2c5e5b;border-bottom:none;margin:12px 0 6px">4. Date d'application de l'avenant</h4>
+      <p style="font-size:.86rem"><strong>Date d'effet :</strong> ${dateEffet} &nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp; <strong>Date de signature :</strong> ${dateSig}<br>
+      <small style="color:#636e72">La date d'effet est convenue entre les parties ; elle ne peut être antérieure à la date de signature qu'avec l'accord exprès des deux parties, et à condition de ne porter atteinte à aucun droit acquis du salarié.</small></p>
+
+      <h4 style="color:#2c5e5b;border-bottom:none;margin:14px 0 6px">5. Signatures des parties</h4>
+      <div class="signatures" style="margin-top:8px">
+        <div>
+          <strong>L'EMPLOYEUR</strong><br>
+          Prénom et nom : ${empNom}<br>
+          Fait à : ${faitA}<br>
+          Le : ${dateSig}<br><br>
+          Signature :
+        </div>
+        <div>
+          <strong>L'ASSISTANT(E) MATERNEL(LE)</strong><br>
+          Prénom et nom : ${assNom}<br>
+          Fait à : ${faitA}<br>
+          Le : ${dateSig}<br><br>
+          Signature :
+        </div>
+      </div>
+      <p style="font-size:.76rem;color:#636e72;margin-top:12px;border-top:1px solid #dfe6e9;padding-top:6px">
+        Paraphes : Employeur : ______________ &nbsp;&nbsp; Assistant(e) maternel(le) : ______________ (une case par page) · Avenant au contrat — modèle Assmat +
+      </p>
+    </div>
+  `;
 }
 
 function fermerApercu(){
