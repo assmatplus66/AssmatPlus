@@ -1790,7 +1790,7 @@
     <div class="admin-card">
       <h3>📊 Paramètres légaux et taux (mis à jour pour tout le site)</h3>
       <div class="grid">
-        <div><label for="adm-smic">Taux horaire brut (€)</label><input type="number" id="adm-smic" step="0.01"></div>
+        <div><label for="adm-smic">SMIC horaire brut (€)</label><input type="number" id="adm-smic" step="0.01"></div>
         <div><label for="adm-coeff">Coefficient Brut → Net (ex : 0.7812)</label><input type="number" id="adm-coeff" step="0.0001"></div>
         <div><label for="adm-reduc">Réduction cotisations HC (%)</label><input type="number" id="adm-reduc" step="0.01"></div>
 		<div><label for="adm-entretien">Indemnité entretien min. (€/jour)</label><input type="number" id="adm-entretien" step="0.01"></div>
@@ -2405,6 +2405,7 @@ async function enregistrerContrat(){
   if (existant) {
     if (existant.histoMois) c.histoMois = existant.histoMois;
     if (existant.datesCP1erMars) c.datesCP1erMars = existant.datesCP1erMars;
+    if (existant.bilanOuverture) c.bilanOuverture = existant.bilanOuverture;
   }
   
   const id = g('k-id').value || Date.now().toString();
@@ -2454,7 +2455,7 @@ async function partagerContrat(id){
 
   const saisie = prompt(
     `Partager le dossier de ${c.prenom} :\nEntrez l'adresse e-mail du parent employeur ou de l'assistante maternelle à inviter.\n(Laissez vide et validez pour retirer l'accès partagé.)`,
-    c._shared_email || ''
+    c._shared_email || c.emailEmployeur || (c.bilanOuverture && c.bilanOuverture.emailEmployeur) || ''
   );
   if (saisie === null) return;
 
