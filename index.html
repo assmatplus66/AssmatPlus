@@ -433,6 +433,12 @@
   .mdp-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.15rem;padding:4px 6px;color:var(--muted)}
   .mdp-eye:hover{color:var(--primary)}
 
+  /* Mode Saisie rapide (contrat déjà en cours) vs Complet */
+  .form-contrat.mode-rapide .only-full{display:none !important}
+  .mode-form-switch{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;background:#fff;padding:10px;border-radius:12px;border:2px solid #e0dcff}
+  .mode-form-btn{flex:1;min-width:200px;padding:10px 14px;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--muted);transition:.2s}
+  .mode-form-btn.on{background:#f3f1ff;border-color:var(--primary);color:var(--primary)}
+  
   </style>
 
 </head>
@@ -1010,29 +1016,34 @@
       </div>
 	  
 	  <!-- Formulaire d'ajout / modification -->
-            <div class="form-contrat" id="form-contrat">
-        <h3 id="form-titre" style="margin-bottom:16px">Nouveau contrat</h3>
+	  <div class="form-contrat" id="form-contrat">
+        <h3 id="form-titre" style="margin-bottom:14px">Nouveau contrat</h3>
         <input type="hidden" id="k-id">
+
+        <div class="mode-form-switch">
+          <button type="button" class="mode-form-btn on" id="btn-form-complet" onclick="setModeFormContrat('complet')">📄 Nouveau contrat à rédiger (complet)</button>
+          <button type="button" class="mode-form-btn" id="btn-form-rapide" onclick="setModeFormContrat('rapide')">⚡ Contrat déjà en cours (saisie rapide)</button>
+        </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
           <h4 style="margin:0">Article 1 — Enfant, employeur(s) et assistant(e) maternel(le)</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art1')">ℹ️ Explications (Art. 1)</button>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art1')">ℹ️ Explications (Art. 1)</button>
         </div>
         <div class="grid">
           <div><label for="k-prenom">Prénom de l'enfant *</label><input type="text" id="k-prenom" placeholder="ex : Léa"></div>
-          <div><label for="k-nomEnfant">Nom de famille de l'enfant</label><input type="text" id="k-nomEnfant" placeholder="ex : Martin"></div>
-          <div><label for="k-naissanceEnfant">Date de naissance</label><input type="date" id="k-naissanceEnfant"></div>
+          <div class="only-full"><label for="k-nomEnfant">Nom de famille de l'enfant</label><input type="text" id="k-nomEnfant" placeholder="ex : Martin"></div>
+          <div class="only-full"><label for="k-naissanceEnfant">Date de naissance</label><input type="date" id="k-naissanceEnfant"></div>
           <div><label for="k-famille">Nom du dossier / famille</label><input type="text" id="k-famille" placeholder="ex : Martin"></div>
           <div><label for="k-employeur">Employeur 1 (Prénom et nom)</label><input type="text" id="k-employeur" placeholder="ex : Camille Martin"></div>
-          <div><label for="k-numPajemploi">N° Pajemploi</label><input type="text" id="k-numPajemploi" placeholder="ex : Y..."></div>
-          <div><label for="k-adresseEmployeur">Adresse employeur</label><input type="text" id="k-adresseEmployeur"></div>
-          <div><label for="k-cpEmployeur">Code postal</label><input type="text" id="k-cpEmployeur"></div>
-          <div><label for="k-villeEmployeur">Ville</label><input type="text" id="k-villeEmployeur"></div>
-          <div><label for="k-telephoneEmployeur">Téléphone employeur</label><input type="tel" id="k-telephoneEmployeur"></div>
-          <div><label for="k-emailEmployeur">E-mail employeur</label><input type="email" id="k-emailEmployeur"></div>
+          <div class="only-full"><label for="k-numPajemploi">N° Pajemploi</label><input type="text" id="k-numPajemploi" placeholder="ex : Y..."></div>
+          <div class="only-full"><label for="k-adresseEmployeur">Adresse employeur</label><input type="text" id="k-adresseEmployeur"></div>
+          <div class="only-full"><label for="k-cpEmployeur">Code postal</label><input type="text" id="k-cpEmployeur"></div>
+          <div class="only-full"><label for="k-villeEmployeur">Ville</label><input type="text" id="k-villeEmployeur"></div>
+          <div class="only-full"><label for="k-telephoneEmployeur">Téléphone employeur</label><input type="tel" id="k-telephoneEmployeur"></div>
+          <div class="only-full"><label for="k-emailEmployeur">E-mail employeur</label><input type="email" id="k-emailEmployeur"></div>
         </div>
 
-        <details style="margin-top:12px">
+        <details class="only-full" style="margin-top:12px">
           <summary>➕ Particulier employeur 2 (facultatif)</summary>
           <div class="grid" style="margin-top:12px">
             <div><label for="k-employeur2">Prénom et nom</label><input type="text" id="k-employeur2" placeholder="ex : Thomas Martin"></div>
@@ -1042,7 +1053,7 @@
           </div>
         </details>
 
-        <details style="margin-top:12px">
+        <details class="only-full" style="margin-top:12px">
           <summary>👩‍👧‍👦 Assistant(e) maternel(le) (pré-rempli depuis votre Profil)</summary>
           <div class="grid" style="margin-top:12px">
             <div><label for="k-assmat">Prénom et nom</label><input type="text" id="k-assmat"></div>
@@ -1060,20 +1071,20 @@
         </details>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Articles 2 à 4 — Date d'effet, lieu d'accueil et mensualisation</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art2_4')">ℹ️ Explications (Art. 2 à 4)</button>
+          <h4 style="margin:0">Bases du contrat (embauche, semaines et volume horaire)</h4>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art2_4')">ℹ️ Explications (Art. 2 à 4)</button>
         </div>
         <div class="grid">
           <div><label for="k-debut">Date d'effet du contrat (embauche)</label><input type="date" id="k-debut"></div>
-          <div><label for="k-premierJour">Premier jour d'accueil effectif</label><input type="date" id="k-premierJour"></div>
-          <div>
+          <div class="only-full"><label for="k-premierJour">Premier jour d'accueil effectif</label><input type="date" id="k-premierJour"></div>
+          <div class="only-full">
             <label for="k-typeLieu">Lieu d'accueil</label>
             <select id="k-typeLieu">
               <option value="Au domicile du salarié">Au domicile du salarié</option>
               <option value="Dans une maison d'assistants maternels (MAM)">Dans une maison d'assistants maternels (MAM)</option>
             </select>
           </div>
-          <div><label for="k-lieuAccueil">Adresse du lieu d'accueil (si différente)</label><input type="text" id="k-lieuAccueil" placeholder="Laisser vide si domicile"></div>
+          <div class="only-full"><label for="k-lieuAccueil">Adresse du lieu d'accueil (si différente)</label><input type="text" id="k-lieuAccueil" placeholder="Laisser vide si domicile"></div>
           <div>
             <label for="k-type">Type d'année</label>
             <select id="k-type" onchange="majSemainesContrat()">
@@ -1087,62 +1098,64 @@
             <label for="k-semaines">Semaines programmées / an *</label>
             <input type="number" id="k-semaines" max="46" placeholder="ex : 42" oninput="verifierNonAccueilForm()">
           </div>
-          <div>
+          <div class="only-full">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:26px">
               <input type="checkbox" id="k-repriseAnciennete" style="width:auto">
               <span>Reprise d'ancienneté (fratrie sans coupure)</span>
             </label>
           </div>
-          <div><label for="k-repriseDuree">Durée d'ancienneté reprise (si cochée)</label><input type="text" id="k-repriseDuree" placeholder="ex : 2 ans et 3 mois"></div>
+          <div class="only-full"><label for="k-repriseDuree">Durée d'ancienneté reprise (si cochée)</label><input type="text" id="k-repriseDuree" placeholder="ex : 2 ans et 3 mois"></div>
+        </div>
+
+        <div class="only-full">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+            <h4 style="margin:0">Articles 5 &amp; 6 — Adaptation et période d'essai</h4>
+            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art5_6')">ℹ️ Explications (Art. 5 &amp; 6)</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="k-essaiType">Période d'essai</label>
+              <select id="k-essaiType">
+                <option value="ccn">Selon règles de la CCN</option>
+                <option value="reduite">Période réduite à préciser</option>
+                <option value="aucune">Absence de période d'essai</option>
+              </select>
+            </div>
+            <div><label for="k-essai">Durée de la période d'essai</label><input type="text" id="k-essai" placeholder="ex : 2 mois / 3 semaines"></div>
+            <div>
+              <label for="k-entretienAdaptType">Indemnité d'entretien (pendant l'adaptation)</label>
+              <select id="k-entretienAdaptType">
+                <option value="contrat">Conditions du contrat dès le 1er jour</option>
+                <option value="legal">Minimum conventionnel (proratisé, min. 2,65 €/j)</option>
+              </select>
+            </div>
+            <div><label for="k-entretienAdaptPrecision">Montant / précision entretien adaptation</label><input type="text" id="k-entretienAdaptPrecision" placeholder="ex : 3,80 €/jour"></div>
+          </div>
+          <div style="margin-top:12px">
+            <label for="k-adaptation">Période d'adaptation (phrase récapitulative)</label>
+            <textarea id="k-adaptation" placeholder="ex : 10 jours calendaires, du ... au ..."></textarea>
+          </div>
+          <details style="margin-top:10px">
+            <summary>📅 Tableau détaillé de la période d'adaptation (Jour 1 à Jour 10)</summary>
+            <div style="overflow-x:auto;margin-top:10px"><table class="adapt-form-table" id="k-adapt-table"></table></div>
+          </details>
+          <div style="margin-top:12px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+              <input type="checkbox" id="k-adaptProlong" style="width:auto" onchange="majVisibiliteFormContrat()">
+              <span>Période d'adaptation supérieure à 10 jours (prolongation dans la limite de 30 jours calendaires)</span>
+            </label>
+          </div>
+          <div id="k-adapt-prolong-box" style="margin-top:8px;display:none">
+            <label for="k-adaptProlongTxt">Précisions sur la prolongation au-delà de 10 jours</label>
+            <textarea id="k-adaptProlongTxt" placeholder="ex : Poursuite progressive du jour 11 au jour 15 selon planning convenu par écrit…"></textarea>
+          </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Articles 5 &amp; 6 — Adaptation et période d'essai</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art5_6')">ℹ️ Explications (Art. 5 &amp; 6)</button>
+          <h4 style="margin:0">Planning hebdomadaire d'accueil</h4>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art7')">ℹ️ Explications (Art. 7)</button>
         </div>
-        <div class="grid">
-          <div>
-            <label for="k-essaiType">Période d'essai</label>
-            <select id="k-essaiType">
-              <option value="ccn">Selon règles de la CCN</option>
-              <option value="reduite">Période réduite à préciser</option>
-              <option value="aucune">Absence de période d'essai</option>
-            </select>
-          </div>
-          <div><label for="k-essai">Durée de la période d'essai</label><input type="text" id="k-essai" placeholder="ex : 2 mois / 3 semaines"></div>
-          <div>
-            <label for="k-entretienAdaptType">Indemnité d'entretien (pendant l'adaptation)</label>
-            <select id="k-entretienAdaptType">
-              <option value="contrat">Conditions du contrat dès le 1er jour</option>
-              <option value="legal">Minimum conventionnel (proratisé, min. 2,65 €/j)</option>
-            </select>
-          </div>
-          <div><label for="k-entretienAdaptPrecision">Montant / précision entretien adaptation</label><input type="text" id="k-entretienAdaptPrecision" placeholder="ex : 3,80 €/jour"></div>
-        </div>
-        <div style="margin-top:12px">
-          <label for="k-adaptation">Période d'adaptation (phrase récapitulative)</label>
-          <textarea id="k-adaptation" placeholder="ex : 10 jours calendaires, du ... au ..."></textarea>
-        </div>
-        <details style="margin-top:10px">
-          <summary>📅 Tableau détaillé de la période d'adaptation (Jour 1 à Jour 10)</summary>
-          <div style="overflow-x:auto;margin-top:10px"><table class="adapt-form-table" id="k-adapt-table"></table></div>
-        </details>
-        <div style="margin-top:12px">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
-            <input type="checkbox" id="k-adaptProlong" style="width:auto" onchange="majVisibiliteFormContrat()">
-            <span>Période d'adaptation supérieure à 10 jours (prolongation dans la limite de 30 jours calendaires)</span>
-          </label>
-        </div>
-        <div id="k-adapt-prolong-box" style="margin-top:8px;display:none">
-          <label for="k-adaptProlongTxt">Précisions sur la prolongation au-delà de 10 jours</label>
-          <textarea id="k-adaptProlongTxt" placeholder="ex : Poursuite progressive du jour 11 au jour 15 selon planning convenu par écrit…"></textarea>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Article 7 — Planning et organisation de l'accueil</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art7')">ℹ️ Explications (Art. 7)</button>
-        </div>
-        <div class="grid">
+        <div class="grid only-full">
           <div><label for="k-delaiPrevenance">Délai de prévenance (modif. planning)</label><input type="text" id="k-delaiPrevenance" placeholder="ex : 15 jours"></div>
           <div>
             <label for="k-depassementAccord">Accord : dépassements horaires</label>
@@ -1159,63 +1172,66 @@
             <table class="adapt-form-table" id="k-plan-table"></table>
           </div>
         </div>
-        <div id="k-non-accueil-box" style="margin-top:14px;display:none">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
-            <label style="margin:0">🏖️ Semaines sans accueil prévues (année incomplète)</label>
-            <button type="button" class="btn btn-sm btn-outline" onclick="ajouterLigneNonAccueilForm()">➕ Ajouter une période</button>
-          </div>
-          <div style="overflow-x:auto">
-            <table class="adapt-form-table" id="k-non-accueil-table">
-              <thead>
-                <tr>
-                  <th style="min-width:170px">Type</th>
-                  <th style="min-width:210px">Période envisagée</th>
-                  <th style="width:110px">Nb semaines</th>
-                  <th style="width:45px"></th>
-                </tr>
-              </thead>
-              <tbody id="k-non-accueil-tbody"></tbody>
-            </table>
-          </div>
-          <div id="k-non-accueil-verif" style="margin-top:8px;font-size:.9rem"></div>
-        </div>
-		
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Article 8 — Jours fériés</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt8()">ℹ️ Explications &amp; cadre juridique (Art. 8)</button>
-        </div>
-        <div class="grid">
-          <div>
-            <label for="k-premierMai">1er mai</label>
-            <select id="k-premierMai">
-              <option value="Chômé (inclus dans la mensualisation)">Chômé (inclus dans la mensualisation)</option>
-              <option value="Travaillé (rémunération majorée à hauteur de 100 %)">Travaillé (majoré à 100 %)</option>
-            </select>
-          </div>
-          <div>
-            <label for="k-joursFeries">Jours fériés ordinaires travaillés</label>
-            <input type="text" id="k-joursFeries" placeholder="ex : Aucun, ou préciser les jours" oninput="majVisibiliteFormContrat()">
-          </div>
-          <div id="k-maj-feries-box">
-            <label for="k-majFeries">Majoration jours fériés travaillés (%)</label>
-            <input type="number" id="k-majFeries" step="1" value="10">
+        <div class="only-full">
+          <div id="k-non-accueil-box" style="margin-top:14px;display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+              <label style="margin:0">🏖️ Semaines sans accueil prévues (année incomplète)</label>
+              <button type="button" class="btn btn-sm btn-outline" onclick="ajouterLigneNonAccueilForm()">➕ Ajouter une période</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="adapt-form-table" id="k-non-accueil-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:170px">Type</th>
+                    <th style="min-width:210px">Période envisagée</th>
+                    <th style="width:110px">Nb semaines</th>
+                    <th style="width:45px"></th>
+                  </tr>
+                </thead>
+                <tbody id="k-non-accueil-tbody"></tbody>
+              </table>
+            </div>
+            <div id="k-non-accueil-verif" style="margin-top:8px;font-size:.9rem"></div>
           </div>
         </div>
-		
-        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clPlanningVar" style="width:auto">
-            <span>Lu et accepté par le parent (Art. 8) : Planning variable sans jours fixes (en cas de jour férié, l'employeur ne planifie que les jours restants de la semaine)</span>
-          </label>
-		  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clFerieSansCond" style="width:auto">
-            <span>Clause facultative (Art. 8) : Suppression de la condition d'activité encadrant le jour férié (maintenu sans condition de présence veille/lendemain)</span>
-          </label>
+
+        <div class="only-full">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+            <h4 style="margin:0">Article 8 — Jours fériés</h4>
+            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt8()">ℹ️ Explications &amp; cadre juridique (Art. 8)</button>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="k-premierMai">1er mai</label>
+              <select id="k-premierMai">
+                <option value="Chômé (inclus dans la mensualisation)">Chômé (inclus dans la mensualisation)</option>
+                <option value="Travaillé (rémunération majorée à hauteur de 100 %)">Travaillé (majoré à 100 %)</option>
+              </select>
+            </div>
+            <div>
+              <label for="k-joursFeries">Jours fériés ordinaires travaillés</label>
+              <input type="text" id="k-joursFeries" placeholder="ex : Aucun, ou préciser les jours" oninput="majVisibiliteFormContrat()">
+            </div>
+            <div id="k-maj-feries-box">
+              <label for="k-majFeries">Majoration jours fériés travaillés (%)</label>
+              <input type="number" id="k-majFeries" step="1" value="10">
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clPlanningVar" style="width:auto">
+              <span>Lu et accepté par le parent (Art. 8) : Planning variable sans jours fixes (en cas de jour férié, l'employeur ne planifie que les jours restants de la semaine)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clFerieSansCond" style="width:auto">
+              <span>Clause facultative (Art. 8) : Suppression de la condition d'activité encadrant le jour férié (maintenu sans condition de présence veille/lendemain)</span>
+            </label>
+          </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Articles 9 &amp; 10 — Taux horaire, mensualisation et heures en plus</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art9_10')">ℹ️ Explications (Art. 9 &amp; 10)</button>
+          <h4 style="margin:0">Rémunération (Taux horaire et majoration)</h4>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art9_10')">ℹ️ Explications (Art. 9 &amp; 10)</button>
         </div>
         <div class="grid">
           <div>
@@ -1228,37 +1244,36 @@
           </div>
           <div><label for="k-maj">Majoration au-delà de 45 h (%)</label><input type="number" id="k-maj" step="1" value="10"></div>
         </div>
-		
-		<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
-		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-			 <input type="checkbox" id="k-clRegulOk" style="width:auto">
-			 <span>Lu et accepté par le parent (Art. 9) : Principe de la régularisation prévisionnelle annuelle et définitive en fin de contrat (année incomplète)</span>
-		   </label>
-		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-			 <input type="checkbox" id="k-clReexamenTaux" style="width:auto">
-			 <span>Clause facultative (Art. 9) : Réexamen du taux horaire à chaque date anniversaire</span>
-		   </label>
-		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-			 <input type="checkbox" id="k-clLimitePlur" style="width:auto">
-			 <span>Lu et accepté par le parent (Art. 10) : Limites des dépassements (48 h/sem. en moyenne, 2 250 h/an), pluralité d'employeurs et seuil du tiers (16 semaines)</span>
-		   </label>
-		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-			 <input type="checkbox" id="k-clArriveeAntic" style="width:auto">
-			 <span>Lu et accepté par le parent (Art. 10) : Arrivées anticipées et départs tardifs (le temps court de l'arrivée réelle au départ réel, avec accord préalable de l'assmat)</span>
-		   </label>
-		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-			 <input type="checkbox" id="k-clQuartHeure" style="width:auto">
-			 <span>Clause facultative (Art. 10) : Tout quart d'heure commencé (arrivée anticipée et départ tardif) est dû</span>
-		   </label>
-		   <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-			 <input type="checkbox" id="k-clMajFerie" style="width:auto">
-			 <span>Clause facultative (Art. 10) : Maintien des heures majorées en cas de férié ou absence du parent</span>
-		   </label>
-		</div>
+        <div class="only-full" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clRegulOk" style="width:auto">
+            <span>Lu et accepté par le parent (Art. 9) : Principe de la régularisation prévisionnelle annuelle et définitive en fin de contrat (année incomplète)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clReexamenTaux" style="width:auto">
+            <span>Clause facultative (Art. 9) : Réexamen du taux horaire à chaque date anniversaire</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clLimitePlur" style="width:auto">
+            <span>Lu et accepté par le parent (Art. 10) : Limites des dépassements (48 h/sem. en moyenne, 2 250 h/an), pluralité d'employeurs et seuil du tiers (16 semaines)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clArriveeAntic" style="width:auto">
+            <span>Lu et accepté par le parent (Art. 10) : Arrivées anticipées et départs tardifs (le temps court de l'arrivée réelle au départ réel, avec accord préalable de l'assmat)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clQuartHeure" style="width:auto">
+            <span>Clause facultative (Art. 10) : Tout quart d'heure commencé (arrivée anticipée et départ tardif) est dû</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+            <input type="checkbox" id="k-clMajFerie" style="width:auto">
+            <span>Clause facultative (Art. 10) : Maintien des heures majorées en cas de férié ou absence du parent</span>
+          </label>
+        </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Articles 11 à 14 — Indemnités, repas et paiement</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art11_14')">ℹ️ Explications (Art. 11 à 14)</button>
+          <h4 style="margin:0">Indemnités d'entretien et de repas</h4>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art11_14')">ℹ️ Explications (Art. 11 à 14)</button>
         </div>
         <div class="grid">
           <div><label for="k-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="k-entretien" step="0.01" placeholder="ex : 3.80"></div>
@@ -1271,15 +1286,15 @@
             </select>
           </div>
           <div class="repas-opt1"><label for="k-repas">Base repas / jour (€)</label><input type="number" id="k-repas" step="0.01" placeholder="ex : 4.00"></div>
-          <div class="repas-opt1"><label for="k-repasPtDej">Petit-déj / Collation (€)</label><input type="number" id="k-repasPtDej" step="0.01" placeholder="ex : 1.00"></div>
-          <div class="repas-opt1"><label for="k-repasDej">Déjeuner (€)</label><input type="number" id="k-repasDej" step="0.01" placeholder="ex : 3.50"></div>
-          <div class="repas-opt1"><label for="k-repasGouter">Goûter (€)</label><input type="number" id="k-repasGouter" step="0.01" placeholder="ex : 1.00"></div>
-          <div class="repas-opt1"><label for="k-repasDiner">Dîner (€)</label><input type="number" id="k-repasDiner" step="0.01" placeholder="ex : 3.50"></div>
-          <div class="repas-opt2"><label for="k-repasValJour">Valeur fiscale repas parents / jour (€)</label><input type="number" id="k-repasValJour" step="0.01" placeholder="ex : 5.45"></div>
-          <div class="repas-opt3"><label for="k-repasMixte">Précision organisation mixte</label><input type="text" id="k-repasMixte" placeholder="ex : goûter par assmat, déjeuner par parents"></div>
-          <div><label for="k-km">Frais de déplacement (€ / km)</label><input type="number" id="k-km" step="0.01" placeholder="ex : 0.60"></div>
-          <div><label for="k-datePaiement">Date de paiement du salaire</label><input type="text" id="k-datePaiement" placeholder="ex : le dernier jour du mois"></div>
-          <div>
+          <div class="repas-opt1 only-full"><label for="k-repasPtDej">Petit-déj / Collation (€)</label><input type="number" id="k-repasPtDej" step="0.01" placeholder="ex : 1.00"></div>
+          <div class="repas-opt1 only-full"><label for="k-repasDej">Déjeuner (€)</label><input type="number" id="k-repasDej" step="0.01" placeholder="ex : 3.50"></div>
+          <div class="repas-opt1 only-full"><label for="k-repasGouter">Goûter (€)</label><input type="number" id="k-repasGouter" step="0.01" placeholder="ex : 1.00"></div>
+          <div class="repas-opt1 only-full"><label for="k-repasDiner">Dîner (€)</label><input type="number" id="k-repasDiner" step="0.01" placeholder="ex : 3.50"></div>
+          <div class="repas-opt2 only-full"><label for="k-repasValJour">Valeur fiscale repas parents / jour (€)</label><input type="number" id="k-repasValJour" step="0.01" placeholder="ex : 5.45"></div>
+          <div class="repas-opt3 only-full"><label for="k-repasMixte">Précision organisation mixte</label><input type="text" id="k-repasMixte" placeholder="ex : goûter par assmat, déjeuner par parents"></div>
+          <div class="only-full"><label for="k-km">Frais de déplacement (€ / km)</label><input type="number" id="k-km" step="0.01" placeholder="ex : 0.60"></div>
+          <div class="only-full"><label for="k-datePaiement">Date de paiement du salaire</label><input type="text" id="k-datePaiement" placeholder="ex : le dernier jour du mois"></div>
+          <div class="only-full">
             <label for="k-pajemploiPlus">Recours à Pajemploi+</label>
             <select id="k-pajemploiPlus">
               <option value="Oui">Oui (avec accord du salarié)</option>
@@ -1289,92 +1304,92 @@
           </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Articles 15 &amp; 16 — Absences maladie de l'enfant et du salarié</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art15_16')">ℹ️ Explications (Art. 15 &amp; 16)</button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clRefusMaladie" style="width:auto">
-            <span>Clause facultative (Art. 15) : Refus d'accueil pour maladie/éviction avec maintien de salaire</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clRenonc5j" style="width:auto">
-            <span>Clause facultative (Art. 15) : Renonciation à la déduction des 5 jours maladie enfant</span>
-          </label>		  
-		  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clEnfantMaladeAssmat" style="width:auto">
-            <span>Clause facultative (Art. 16) : Maintien du salaire en cas d'absence pour enfant malade de l'assistant(e) maternel(le) (3 jours/an, ou 5 jours si enfant &lt; 1 an ou 3 enfants &lt; 16 ans)</span>
-          </label>
+        <div class="only-full">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
+            <h4 style="margin:0">Articles 15 &amp; 16 — Absences maladie de l'enfant et du salarié</h4>
+            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art15_16')">ℹ️ Explications (Art. 15 &amp; 16)</button>
           </div>
-        <div class="grid" style="margin-top:10px">
-          <div>
-            <label for="k-clForceMajeure">Clause facultative (Art. 16) : Maintien du salaire (force majeure / crise sanitaire)</label>
-            <select id="k-clForceMajeure" onchange="majVisibiliteFormContrat()">
-              <option value="non">Clause non retenue</option>
-              <option value="avec_plafond">Clause retenue avec plafond</option>
-              <option value="sans_plafond">Clause retenue sans plafond</option>
-            </select>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clRefusMaladie" style="width:auto">
+              <span>Clause facultative (Art. 15) : Refus d'accueil pour maladie/éviction avec maintien de salaire</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clRenonc5j" style="width:auto">
+              <span>Clause facultative (Art. 15) : Renonciation à la déduction des 5 jours maladie enfant</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clEnfantMaladeAssmat" style="width:auto">
+              <span>Clause facultative (Art. 16) : Maintien du salaire en cas d'absence pour enfant malade de l'assistant(e) maternel(le) (3 jours/an, ou 5 jours si enfant &lt; 1 an ou 3 enfants &lt; 16 ans)</span>
+            </label>
           </div>
-          <div id="k-fm-plafond-box" style="display:none">
-            <label for="k-clForceMajeureJours">Nombre de jours plafonné par épisode</label>
-            <input type="number" id="k-clForceMajeureJours" min="1" step="1" placeholder="ex : 5">
+          <div class="grid" style="margin-top:10px">
+            <div>
+              <label for="k-clForceMajeure">Clause facultative (Art. 16) : Maintien du salaire (force majeure / crise sanitaire)</label>
+              <select id="k-clForceMajeure" onchange="majVisibiliteFormContrat()">
+                <option value="non">Clause non retenue</option>
+                <option value="avec_plafond">Clause retenue avec plafond</option>
+                <option value="sans_plafond">Clause retenue sans plafond</option>
+              </select>
+            </div>
+            <div id="k-fm-plafond-box" style="display:none">
+              <label for="k-clForceMajeureJours">Nombre de jours plafonné par épisode</label>
+              <input type="number" id="k-clForceMajeureJours" min="1" step="1" placeholder="ex : 5">
+            </div>
           </div>
-        </div>
-		
-		<div style="margin-top:10px">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clArt16Informe" style="width:auto">
-            <span>Lu et informé par le parent (Art. 16) : Le particulier employeur déclare avoir été informé des règles relatives aux absences de l'assistant(e) maternel(le), à la formation continue et au suivi en santé au travail (SPSTN / APNI)</span>
-          </label>
+          <div style="margin-top:10px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clArt16Informe" style="width:auto">
+              <span>Lu et informé par le parent (Art. 16) : Le particulier employeur déclare avoir été informé des règles relatives aux absences de l'assistant(e) maternel(le), à la formation continue et au suivi en santé au travail (SPSTN / APNI)</span>
+            </label>
+          </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
-          <h4 style="margin:0">Articles 17 &amp; 18 — Congés payés et rupture de contrat</h4>
-          <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art17_18')">ℹ️ Explications (Art. 17 &amp; 18)</button>
+          <h4 style="margin:0">Congés payés (année incomplète)</h4>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art17_18')">ℹ️ Explications (Art. 17 &amp; 18)</button>
         </div>
         <div class="grid" style="margin-bottom:12px">
           <div>
-            <label for="k-modaliteCP">Paiement des CP (année incomplète — Art. 17)</label>
+            <label for="k-modaliteCP">Paiement des CP (année incomplète)</label>
             <select id="k-modaliteCP">
               <option value="Non applicable (année complète)">Non applicable (année complète)</option>
               <option value="Au fur et à mesure de la prise des congés payés au prorata">Au fur et à mesure de la prise des congés</option>
               <option value="En une seule fois au mois de juin">En une seule fois au mois de juin</option>
               <option value="En une seule fois lors de la prise principale des congés payés">Lors de la prise principale des congés</option>
             </select>
-            <div class="hint" style="color:var(--primary)">💡 Conseil : le paiement <strong>à chaque prise</strong> est souvent plus avantageux et évite de grosses sommes d'un coup pour les parents.</div>
+            <div class="hint only-full" style="color:var(--primary)">💡 Conseil : le paiement <strong>à chaque prise</strong> est souvent plus avantageux et évite de grosses sommes d'un coup pour les parents.</div>
           </div>
         </div>
-		
-		<div style="margin-bottom:14px">
-          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clArt17Informe" style="width:auto;margin-top:4px">
-            <span>Lu et informé par le parent (Art. 17) : Le particulier employeur déclare avoir été informé des règles relatives aux congés supplémentaires pour enfant à charge, à la prise des congés et dates des cinq semaines, au fractionnement du congé principal et au report des congés en cas d'arrêt maladie ou d'accident</span>
-          </label>
-        </div>
-		
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clRupture9m" style="width:auto">
-            <span>Clause facultative (Art. 18) : Indemnité de rupture due dès le 1er jour (suppression de la condition des 9 mois)</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clRupture40e" style="width:auto" onchange="majVisibiliteFormContrat()">
-            <span>Clause facultative (Art. 18) : Indemnité de rupture majorée (montant supérieur au 1/80e légal, à définir entre les parties)</span>
-          </label>
-          <div id="k-rupture-maj-box" style="display:none;margin-left:24px;max-width:360px">
-            <label for="k-clRuptureMajTxt">Montant / fraction convenu(e)</label>
-            <input type="text" id="k-clRuptureMajTxt" placeholder="ex : 1/40e ou 1/50e des salaires bruts perçus">
+        <div class="only-full">
+          <div style="margin-bottom:14px">
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clArt17Informe" style="width:auto;margin-top:4px">
+              <span>Lu et informé par le parent (Art. 17) : Le particulier employeur déclare avoir été informé des règles relatives aux congés supplémentaires pour enfant à charge, à la prise des congés et dates des cinq semaines, au fractionnement du congé principal et au report des congés en cas d'arrêt maladie ou d'accident</span>
+            </label>
           </div>
-		  <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500">
-            <input type="checkbox" id="k-clArt18Informe" style="width:auto;margin-top:4px">
-            <span>Lu et informé par le parent (Art. 18) : Le particulier employeur déclare avoir été informé des règles relatives aux ruptures à l'initiative du parent employeur, aux ruptures à l'initiative de l'assistant(e) maternel(le), à la rupture pendant la période d'essai, au préavis, aux indemnités et sommes dues à la fin du contrat, aux documents remis à la fin du contrat, au reçu pour solde de tout compte, ainsi qu'à la déclaration de fin de contrat et au versement du dernier salaire</span>
-          </label>
-        </div>
-
-        <div style="margin-top:12px">
-          <label for="k-notes">Dispositions particulières complémentaires</label>
-          <textarea id="k-notes" placeholder="Règles particulières convenues entre les parties…"></textarea>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clRupture9m" style="width:auto">
+              <span>Clause facultative (Art. 18) : Indemnité de rupture due dès le 1er jour (suppression de la condition des 9 mois)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clRupture40e" style="width:auto" onchange="majVisibiliteFormContrat()">
+              <span>Clause facultative (Art. 18) : Indemnité de rupture majorée (montant supérieur au 1/80e légal, à définir entre les parties)</span>
+            </label>
+            <div id="k-rupture-maj-box" style="display:none;margin-left:24px;max-width:360px">
+              <label for="k-clRuptureMajTxt">Montant / fraction convenu(e)</label>
+              <input type="text" id="k-clRuptureMajTxt" placeholder="ex : 1/40e ou 1/50e des salaires bruts perçus">
+            </div>
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500">
+              <input type="checkbox" id="k-clArt18Informe" style="width:auto;margin-top:4px">
+              <span>Lu et informé par le parent (Art. 18) : Le particulier employeur déclare avoir été informé des règles relatives aux ruptures à l'initiative du parent employeur, aux ruptures à l'initiative de l'assistant(e) maternel(le), à la rupture pendant la période d'essai, au préavis, aux indemnités et sommes dues à la fin du contrat, aux documents remis à la fin du contrat, au reçu pour solde de tout compte, ainsi qu'à la déclaration de fin de contrat et au versement du dernier salaire</span>
+            </label>
+          </div>
+          <div style="margin-top:12px">
+            <label for="k-notes">Dispositions particulières complémentaires</label>
+            <textarea id="k-notes" placeholder="Règles particulières convenues entre les parties…"></textarea>
+          </div>
         </div>
 
         <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
@@ -2282,6 +2297,13 @@ function lireTableNonAccueilForm(){
 }
 
 /* Formulaire */
+function setModeFormContrat(mode){
+  const estRapide = (mode === 'rapide');
+  g('form-contrat').classList.toggle('mode-rapide', estRapide);
+  if (g('btn-form-complet')) g('btn-form-complet').classList.toggle('on', !estRapide);
+  if (g('btn-form-rapide'))  g('btn-form-rapide').classList.toggle('on', estRapide);
+}
+
 function majSemainesContrat(){
   const inc = (g('k-type').value === 'incomplete');
   g('k-semaines-box').style.display = inc ? 'block' : 'none';
@@ -2500,13 +2522,13 @@ function afficherRappels(){
     rappels.push('🏖️ <strong>Congés annuels :</strong> pensez dès maintenant à réfléchir aux dates de vos 5 semaines de congés payés (4 semaines en été dont 12 j continus, 1 semaine en hiver) à communiquer avant le 1er mars.');
   }
   if (mois === 2 && jour < 14) {
-    rappels.push('🏖️ <strong>Échéance du 1er mars :</strong> commencez à échanger avec les parents employeurs pour valider vos dates de congés payés (onglet <em>📑 Annexes &amp; Suivi → Dates CP</em>).');
+    rappels.push('🏖️ <strong>Échéance du 1er mars :</strong> commencez à échanger avec les parents employeurs pour valider vos dates de congés payés (onglet <em>📑 Relevé mensuel et CP → Dates CP</em>).');
   }
   if (mois === 2 && jour >= 14) {
-    rappels.push('⏰ <strong>Rappel urgent — Échéance du 1er mars :</strong> l\'échéance arrive ! Pensez à fixer et remettre par écrit vos dates de congés payés aux parents avant le 1er mars (onglet <em>📑 Annexes &amp; Suivi → Dates CP</em>).');
+    rappels.push('⏰ <strong>Rappel urgent — Échéance du 1er mars :</strong> l\'échéance arrive ! Pensez à fixer et remettre par écrit vos dates de congés payés aux parents avant le 1er mars (onglet <em>📑 Relevé mensuel et CP → Dates CP</em>).');
   }
   if ((mois === 5 && jour >= 15) || (mois === 6 && jour <= 15)) {
-    rappels.push('🧮 <strong>Fin de période de référence (31 mai) :</strong> pensez à calculer les congés payés acquis pour chaque enfant et à <strong>informer les parents employeurs du montant</strong> (onglet <em>📑 Annexes &amp; Suivi → Calcul CP 31 mai</em>).');
+    rappels.push('🧮 <strong>Fin de période de référence (31 mai) :</strong> pensez à calculer les congés payés acquis pour chaque enfant et à <strong>informer les parents employeurs du montant</strong> (onglet <em>📑 Relevé mensuel et CP → Calcul CP 31 mai</em>).');
   }
   if (jour >= 25) {
     rappels.push('📅 <strong>Fin de mois :</strong> pensez à préparer et imprimer le <em>Relevé mensuel</em> avant la déclaration Pajemploi.');
@@ -2582,11 +2604,10 @@ function afficherContrats(){
       <div class="actions">
         <button class="btn btn-sm" onclick="utiliserContrat('${c.id}')">🧮 Utiliser</button>
         <button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>
-        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📑 Annexes &amp; Suivi</button>
-		${!c._estPartage ? `<button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>` : ''}
+        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📑 Relevé mensuel et CP</button>
         ${!c._estPartage ? `
           <button class="btn btn-sm btn-outline" onclick="partagerContrat('${c.id}')">🤝 Partager</button>
-		  <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>
+          <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>
           <button class="btn btn-sm btn-outline" onclick="ouvrirFormContrat('${c.id}')">✏️ Modifier</button>
           <button class="btn btn-sm btn-danger" onclick="supprimerContrat('${c.id}')">🗑️</button>
         ` : ''}
@@ -2895,26 +2916,33 @@ function genererLignesMoisA7(c, moisStr){
   const entDefaut = g('a7-ent-def') ? (parseFloat(g('a7-ent-def').value) || 0) : (c.entretien ? parseFloat(c.entretien) : 0);
   const repDefaut = g('a7-rep-def') ? (parseFloat(g('a7-rep-def').value) || 0) : ((c.repasOption || '1') !== '2' && c.repas ? parseFloat(c.repas) : 0);
   const nomsJours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const aPlan = Array.isArray(c.planningJours) && c.planningJours.length === 7;
 
   const lignes = [];
-	for (let d = 1; d <= nbJours; d++){
-		const dt = new Date(annee, mois - 1, d);
-		const js = dt.getDay(); // 0=Dim, 1=Lun..6=Sam
-		const estTravail = (js >= 1 && js <= joursSemContrat);
-		lignes.push({
-		  jourNom: nomsJours[js],
-		  js: js,
-		  dateTxt: dt.toLocaleDateString('fr-FR'),
-		  estWeekend: (js === 0 || js === 6),
-		  estSamedi: (js === 6),
-		  statut: estTravail ? '1' : 'repos',
-		  heures: estTravail ? heuresJourDefaut : 0,
-		  entretien: estTravail ? entDefaut : 0,
-		  repas: estTravail ? repDefaut : 0,
-		  horaire: estTravail ? '8h00-18h00' : '',
-		  delta: 0
-		});
-	  }
+  for (let d = 1; d <= nbJours; d++){
+    const dt = new Date(annee, mois - 1, d);
+    const js = dt.getDay(); // 0=Dim, 1=Lun..6=Sam
+    const idxPlan = (js === 0) ? 6 : (js - 1);
+    const p = aPlan ? c.planningJours[idxPlan] : null;
+
+    const estTravail = p ? !!p.oui : (js >= 1 && js <= joursSemContrat);
+    const heuresJour = estTravail ? ((p && parseFloat(p.heures)) ? parseFloat(p.heures) : heuresJourDefaut) : 0;
+    const horTxt = estTravail ? ((p && (p.debut || p.fin)) ? `${p.debut || ''}-${p.fin || ''}` : '8h00-18h00') : '';
+
+    lignes.push({
+      jourNom: nomsJours[js],
+      js: js,
+      dateTxt: dt.toLocaleDateString('fr-FR'),
+      estWeekend: (js === 0 || js === 6),
+      estSamedi: (js === 6),
+      statut: estTravail ? '1' : 'repos',
+      heures: heuresJour,
+      entretien: estTravail ? entDefaut : 0,
+      repas: estTravail ? repDefaut : 0,
+      horaire: horTxt,
+      delta: 0
+    });
+  }
   return lignes;
 }
 
