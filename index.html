@@ -3505,9 +3505,44 @@ function recalculerHeuresA7(majCP = false){
 
   const malAnt = parseFloat(g('a7-mal-ant')?.value) || 0;
   const totMaladieAn = malAnt + nbMaladieMois;
+  
+  // Contrôle condition d'activité autour d'un jour férié ordinaire (art. 47.2 CCN)
+  let alerteFerieCond = false;
+  if (!c.clFerieSansCond) {
+    const arrTrs = Array.from(trs);
+    arrTrs.forEach((tr, idx) => {
+      const st = tr.querySelector('[data-f="statut"]').value;
+      const h  = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
+      const dateStr = tr.children[1].textContent.trim();
+      if (st === 'ferie' && h > 0 && !dateStr.startsWith('01/05/')) {
+        let absAvant = false, absApres = false;
+        for (let k = idx - 1; k >= 0; k--) {
+          if ((parseFloat(arrTrs[k].dataset.prev) || 0) > 0) {
+            if (arrTrs[k].querySelector('[data-f="statut"]').value === 'abs_assmat') absAvant = true;
+            break;
+          }
+        }
+        for (let k = idx + 1; k < arrTrs.length; k++) {
+          if ((parseFloat(arrTrs[k].dataset.prev) || 0) > 0) {
+            if (arrTrs[k].querySelector('[data-f="statut"]').value === 'abs_assmat') absApres = true;
+            break;
+          }
+        }
+        if (absAvant || absApres) alerteFerieCond = true;
+      }
+    });
+  }
+  
   const alerteZone = g('a7-alerte-maladie');
   if (alerteZone) {
     let htmlAlertes = '';
+	if (alerteFerieCond) {
+      htmlAlertes += `
+        <div class="avert" style="background:#fff8e1;border-left:4px solid #f39c12;padding:12px 16px;border-radius:8px;font-size:.9rem;margin-bottom:8px">
+          <strong>⚠️ Condition d'activité autour d'un jour férié (art. 47.2 CCN) :</strong> une absence de l'assistant(e) maternel(le) a été saisie juste avant ou juste après un jour férié ordinaire, et la <em>clause facultative de maintien sans condition</em> (Art. 8) n'est pas cochée sur ce contrat.<br>
+          Si cette absence n'était pas autorisée par l'employeur (ou ne correspond pas à des CP), le jour férié ordinaire n'est pas maintenu : passez ses heures à <strong>0</strong> (ou en <em>Abs. assmat</em>).
+        </div>`;
+    }
     if (totMaladieAn > 5) {
       htmlAlertes += `
         <div class="avert" style="background:#fff5f2;border-left:4px solid var(--warn);padding:12px 16px;border-radius:8px;font-size:.9rem;margin-bottom:8px">
