@@ -531,7 +531,7 @@
   <div style="font-weight:700;color:var(--primary);margin-bottom:4px">💬 Assmat + vous a été utile ?</div>
   <p style="font-size:.88rem;color:var(--muted);margin:0">Si cet outil vous a aidé(e), n'hésitez pas à laisser un court avis pour aider d'autres assistantes maternelles et parents.</p>
   <div class="avis-banner-actions">
-    <button type="button" class="btn btn-sm" onclick="fermerBannerAvis(false);allerA('avis')">✍️ Laisser un avis</button>
+    <button type="button" class="btn btn-sm" onclick="fermerBannerAvis(false);allerA('avis');ouvrirFormAvis()">✍️ Laisser un avis</button>
     <button type="button" class="btn btn-sm btn-outline" onclick="fermerBannerAvis(false)">Plus tard</button>
     <button type="button" class="btn btn-sm btn-outline" style="border-color:#dfe6e9;color:var(--muted)" onclick="fermerBannerAvis(true)">✖ Fermer</button>
   </div>
@@ -553,7 +553,6 @@
         <li><a href="#fonctionnalites">Fonctionnalités</a></li>
         <li><a href="#tarifs">Tarifs</a></li>
         <li><a href="#biographie">Biographie</a></li>
-        <li><a href="#avis">Avis</a></li>
         <li><a href="#faq">FAQ</a></li>
 		<li class="user-only"><a href="#profil">👤 Profil</a></li>
         <li class="admin-only"><a href="#admin">⚙️ Admin</a></li>
@@ -666,6 +665,55 @@
         <li><strong>Une liberté totale, sans engagement piégeux :</strong> formule mensuelle sans engagement ou formule annuelle « Tranquillité » à 99 € / an avec webinaires collectifs tous les deux mois.</li>
       </ul>
     </div>
+  </div>
+</section>
+
+<!-- ========== AVIS (SUR LA PAGE D'ACCUEIL) ========== -->
+<section id="avis" data-page="accueil">
+  <div class="container">
+    <h2>Avis des utilisateurs et utilisatrices</h2>
+    <p class="subtitle">Vos retours aident à améliorer l'outil au quotidien</p>
+
+    <div id="avis-resume"></div>
+
+    <div style="text-align:center;margin-bottom:28px">
+      <button type="button" class="btn" onclick="ouvrirFormAvis()">✍️ Laisser un avis</button>
+    </div>
+
+    <div class="avis-form" id="avis-form-box" style="display:none;margin-bottom:36px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="margin:0">✍️ Laisser un avis</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="fermerFormAvis()">✖ Fermer</button>
+      </div>
+      <div class="etoiles-select" id="avis-etoiles" title="Choisir une note">
+        <span class="on" onclick="setNoteAvis(1)">★</span>
+        <span class="on" onclick="setNoteAvis(2)">★</span>
+        <span class="on" onclick="setNoteAvis(3)">★</span>
+        <span class="on" onclick="setNoteAvis(4)">★</span>
+        <span class="on" onclick="setNoteAvis(5)">★</span>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="avis-nom">Votre prénom *</label>
+          <input type="text" id="avis-nom" placeholder="ex : Sophie">
+        </div>
+        <div>
+          <label for="avis-role">Vous êtes</label>
+          <select id="avis-role">
+            <option value="Assistante maternelle">Assistante maternelle</option>
+            <option value="Parent employeur">Parent employeur</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <label for="avis-msg">Votre commentaire *</label>
+        <textarea id="avis-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:85px" placeholder="Ce que vous appréciez ou ce que vous aimeriez voir évoluer…"></textarea>
+      </div>
+      <button type="button" class="btn" style="margin-top:16px" onclick="envoyerAvis()">Publier mon avis</button>
+    </div>
+
+    <div class="avis-grid" id="avis-liste"></div>
+    <div id="avis-plus-box" style="text-align:center;margin-top:24px"></div>
   </div>
 </section>
 
@@ -1631,46 +1679,6 @@
   </div>
 </section>
 
-<!-- ========== AVIS ========== -->
-<section id="avis" data-page="avis">
-  <div class="container">
-    <h2>Avis des utilisatrices</h2>
-    <p class="subtitle">Vos retours aident à améliorer l'outil au quotidien</p>
-
-    <div id="avis-resume"></div>
-	<div class="avis-form" style="margin-bottom:36px">
-      <h3 style="margin-bottom:14px">✍️ Laisser un avis</h3>
-      <div class="etoiles-select" id="avis-etoiles" title="Choisir une note">
-        <span class="on" onclick="setNoteAvis(1)">★</span>
-        <span class="on" onclick="setNoteAvis(2)">★</span>
-        <span class="on" onclick="setNoteAvis(3)">★</span>
-        <span class="on" onclick="setNoteAvis(4)">★</span>
-        <span class="on" onclick="setNoteAvis(5)">★</span>
-      </div>
-      <div class="grid">
-        <div>
-          <label for="avis-nom">Votre prénom *</label>
-          <input type="text" id="avis-nom" placeholder="ex : Sophie">
-        </div>
-        <div>
-          <label for="avis-role">Vous êtes</label>
-          <select id="avis-role">
-            <option value="Assistante maternelle">Assistante maternelle</option>
-            <option value="Parent employeur">Parent employeur</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-top:14px">
-        <label for="avis-msg">Votre commentaire *</label>
-        <textarea id="avis-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:85px" placeholder="Ce que vous appréciez ou ce que vous aimeriez voir évoluer…"></textarea>
-      </div>
-      <button type="button" class="btn" style="margin-top:16px" onclick="envoyerAvis()">Publier mon avis</button>
-    </div>
-	
-    <div class="avis-grid" id="avis-liste"></div>
-  </div>
-</section>
-
 <!-- ========== Questions fréquentes ========== -->
 <section id="faq" style="background:#fff" data-page="faq">
   <div class="container" style="max-width:850px">
@@ -1732,7 +1740,7 @@
         <button type="button" class="btn btn-sm btn-danger" onclick="resilierMonAbonnement()">Résilier mon abonnement</button>
       </div>
       <div style="margin-top:14px">
-        <a href="#avis" class="btn btn-sm btn-outline">✍️ Laisser un avis</a>
+        <a href="#avis" class="btn btn-sm btn-outline" onclick="allerA('avis');ouvrirFormAvis();return false">✍️ Laisser un avis</a>
       </div>
     </div>
 	
@@ -2037,7 +2045,7 @@
     <div class="disclaimer">
       ⚠️ <strong>Avertissement :</strong> les résultats fournis sont des simulations indicatives, établies à partir des informations saisies. Ils ne remplacent pas un conseil juridique personnalisé. Les montants légaux (SMIC, taux de cotisations…) évoluent régulièrement.
     </div>
-    <p>© 2025 Assmat + – <a href="#avis" style="color:#a29bfe">Laisser un avis</a> · <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
+    <a href="#avis" style="color:#a29bfe" onclick="allerA('avis');ouvrirFormAvis();return false">Laisser un avis</a>
   </div>
 </footer>
 
@@ -6627,11 +6635,22 @@ document.querySelectorAll('nav ul a').forEach(a => {
   });
 });
 
-/* ========== AVIS UTILISATRICES ========== */
+/* ========== AVIS UTILISATEURS & UTILISATRICES ========== */
 const URL_AVIS = 'https://script.google.com/macros/s/AKfycbwIiBUSzimepEq_BuTVRrJH3BMe_Ja1NpWaUI03IQSfn7UyM8iY1-mVJZNLZ4xu_qZ5Cg/exec';
 let noteAvis = 5;
 let avisCharges = [];
 let filtreNoteAvis = null;
+let toutAfficherAvis = false;
+
+function ouvrirFormAvis(){
+  if (g('avis-form-box')) {
+    g('avis-form-box').style.display = 'block';
+    g('avis-form-box').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+function fermerFormAvis(){
+  if (g('avis-form-box')) g('avis-form-box').style.display = 'none';
+}
 
 function setNoteAvis(n){
   noteAvis = n;
@@ -6640,6 +6659,7 @@ function setNoteAvis(n){
 
 function filtrerAvis(n){
   filtreNoteAvis = (filtreNoteAvis === n) ? null : n;
+  toutAfficherAvis = false;
   rendreAvis();
 }
 
@@ -6654,6 +6674,7 @@ async function afficherAvis(){
 function rendreAvis(){
   if (!avisCharges.length) {
     g('avis-resume').innerHTML = '';
+    if (g('avis-plus-box')) g('avis-plus-box').innerHTML = '';
     g('avis-liste').innerHTML = `<div class="vide">Aucun avis pour le moment. Soyez la première personne à partager votre retour !</div>`;
     return;
   }
@@ -6703,11 +6724,14 @@ function rendreAvis(){
     : avisCharges;
 
   if (!affiches.length) {
+    if (g('avis-plus-box')) g('avis-plus-box').innerHTML = '';
     g('avis-liste').innerHTML = `<div class="vide">Aucun avis avec ${filtreNoteAvis} ★ pour le moment.</div>`;
     return;
   }
 
-  g('avis-liste').innerHTML = affiches.map(a => {
+  const visibles = toutAfficherAvis ? affiches : affiches.slice(0, 5);
+
+  g('avis-liste').innerHTML = visibles.map(a => {
     const note = Math.min(5, Math.max(1, Math.round(Number(a.note) || 5)));
     return `
       <div class="avis-card">
@@ -6716,6 +6740,16 @@ function rendreAvis(){
         <div class="auteur">${esc(a.nom)} · <span style="font-weight:400;color:var(--muted)">${esc(a.role)}</span></div>
       </div>`;
   }).join('');
+
+  if (g('avis-plus-box')) {
+    if (affiches.length > 5) {
+      g('avis-plus-box').innerHTML = toutAfficherAvis
+        ? `<button type="button" class="btn btn-outline" onclick="toutAfficherAvis = false; rendreAvis()">Réduire les avis</button>`
+        : `<button type="button" class="btn btn-outline" onclick="toutAfficherAvis = true; rendreAvis()">Plus d'avis (${affiches.length - 5} autre${affiches.length - 5 > 1 ? 's' : ''})</button>`;
+    } else {
+      g('avis-plus-box').innerHTML = '';
+    }
+  }
 }
 
 async function envoyerAvis(){
@@ -6738,6 +6772,7 @@ async function envoyerAvis(){
   g('avis-nom').value = '';
   g('avis-msg').value = '';
   setNoteAvis(5);
+  fermerFormAvis();
   setTimeout(afficherAvis, 1000);
   localStorage.setItem('assmatAvisLaisse', '1');
   alert("Merci pour votre avis ! Il a bien été transmis et sera publié dès validation par l'administratrice.");
