@@ -1762,8 +1762,20 @@
     <div class="admin-card">
       <h3>🔑 Modifier mon mot de passe</h3>
       <div class="grid">
-        <div><label for="prof-new-mdp">Nouveau mot de passe (min. 6 caractères)</label><input type="password" id="prof-new-mdp" placeholder="••••••••"></div>
-        <div><label for="prof-new-mdp2">Confirmer le nouveau mot de passe</label><input type="password" id="prof-new-mdp2" placeholder="••••••••"></div>
+        <div>
+          <label for="prof-new-mdp">Nouveau mot de passe (min. 6 caractères)</label>
+          <div class="mdp-wrap">
+            <input type="password" id="prof-new-mdp" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="mdp-eye" onclick="voirMdp('prof-new-mdp', this)" title="Afficher / masquer le mot de passe">👁️</button>
+          </div>
+        </div>
+        <div>
+          <label for="prof-new-mdp2">Confirmer le nouveau mot de passe</label>
+          <div class="mdp-wrap">
+            <input type="password" id="prof-new-mdp2" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="mdp-eye" onclick="voirMdp('prof-new-mdp2', this)" title="Afficher / masquer le mot de passe">👁️</button>
+          </div>
+        </div>
       </div>
       <button type="button" class="btn" style="margin-top:14px" onclick="changerMdpProfil()">🔒 Mettre à jour mon mot de passe</button>
     </div>
@@ -1883,11 +1895,17 @@
       <div class="grid">
         <div>
           <label for="adm-new-mdp">Nouveau mot de passe (min. 6 caractères)</label>
-          <input type="password" id="adm-new-mdp" autocomplete="new-password" placeholder="••••••••">
+          <div class="mdp-wrap">
+            <input type="password" id="adm-new-mdp" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="mdp-eye" onclick="voirMdp('adm-new-mdp', this)" title="Afficher / masquer le mot de passe">👁️</button>
+          </div>
         </div>
         <div>
           <label for="adm-new-mdp2">Confirmer le nouveau mot de passe</label>
-          <input type="password" id="adm-new-mdp2" autocomplete="new-password" placeholder="••••••••">
+          <div class="mdp-wrap">
+            <input type="password" id="adm-new-mdp2" autocomplete="new-password" placeholder="••••••••">
+            <button type="button" class="mdp-eye" onclick="voirMdp('adm-new-mdp2', this)" title="Afficher / masquer le mot de passe">👁️</button>
+          </div>
         </div>
       </div>
       <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
