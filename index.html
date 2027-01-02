@@ -6729,7 +6729,7 @@ function rendreAvis(){
     return;
   }
 
-  const visibles = toutAfficherAvis ? affiches : affiches.slice(0, 5);
+  const visibles = toutAfficherAvis ? affiches : affiches.slice(0, 6);
 
   g('avis-liste').innerHTML = visibles.map(a => {
     const note = Math.min(5, Math.max(1, Math.round(Number(a.note) || 5)));
@@ -6742,10 +6742,10 @@ function rendreAvis(){
   }).join('');
 
   if (g('avis-plus-box')) {
-    if (affiches.length > 5) {
+    if (affiches.length > 6) {
       g('avis-plus-box').innerHTML = toutAfficherAvis
         ? `<button type="button" class="btn btn-outline" onclick="toutAfficherAvis = false; rendreAvis()">Réduire les avis</button>`
-        : `<button type="button" class="btn btn-outline" onclick="toutAfficherAvis = true; rendreAvis()">Plus d'avis (${affiches.length - 5} autre${affiches.length - 5 > 1 ? 's' : ''})</button>`;
+        : `<button type="button" class="btn btn-outline" onclick="toutAfficherAvis = true; rendreAvis()">Plus d'avis (${affiches.length - 6} autre${affiches.length - 6 > 1 ? 's' : ''})</button>`;
     } else {
       g('avis-plus-box').innerHTML = '';
     }
