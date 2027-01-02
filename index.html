@@ -404,6 +404,7 @@
    
    body:not(.premium) .assmat-only, body.is-invite .assmat-only, body.is-parent .assmat-only{display:none !important}
    body.is-parent .no-parent, body.is-invite .no-parent{display:none !important}
+   body.connectee:not(.is-parent):not(.is-admin) .no-assmat-connectee{display:none !important}
   
   /* Réglette Simulateur CMG */
   .cmg-slider-box{background:#f3f1ff;border:2px solid #d5d0ff;border-radius:12px;padding:18px 22px;margin:20px 0}
@@ -553,7 +554,7 @@
         <li><a href="#accueil">Accueil</a></li>
         <li><a href="#simulateurs">Simulateurs</a></li>
         <li><a href="#contrats">Mes contrats</a></li>
-		<li><a href="#parents">Parents employeurs</a></li>
+		<li class="no-assmat-connectee"><a href="#parents">Parents employeurs</a></li>
         <li><a href="#fonctionnalites">Fonctionnalités</a></li>
         <li><a href="#tarifs">Tarifs</a></li>
         <li><a href="#biographie">Biographie</a></li>
