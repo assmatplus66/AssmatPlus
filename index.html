@@ -398,7 +398,8 @@
   
    body.is-invite .no-invite{display:none !important}
    
-   body:not(.premium) .assmat-only, body.is-invite .assmat-only{display:none !important}
+   body:not(.premium) .assmat-only, body.is-invite .assmat-only, body.is-parent .assmat-only{display:none !important}
+   body.is-parent .no-parent, body.is-invite .no-parent{display:none !important}
   
   /* Réglette Simulateur CMG */
   .cmg-slider-box{background:#f3f1ff;border:2px solid #d5d0ff;border-radius:12px;padding:18px 22px;margin:20px 0}
@@ -494,6 +495,13 @@
           <button type="button" class="mdp-eye" onclick="voirMdp('auth-mdp2', this)" title="Afficher / masquer le mot de passe">👁️</button>
         </div>
       </div>
+	  <div id="auth-role-box" style="margin-bottom:14px;display:none">
+        <label for="auth-role">Vous êtes *</label>
+        <select id="auth-role">
+          <option value="assmat">Assistant(e) maternel(le) agréé(e)</option>
+          <option value="parent">Parent employeur</option>
+        </select>
+      </div>
       <div id="auth-msg" style="font-size:.9rem;margin-bottom:12px;display:none"></div>
       <button type="submit" class="btn" style="width:100%" id="auth-submit">Se connecter</button>
     </form>
@@ -542,7 +550,6 @@
         <li><a href="#simulateurs">Simulateurs</a></li>
         <li><a href="#contrats">Mes contrats</a></li>
 		<li><a href="#parents">Parents employeurs</a></li>
-        <li><a href="#fiches">Fiches</a></li>
         <li><a href="#fonctionnalites">Fonctionnalités</a></li>
         <li><a href="#tarifs">Tarifs</a></li>
         <li><a href="#biographie">Biographie</a></li>
@@ -1018,7 +1025,7 @@
           <button class="btn btn-sm btn-outline" onclick="sauvegarderContrats()" title="Télécharger une copie de vos fiches">💾 Sauvegarder</button>
           <button class="btn btn-sm btn-outline" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
           <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
-		  <a href="preparation-entretien.html" target="_blank" class="btn btn-outline no-invite">📋 Préparation entretien</a>
+		  <a href="preparation-entretien.html" target="_blank" class="btn btn-outline no-invite no-parent">📋 Préparation entretien</a>
 		  <button class="btn btn-outline no-invite" onclick="ouvrirEngagementReciproque()">🤝 Engagement réciproque</button>
 		  <button class="btn btn-outline no-invite" onclick="ouvrirBilanOuverture()">🔄 Reprendre un contrat en cours</button>
 		  <button class="btn no-invite" onclick="ouvrirFormContrat()">➕ Nouveau contrat</button>
@@ -1449,15 +1456,6 @@
   </div><!-- fin de container -->
 </section>
 
-<!-- ========== FICHES PÉDAGOGIQUES ========== -->
-<section id="fiches" data-page="fiches">
-  <div class="container">
-    <h2>Fiches pédagogiques</h2>
-    <p class="subtitle">Des repères clairs et pratiques sur vos droits, vos calculs et votre métier</p>
-    <div class="fiches-grid" id="fiches-db-grid"></div>
-  </div>
-</section>
-
 <!-- ========== PARENTS EMPLOYEURS ========== -->
 <section id="parents" data-page="parents">
   <div class="container" style="max-width:900px">
@@ -1520,7 +1518,6 @@
           <li>✅ Mensualisation de base</li>
           <li>✅ Heures complémentaires</li>
           <li>✅ FAQ &amp; repères réglementaires</li>
-          <li>✅ Aperçu de 3 fiches pédagogiques</li>
           <li class="no">Simulateurs avancés (CP, absences, régul.)</li>
           <li class="no">Contrats illimités &amp; Relevé mensuel</li>
           <li class="no">Toutes les fiches &amp; Export PDF</li>
@@ -1537,7 +1534,6 @@
         <ul>
           <li>✅ Contrats &amp; documents illimités</li>
           <li>✅ Tous les simulateurs (CP, absences, régul.…)</li>
-          <li>✅ Toutes les fiches pédagogiques</li>
           <li>✅ Générateur de contrat &amp; Relevé mensuel</li>
           <li>✅ Export PDF &amp; Rappels automatiques</li>
           <li>✅ Accès partagé Parent / Assmat inclus</li>
@@ -1553,7 +1549,6 @@
         <ul>
           <li>✅ Contrats &amp; documents illimités</li>
           <li>✅ Tous les simulateurs (CP, absences, régul.…)</li>
-          <li>✅ Toutes les fiches pédagogiques</li>
           <li>✅ Générateur de contrat &amp; Relevé mensuel</li>
           <li>✅ Export PDF &amp; Rappels automatiques</li>
           <li>✅ Accès partagé Parent / Assmat inclus</li>
@@ -1727,6 +1722,7 @@
     <div class="admin-card">
       <h3>📌 Mon abonnement</h3>
       <p><strong>Adresse e-mail :</strong> <span id="prof-email">—</span></p>
+	  <p style="margin-top:6px"><strong>Profil :</strong> <span id="prof-type-compte">—</span></p>
       <p style="margin-top:6px"><strong>Statut :</strong> <span id="prof-statut" class="fiche-tag">Gratuit</span></p>
       <p id="prof-abo-details" style="margin-top:6px;font-size:.92rem;color:var(--muted)"></p>
       <div id="prof-upgrade" style="margin-top:14px">
@@ -1748,7 +1744,7 @@
     </div>
 
     <!-- Informations AssMat -->
-    <div class="admin-card">
+    <div class="admin-card no-parent">
       <h3>👩‍👧‍👦 Mes informations professionnelles (pré-remplissage des contrats)</h3>
       <div class="grid">
         <div><label for="p-assmat">Prénom et nom</label><input type="text" id="p-assmat" placeholder="ex : Danielle Martin"></div>
@@ -1849,7 +1845,6 @@
           <label for="adm-rev-lien">Lien vers l'outil concerné</label>
           <select id="adm-rev-lien">
             <option value="#simulateurs">Simulateurs (Mensualisation, CP…)</option>
-            <option value="#fiches">Fiches pédagogiques</option>
             <option value="#contrats">Mes contrats &amp; Relevé mensuel</option>
           </select>
         </div>
@@ -1870,62 +1865,7 @@
       <div id="adm-rev-liste" style="margin-top:20px"></div>
     </div>
 	
-	<!-- 2. Fiches pédagogiques -->
-    <div class="admin-card">
-      <h3>📚 Gérer les fiches pédagogiques</h3>
-      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Ajoutez ou modifiez des fiches (texte libre ou fichier PDF) sans toucher au code.</p>
-      <input type="hidden" id="adm-f-id">
-      <div class="grid">
-        <div><label for="adm-f-titre">Titre de la fiche *</label><input type="text" id="adm-f-titre" placeholder="ex : Nouveau barème d'entretien"></div>
-        <div><label for="adm-f-cat">Catégorie / Badge</label><input type="text" id="adm-f-cat" placeholder="ex : Rémunération · CCN"></div>
-        <div><label for="adm-f-ordre">Ordre d'affichage</label><input type="number" id="adm-f-ordre" value="1"></div>
-      </div>
-      <div style="margin-top:12px">
-        <label for="adm-f-desc">Résumé court (affiché sur la carte)</label>
-        <input type="text" id="adm-f-desc" placeholder="Une phrase pour résumer la fiche…">
-      </div>
-	  <div style="margin-top:12px">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
-          <input type="checkbox" id="adm-f-gratuit" style="width:auto">
-          <span>Accessible gratuitement (Offre Découverte)</span>
-        </label>
-      </div>
-      <div class="grid" style="margin-top:12px">
-        <div>
-          <label for="adm-f-type">Format de la fiche</label>
-          <select id="adm-f-type" onchange="majTypeFicheAdmin()">
-            <option value="html">Fiche rédigée sur le site (modifiable ici)</option>
-            <option value="pdf">Fichier PDF à envoyer depuis l'ordinateur</option>
-          </select>
-        </div>
-        <div id="adm-f-pdf-box" style="display:none">
-          <label for="adm-f-pdf">Remplacer le fichier PDF (facultatif)</label>
-          <div id="adm-f-pdf-actuel" style="font-size:.85rem;color:var(--muted);margin-bottom:6px"></div>
-          <input type="file" id="adm-f-pdf" accept=".pdf">
-          <input type="hidden" id="adm-f-pdf-url">
-        </div>
-      </div>
-      <div id="adm-f-html-box" style="margin-top:12px">
-        <label>Contenu de la fiche (éditeur visuel)</label>
-        <div class="editor-toolbar">
-          <button type="button" onclick="cmdEditeur('bold')" title="Gras">B</button>
-          <button type="button" onclick="cmdEditeur('italic')" title="Italique"><em>I</em></button>
-          <button type="button" onclick="cmdEditeur('underline')" title="Souligné"><u>S</u></button>
-          <button type="button" onclick="cmdEditeur('formatBlock','H2')" title="Grand titre">Titre</button>
-          <button type="button" onclick="cmdEditeur('formatBlock','P')" title="Texte normal">Paragraphe</button>
-          <button type="button" onclick="cmdEditeur('insertUnorderedList')" title="Liste à puces">• Liste</button>
-          <button type="button" onclick="insererEncadreEditeur()" title="Ajouter un encadré exemple">📌 Encadré</button>
-        </div>
-        <div id="adm-f-editor" class="editor-zone fiche-contenu" contenteditable="true"></div>
-      </div>
-      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-        <button type="button" class="btn" onclick="sauverFicheAdmin()">💾 Enregistrer la fiche</button>
-        <button type="button" class="btn btn-outline" onclick="viderFormFicheAdmin()">Nouvelle fiche</button>
-      </div>
-      <div id="adm-fiches-liste" style="margin-top:20px"></div>
-    </div>
-
-    <!-- 2 bis. Foire aux questions (FAQ) -->
+    <!-- 2. Foire aux questions (FAQ) -->
     <div class="admin-card">
       <h3>❓ Gérer la Foire aux questions (FAQ)</h3>
       <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Publiez des réponses pédagogiques d'ordre général (explication des règles et des différends types, hors cas par cas).</p>
@@ -6813,8 +6753,8 @@ const sb = (window.supabase && window.supabase.createClient) ? window.supabase.c
 
 let utilisateurActuel = null;
 let roleActuel = 'gratuit';
+let typeCompteActuel = 'assmat';
 let authMode = 'login';
-let fichesDb = [];
 let faqDb = [];
 let revalDb = [];
 let profilAssmat = {};
@@ -6827,6 +6767,7 @@ function appliquerDroits(){
   const estAdmin = (roleActuel === 'admin');
   const estAbonnee = (roleActuel === 'abonnee' || roleActuel === 'abonnee_partage' || estAdmin);
   document.body.classList.toggle('is-admin', estAdmin);
+  document.body.classList.toggle('is-parent', typeCompteActuel === 'parent');
   document.body.classList.toggle('is-invite', roleActuel === 'abonnee_partage');
   document.body.classList.toggle('connectee', !!utilisateurActuel);
   if (utilisateurActuel) setMode(estAbonnee ? 'abonnee' : 'gratuit');
@@ -6876,12 +6817,13 @@ async function chargerSession(){
   const { data: { session } } = await sb.auth.getSession();
   if (session && session.user) {
     utilisateurActuel = session.user;
-    const { data } = await sb.from('profiles').select('role, invite_email, formule, statut_abo, date_echeance').eq('id', session.user.id).single();
-    roleActuel = data ? data.role : 'gratuit';
-    inviteEmailActuel = data ? (data.invite_email || '') : '';
-    formuleActuelle = data ? (data.formule || 'gratuit') : 'gratuit';
-    statutAboActuel = data ? (data.statut_abo || 'inactif') : 'inactif';
-    echeanceActuelle = data ? (data.date_echeance || '') : '';
+    const { data } = await sb.from('profiles').select('role, type_compte, invite_email, formule, statut_abo, date_echeance').eq('id', session.user.id).single();
+	roleActuel = data ? data.role : 'gratuit';
+	typeCompteActuel = data ? (data.type_compte || 'assmat') : 'assmat';
+	inviteEmailActuel = data ? (data.invite_email || '') : '';
+	formuleActuelle = data ? (data.formule || 'gratuit') : 'gratuit';
+	statutAboActuel = data ? (data.statut_abo || 'inactif') : 'inactif';
+	echeanceActuelle = data ? (data.date_echeance || '') : '';
     if (roleActuel === 'gratuit') {
       const { data: partage } = await sb.rpc('a_acces_partage');
       if (partage) roleActuel = 'abonnee_partage';
@@ -6890,6 +6832,7 @@ async function chargerSession(){
     utilisateurActuel = null;
     roleActuel = 'gratuit';
     inviteEmailActuel = '';
+	typeCompteActuel = 'assmat';
   }
   appliquerDroits();
   if (utilisateurActuel) {
@@ -6940,6 +6883,7 @@ function setAuthMode(m){
   g('auth-msg').style.display = 'none';
   g('auth-mdp-box').style.display = (m === 'oublie') ? 'none' : 'block';
   g('auth-mdp2-box').style.display = (m === 'signup') ? 'block' : 'none';
+  if (g('auth-role-box')) g('auth-role-box').style.display = (m === 'signup') ? 'block' : 'none';
   g('auth-mdp2').disabled = (m !== 'signup');
   g('auth-mdp').autocomplete = (m === 'signup') ? 'new-password' : 'current-password';
   g('auth-mdp2').value = '';
@@ -6970,7 +6914,12 @@ async function validerAuth(){
 
   if (authMode === 'signup') {
     if (password !== g('auth-mdp2').value) return msgAuth('Les deux mots de passe ne correspondent pas.');
-    const { data, error } = await sb.auth.signUp({ email, password });
+    const type_compte = g('auth-role') ? g('auth-role').value : 'assmat';
+	const { data, error } = await sb.auth.signUp({
+		email,
+		password,
+		options: { data: { type_compte } }
+	 });
     if (error) return msgAuth(error.message);
     if (data && data.session) {
       fermerAuth();
@@ -7034,45 +6983,6 @@ async function chargerConfigSupabase(){
     }
     calcCMG();
   }
-}
-
-async function chargerFichesSupabase(){
-  const { data } = await sb.from('fiches').select('*').order('ordre', { ascending: true });
-  fichesDb = data || [];
-  const zone = g('fiches-db-grid');
-  if (!zone) return;
-  zone.innerHTML = fichesDb.map(f => {
-    const cls = f.gratuit ? '' : 'fiche-payante';
-    const badgeGratuit = f.gratuit ? '<span class="fiche-tag" style="background:#e8f8f5;color:#00896b;margin-left:6px">Gratuit</span>' : '';
-    const btnOuvrir = f.type === 'pdf'
-      ? `<a href="${esc(f.pdf_url)}" target="_blank" class="btn btn-sm only-premium">📄 Ouvrir la fiche (PDF)</a>`
-      : `<button type="button" class="btn btn-sm only-premium" onclick="ouvrirFicheDb('${esc(f.id)}')">📄 Ouvrir la fiche</button>`;
-    const btnLock = f.gratuit ? '' : `<a href="#tarifs" class="btn btn-sm btn-outline only-gratuit">🔒 Réservé aux abonnées</a>`;
-
-    return `
-    <div class="fiche-card ${cls}">
-      <div>
-        ${f.categorie ? `<span class="fiche-tag">${esc(f.categorie)}</span>` : ''}${badgeGratuit}
-        <h4>${esc(f.titre)}</h4>
-        <p>${esc(f.description || '')}</p>
-      </div>
-      <div class="fiche-actions">
-        ${btnOuvrir}${btnLock}
-      </div>
-    </div>`;
-  }).join('');
-  if (roleActuel === 'admin') afficherFichesAdmin();
-}
-
-function ouvrirFicheDb(id){
-  const f = fichesDb.find(x => x.id === id);
-  if (!f) return;
-  if (!f.gratuit && !document.body.classList.contains('premium')) {
-    return allerA('tarifs');
-  }
-  g('modal-fiche-titre').textContent = f.titre;
-  g('modal-fiche-contenu').innerHTML = f.contenu_html || '';
-  g('modal-fiche').classList.add('show');
 }
 
 function imprimerFicheModale(){
@@ -7295,7 +7205,7 @@ async function chargerDonneesAdmin(){
     if (g('adm-cmg-t4'))      g('adm-cmg-t4').value      = cfg.cmg_taux_4 || 0.0310;
     if (g('adm-cmg-t8'))      g('adm-cmg-t8').value      = cfg.cmg_taux_8 || 0.0206;
   }
-  afficherFichesAdmin(); afficherFaqAdmin(); afficherRevalorisationsAdmin();
+  afficherFaqAdmin(); afficherRevalorisationsAdmin();
 
   const { data: users } = await sb.from('profiles').select('*').order('email');
   if (users) {
@@ -7313,36 +7223,42 @@ async function chargerDonneesAdmin(){
 
     g('adm-users-liste').innerHTML = `
       <table class="admin-table">
-        <tr><th>E-mail</th><th>Rôle</th><th>Formule</th><th>Statut</th><th>Échéance</th><th>Accès partagé</th></tr>
-        ${users.map(u => `
-          <tr>
-            <td>${esc(u.email)}</td>
-            <td>
-              <select onchange="majAboAdmin('${u.id}', {role: this.value})">
-                <option value="gratuit" ${u.role === 'gratuit' ? 'selected' : ''}>Gratuite</option>
-                <option value="abonnee" ${u.role === 'abonnee' ? 'selected' : ''}>Abonnée</option>
-                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-              </select>
-            </td>
-            <td>
-              <select onchange="majAboAdmin('${u.id}', {formule: this.value})">
-                <option value="gratuit" ${u.formule === 'gratuit' ? 'selected' : ''}>—</option>
-                <option value="mensuel" ${u.formule === 'mensuel' ? 'selected' : ''}>Mensuel</option>
-                <option value="annuel" ${u.formule === 'annuel' ? 'selected' : ''}>Annuel</option>
-              </select>
-            </td>
-            <td>
-              <select onchange="majAboAdmin('${u.id}', {statut_abo: this.value})">
-                <option value="inactif" ${u.statut_abo === 'inactif' ? 'selected' : ''}>Inactif</option>
-                <option value="actif" ${u.statut_abo === 'actif' ? 'selected' : ''}>Actif</option>
-                <option value="resiliation_programmee" ${u.statut_abo === 'resiliation_programmee' ? 'selected' : ''}>Résil. programmée</option>
-                <option value="resilie" ${u.statut_abo === 'resilie' ? 'selected' : ''}>Résilié</option>
-              </select>
-            </td>
-            <td><input type="date" value="${u.date_echeance || ''}" onchange="majAboAdmin('${u.id}', {date_echeance: this.value || null})" style="padding:5px;font-size:.85rem"></td>
-            <td>${u.invite_email ? esc(u.invite_email) : '—'}</td>
-          </tr>`).join('')}
-      </table>`;
+		 <tr><th>E-mail</th><th>Profil</th><th>Rôle</th><th>Formule</th><th>Statut</th><th>Échéance</th><th>Accès partagé</th></tr>
+		 ${users.map(u => `
+		   <tr>
+			 <td>${esc(u.email)}</td>
+			 <td>
+			   <select onchange="majAboAdmin('${u.id}', {type_compte: this.value})">
+				 <option value="assmat" ${(u.type_compte || 'assmat') === 'assmat' ? 'selected' : ''}>Assmat</option>
+				 <option value="parent" ${u.type_compte === 'parent' ? 'selected' : ''}>Parent</option>
+			   </select>
+			 </td>
+			 <td>
+			   <select onchange="majAboAdmin('${u.id}', {role: this.value})">
+				 <option value="gratuit" ${u.role === 'gratuit' ? 'selected' : ''}>Gratuite</option>
+				 <option value="abonnee" ${u.role === 'abonnee' ? 'selected' : ''}>Abonnée</option>
+				 <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+			   </select>
+			 </td>
+			 <td>
+			   <select onchange="majAboAdmin('${u.id}', {formule: this.value})">
+				 <option value="gratuit" ${u.formule === 'gratuit' ? 'selected' : ''}>—</option>
+				 <option value="mensuel" ${u.formule === 'mensuel' ? 'selected' : ''}>Mensuel</option>
+				 <option value="annuel" ${u.formule === 'annuel' ? 'selected' : ''}>Annuel</option>
+			   </select>
+			 </td>
+			 <td>
+			   <select onchange="majAboAdmin('${u.id}', {statut_abo: this.value})">
+				 <option value="inactif" ${u.statut_abo === 'inactif' ? 'selected' : ''}>Inactif</option>
+				 <option value="actif" ${u.statut_abo === 'actif' ? 'selected' : ''}>Actif</option>
+				 <option value="resiliation_programmee" ${u.statut_abo === 'resiliation_programmee' ? 'selected' : ''}>Résil. programmée</option>
+				 <option value="resilie" ${u.statut_abo === 'resilie' ? 'selected' : ''}>Résilié</option>
+			   </select>
+			 </td>
+			 <td><input type="date" value="${u.date_echeance || ''}" onchange="majAboAdmin('${u.id}', {date_echeance: this.value || null})" style="padding:5px;font-size:.85rem"></td>
+			 <td>${u.invite_email ? esc(u.invite_email) : '—'}</td>
+		   </tr>`).join('')}
+	   </table>`;
   }
 }
 
@@ -7373,99 +7289,6 @@ async function sauverConfigAdmin(){
   setTimeout(() => g('adm-cfg-ok').textContent = '', 3000);
 }
 
-function majTypeFicheAdmin(){
-  const t = g('adm-f-type').value;
-  g('adm-f-html-box').style.display = t === 'html' ? 'block' : 'none';
-  g('adm-f-pdf-box').style.display = t === 'pdf' ? 'block' : 'none';
-}
-function cmdEditeur(cmd, val = null){
-  g('adm-f-editor').focus();
-  document.execCommand(cmd, false, val);
-}
-function insererEncadreEditeur(){
-  g('adm-f-editor').focus();
-  document.execCommand('insertHTML', false, '<div class="exemple"><strong>À retenir / Exemple :</strong> écrivez votre texte ici…</div><p><br></p>');
-}
-
-function viderFormFicheAdmin(){
-  ['adm-f-id','adm-f-titre','adm-f-cat','adm-f-desc','adm-f-pdf-url'].forEach(k => g(k).value = '');
-  g('adm-f-pdf').value = '';
-  g('adm-f-pdf-actuel').innerHTML = '';
-  g('adm-f-editor').innerHTML = '';
-  g('adm-f-ordre').value = fichesDb.length + 1;
-  g('adm-f-type').value = 'html';
-  g('adm-f-gratuit').checked = false;
-  majTypeFicheAdmin();
-}
-function afficherFichesAdmin(){
-  if (!g('adm-fiches-liste')) return;
-  g('adm-fiches-liste').innerHTML = fichesDb.length ? `
-    <table class="admin-table">
-      <tr><th>Titre</th><th>Type</th><th>Actions</th></tr>
-      ${fichesDb.map(f => `
-        <tr>
-          <td><strong>${esc(f.titre)}</strong></td>
-          <td>${f.type.toUpperCase()}</td>
-          <td style="display:flex;gap:8px">
-            <button type="button" class="btn btn-sm btn-outline" onclick="editerFicheAdmin('${esc(f.id)}')">✏️</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="supprimerFicheAdmin('${esc(f.id)}')">🗑️</button>
-          </td>
-        </tr>`).join('')}
-    </table>` : '<p style="color:var(--muted);font-size:.9rem">Aucune fiche pour le moment.</p>';
-}
-function editerFicheAdmin(id){
-  const f = fichesDb.find(x => x.id === id);
-  if (!f) return;
-  g('adm-f-id').value = f.id;
-  g('adm-f-titre').value = f.titre;
-  g('adm-f-cat').value = f.categorie || '';
-  g('adm-f-desc').value = f.description || '';
-  g('adm-f-ordre').value = f.ordre || 1;
-  g('adm-f-type').value = f.type || 'html';
-  g('adm-f-editor').innerHTML = f.contenu_html || '';
-  g('adm-f-pdf-url').value = f.pdf_url || '';
-  g('adm-f-pdf').value = '';
-  g('adm-f-pdf-actuel').innerHTML = f.pdf_url ? `Fichier actuel : <a href="${esc(f.pdf_url)}" target="_blank">📄 Voir le PDF</a>` : '';
-  majTypeFicheAdmin();
-  g('adm-f-titre').scrollIntoView({behavior:'smooth', block:'center'});
-  g('adm-f-gratuit').checked = !!f.gratuit;
-}
-async function sauverFicheAdmin(){
-  const id = g('adm-f-id').value || ('f_' + Date.now());
-  const titre = g('adm-f-titre').value.trim();
-  if (!titre) return alert('Le titre est obligatoire.');
-  const type = g('adm-f-type').value;
-  let pdf_url = g('adm-f-pdf-url').value;
-
-  if (type === 'pdf' && g('adm-f-pdf').files[0]) {
-    const file = g('adm-f-pdf').files[0];
-    const nom = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const { error: upErr } = await sb.storage.from('fiches').upload(nom, file);
-    if (upErr) return alert('Erreur envoi PDF : ' + upErr.message);
-    pdf_url = sb.storage.from('fiches').getPublicUrl(nom).data.publicUrl;
-  }
-
-  const { error } = await sb.from('fiches').upsert({
-    id, titre,
-    categorie: g('adm-f-cat').value.trim(),
-    description: g('adm-f-desc').value.trim(),
-    ordre: parseInt(g('adm-f-ordre').value) || 0,
-	gratuit: g('adm-f-gratuit').checked,
-    type,
-    contenu_html: type === 'html' ? g('adm-f-editor').innerHTML : null,
-    pdf_url: type === 'pdf' ? pdf_url : null
-  });
-  if (error) return alert('Erreur : ' + error.message);
-  viderFormFicheAdmin();
-  await chargerFichesSupabase();
-  alert('Fiche enregistrée !');
-}
-async function supprimerFicheAdmin(id){
-  if (!confirm('Supprimer cette fiche ?')) return;
-  await sb.from('fiches').delete().eq('id', id);
-  await chargerFichesSupabase();
-}
-
 async function majAboAdmin(id, champs){
   const { error } = await sb.from('profiles').update(champs).eq('id', id);
   if (error) return alert('Erreur : ' + error.message);
@@ -7492,6 +7315,7 @@ function basculerApercuGratuit(){
 
 async function chargerProfilAssmat(){
   g('prof-email').textContent = utilisateurActuel.email;
+  if (g('prof-type-compte')) g('prof-type-compte').textContent = (typeCompteActuel === 'parent') ? 'Parent employeur' : 'Assistant(e) maternel(le) agréé(e)';
   const labels = { admin: 'Administratrice', abonnee: 'Abonnée', abonnee_partage: 'Abonnée (accès partagé)', gratuit: 'Compte gratuit (Découverte)' };
   g('prof-statut').textContent = labels[roleActuel] || 'Compte gratuit';
   g('prof-upgrade').style.display = (roleActuel === 'gratuit') ? 'block' : 'none';
@@ -7569,7 +7393,6 @@ async function changerMdpProfil(){
 
 if (sb) {
   chargerConfigSupabase();
-  chargerFichesSupabase();
   chargerFaqSupabase();
   chargerRevalorisationsSupabase();
   chargerSession();
