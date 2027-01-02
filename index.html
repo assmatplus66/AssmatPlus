@@ -2403,9 +2403,11 @@ async function partagerContrat(id){
   const c = lireContrats().find(x => x.id === id);
   if (!c || c._estPartage || !utilisateurActuel || !sb) return;
 
+  const emailContrat = c.emailEmployeur || (c.bilanOuverture && c.bilanOuverture.emailEmployeur) || '';
+  const infoActuel = c._shared_email ? `\n(Actuellement partagé avec : ${c._shared_email})` : '';
   const saisie = prompt(
-    `Partager le dossier de ${c.prenom} :\nEntrez l'adresse e-mail du parent employeur ou de l'assistante maternelle à inviter.\n(Laissez vide et validez pour retirer l'accès partagé.)`,
-    c._shared_email || c.emailEmployeur || (c.bilanOuverture && c.bilanOuverture.emailEmployeur) || ''
+    `Partager le dossier de ${c.prenom} :${infoActuel}\nEntrez l'adresse e-mail du parent employeur ou de l'assistante maternelle à inviter.\n(Laissez vide et validez pour retirer l'accès partagé.)`,
+    emailContrat || c._shared_email || ''
   );
   if (saisie === null) return;
 
