@@ -2446,7 +2446,7 @@ async function enregistrerContrat(){
     if (existant.bilanOuverture) c.bilanOuverture = existant.bilanOuverture;
     if (existant.avenants) c.avenants = existant.avenants;
 	if (existant.relecture) {
-      c.relecture = { ...existant.relecture, statut: 'brouillon', horodatage: null };
+      c.relecture = { ...existant.relecture, statut: c._shared_email ? 'en_relecture' : 'brouillon', horodatage: null, reluParent: false, horodatageParent: null };
     }
   }
   
@@ -2683,7 +2683,9 @@ function afficherContrats(){
       const stRel = c.relecture?.statut || (c._shared_email ? 'en_relecture' : 'brouillon');
       if (nbRem > 0 && !c._estPartage) {
         badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge" style="background:#fff5f2;color:#d63031;border:1px solid #fab1a0">⚠️ À revoir : ${nbRem} remarque${nbRem > 1 ? 's' : ''} du parent</span></div>`;
-      } else if (stRel === 'relu') {
+      } else if (c.relecture?.reluParent && stRel !== 'relu') {
+        badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge attente" style="background:#e8f8f5;color:#00896b;border-color:#55efc4">👍 Relu par le parent — à finaliser</span></div>`;
+	  } else if (stRel === 'relu') {
         badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge relu">✅ Relu — prêt pour signature</span></div>`;
       } else if (stRel === 'en_relecture') {
         badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge attente">👀 En relecture avant signature</span></div>`;
@@ -3062,11 +3064,29 @@ async function voirContrat(id){
       ` : ''}
     </div>` : '';
 
-  const actionsWorkflow = `
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-      ${!estInvite && !estEnRelecture && !estRelu ? `<button type="button" class="btn btn-sm btn-outline" onclick="changerStatutContrat('${c.id}', 'en_relecture')">👀 Passer « En relecture avant signature »</button>` : ''}
-      ${!estRelu ? `<button type="button" class="btn btn-sm" onclick="changerStatutContrat('${c.id}', 'relu')">✅ Marquer comme relu — prêt pour la rencontre</button>` : ''}
-      ${!estInvite && estRelu ? `<button type="button" class="btn btn-sm btn-outline" onclick="changerStatutContrat('${c.id}', 'en_relecture')">✏️ Repasser en relecture</button>` : ''}
+  const aDesRemarques = remarques.length > 0;
+  const estPartage = !!c._shared_email || estInvite;
+  const parentARelu = !!rel.reluParent;
+  const peutFinaliserAssmat = !aDesRemarques && (!estPartage || parentARelu);
+
+  const infoParentRel = estPartage && !estRelu
+    ? (parentARelu
+        ? `<div style="font-size:.85rem;color:var(--ok);font-weight:600;margin-top:8px">👍 Le parent employeur a validé sa relecture${rel.horodatageParent ? ' le ' + new Date(rel.horodatageParent).toLocaleString('fr-FR') : ''}.</div>`
+        : `<div style="font-size:.85rem;color:var(--muted);margin-top:8px">⏳ En attente de la validation de relecture par le parent employeur.</div>`)
+    : '';
+
+  const actionsWorkflow = estInvite ? `
+    ${infoParentRel}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+      ${!estRelu && !parentARelu ? `<button type="button" class="btn btn-sm" onclick="validerRelectureParent('${c.id}')">✅ Valider ma relecture (prêt pour la rencontre)</button>` : ''}
+    </div>` : `
+    ${infoParentRel}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+      ${!estEnRelecture && !estRelu ? `<button type="button" class="btn btn-sm btn-outline" onclick="changerStatutContrat('${c.id}', 'en_relecture')">👀 Passer « En relecture avant signature »</button>` : ''}
+      ${!estRelu ? `<button type="button" class="btn btn-sm" ${!peutFinaliserAssmat ? 'disabled' : ''} onclick="changerStatutContrat('${c.id}', 'relu')">✅ Marquer comme relu — prêt pour la rencontre</button>` : ''}
+      ${!estRelu && aDesRemarques ? `<span style="font-size:.84rem;color:var(--warn);font-weight:600">⚠️ Traitez d'abord les remarques (✔️) pour pouvoir finaliser.</span>` : ''}
+      ${!estRelu && !aDesRemarques && estPartage && !parentARelu ? `<span style="font-size:.84rem;color:var(--muted);font-weight:600">⏳ Le parent doit d'abord valider sa relecture de son côté.</span>` : ''}
+      ${estRelu ? `<button type="button" class="btn btn-sm btn-outline" onclick="changerStatutContrat('${c.id}', 'en_relecture')">✏️ Repasser en relecture</button>` : ''}
     </div>`;
 
   const blocExportContrat = estRelu ? `
@@ -3138,6 +3158,16 @@ async function majRelectureContrat(id, relectureObj){
   voirContrat(id);
 }
 
+async function validerRelectureParent(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const rel = c.relecture || { remarques: [] };
+  rel.statut = 'en_relecture';
+  rel.reluParent = true;
+  rel.horodatageParent = new Date().toISOString();
+  await majRelectureContrat(id, rel);
+}
+
 async function changerStatutContrat(id, nouveauStatut){
   const c = lireContrats().find(x => x.id === id);
   if (!c) return;
@@ -3147,6 +3177,8 @@ async function changerStatutContrat(id, nouveauStatut){
     rel.horodatage = new Date().toISOString();
   } else {
     rel.horodatage = null;
+    rel.reluParent = false;
+    rel.horodatageParent = null;
   }
   await majRelectureContrat(id, rel);
 }
@@ -3167,6 +3199,8 @@ async function ajouterRemarqueContrat(id){
     date: new Date().toLocaleDateString('fr-FR')
   });
   rel.statut = 'en_relecture';
+  rel.reluParent = false;
+  rel.horodatageParent = null;
   await majRelectureContrat(id, rel);
 }
 
