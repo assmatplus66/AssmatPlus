@@ -454,6 +454,14 @@
   .a7-bloc.regul{border:2px solid #6c5ce7}
   .a7-bloc.regul .a7-bloc-titre{background:#6c5ce7}
 
+    /* Encadré Accueil : Accompagnement humain & formation */
+  .hero-note{max-width:720px;margin:0 auto 26px;background:rgba(255,255,255,.88);border:1px solid #e0dcff;border-left:4px solid var(--primary);border-radius:10px;padding:12px 18px;font-size:.94rem;color:var(--text);text-align:left;box-shadow:0 4px 16px rgba(108,92,231,.06)}
+
+  /* Bandeau discret d'invitation à laisser un avis (en bas d'écran) */
+  .avis-banner{display:none;position:fixed;bottom:20px;right:20px;z-index:180;max-width:410px;width:calc(100% - 40px);background:#fff;border:2px solid var(--primary);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(45,52,54,.2)}
+  .avis-banner.show{display:block}
+  .avis-banner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
   </style>
 
 </head>
@@ -510,17 +518,14 @@
   </div>
 </div>
 
-<!-- Fenêtre discrète d'invitation à laisser un avis avant départ -->
-<div class="modal-bg" id="modal-exit-avis">
-  <div class="modal-box" style="max-width:500px;text-align:center">
-    <button class="modal-close" onclick="fermerExitAvis()">✖</button>
-    <div style="font-size:2.2rem;margin-bottom:8px">💬</div>
-    <h3 style="color:var(--primary);margin-bottom:12px">Assmat + vous a aidé à y voir plus clair ?</h3>
-    <p style="color:var(--muted);font-size:.95rem;margin-bottom:20px">Avant de quitter le site, n'hésitez pas à nous laisser un avis et à faire parler d'<strong>Assmat +</strong> autour de vous — à d'autres assistants maternels ou à des parents employeurs. Vos retours aident la plateforme à évoluer au plus près de vos besoins !</p>
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-      <button type="button" class="btn" onclick="fermerExitAvis();allerA('avis')">✍️ Laisser un avis</button>
-      <button type="button" class="btn btn-outline" onclick="fermerExitAvis()">Fermer</button>
-    </div>
+<!-- Bandeau discret d'invitation à laisser un avis après une action réussie -->
+<div class="avis-banner no-print" id="avis-banner">
+  <div style="font-weight:700;color:var(--primary);margin-bottom:4px">💬 Assmat + vous a été utile ?</div>
+  <p style="font-size:.88rem;color:var(--muted);margin:0">Si cet outil vous a aidé(e), n'hésitez pas à laisser un court avis pour aider d'autres assistantes maternelles et parents.</p>
+  <div class="avis-banner-actions">
+    <button type="button" class="btn btn-sm" onclick="fermerBannerAvis(false);allerA('avis')">✍️ Laisser un avis</button>
+    <button type="button" class="btn btn-sm btn-outline" onclick="fermerBannerAvis(false)">Plus tard</button>
+    <button type="button" class="btn btn-sm btn-outline" style="border-color:#dfe6e9;color:var(--muted)" onclick="fermerBannerAvis(true)">✖ Fermer</button>
   </div>
 </div>
 
@@ -556,6 +561,9 @@
   <div class="container">
     <h1>Vos calculs d'assistante maternelle,<br><em>enfin simples et justes</em></h1>
     <p>Mensualisation, congés payés, régularisation, absences, heures complémentaires… Des simulateurs clairs, conformes à la convention collective, pour les débutantes comme pour les expérimentées.</p>
+	<div class="hero-note">
+      🤝 <strong>Un bon outil ne remplacera jamais l'accompagnement humain ni la formation :</strong> les simulateurs et modèles vous facilitent le quotidien, mais échanger, se former et être accompagnée reste essentiel pour exercer sereinement et comprendre chaque situation.
+    </div>
     <div class="cta">
       <a href="#simulateurs" class="btn">Essayer gratuitement</a>
       <a href="#tarifs" class="btn btn-outline">Voir les offres</a>
@@ -2431,6 +2439,7 @@ async function enregistrerContrat(){
   fermerFormContrat();
   if (contratActif === c.id) utiliserContrat(c.id, false);
   afficherContrats();
+  proposerAvisApresAction();
 }
 
 async function supprimerContrat(id){
@@ -3329,6 +3338,7 @@ async function sauverMoisA7(){
   if (g('a7-save-ok')) {
     g('a7-save-ok').textContent = '✔️ Relevé et compteurs enregistrés pour ce mois !';
     setTimeout(() => { if (g('a7-save-ok')) g('a7-save-ok').textContent = ''; }, 3500);
+	proposerAvisApresAction();
   }
 }
 
@@ -7576,23 +7586,22 @@ function envoyerContact(){
   window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[Assmat +] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
 }
 
-/* ========== INVITATION AVIS AVANT DE QUITTER LE SITE ========== */
-let interactionFaite = false;
-document.addEventListener('click', e => {
-  if (e.target.closest('button, .tab, .btn')) interactionFaite = true;
-});
-
-function ouvrirExitAvis(){
-  if (localStorage.getItem('assmatAvisLaisse') || sessionStorage.getItem('exitAvisVu') || location.hash === '#avis' || roleActuel === 'admin') return;
+/* ========== BANDEAU DISCRET AVIS APRÈS ACTION RÉUSSIE ========== */
+function proposerAvisApresAction(){
+  if (localStorage.getItem('assmatAvisLaisse') || localStorage.getItem('assmatAvisMasque') || sessionStorage.getItem('exitAvisVu') || location.hash === '#avis' || roleActuel === 'admin') return;
   sessionStorage.setItem('exitAvisVu', '1');
-  g('modal-exit-avis').classList.add('show');
+  if (g('avis-banner')) g('avis-banner').classList.add('show');
 }
-function fermerExitAvis(){ g('modal-exit-avis').classList.remove('show'); }
 
-document.addEventListener('mouseleave', e => {
-  if (e.clientY <= 5 && interactionFaite) ouvrirExitAvis();
+function fermerBannerAvis(definitif = false){
+  if (g('avis-banner')) g('avis-banner').classList.remove('show');
+  if (definitif) localStorage.setItem('assmatAvisMasque', '1');
+}
+
+// Déclenchement après une impression / export PDF réussi
+window.addEventListener('afterprint', () => {
+  setTimeout(proposerAvisApresAction, 600);
 });
-setTimeout(() => { if (interactionFaite && window.innerWidth <= 768) ouvrirExitAvis(); }, 90000);
 
 </script>
 </body>
