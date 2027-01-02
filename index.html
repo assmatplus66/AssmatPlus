@@ -2940,6 +2940,34 @@ async function voirContrat(id){
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
 
+function getJoursFeriesFrance(annee){
+  const a = annee % 19, b = Math.floor(annee / 100), c = annee % 100;
+  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const moisP = Math.floor((h + l - 7 * m + 114) / 31);
+  const jourP = ((h + l - 7 * m + 114) % 31) + 1;
+  const paques = new Date(annee, moisP - 1, jourP);
+
+  const fmt = dt => dt.toLocaleDateString('fr-FR');
+  const addJ = (dt, j) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + j);
+
+  return {
+    [fmt(new Date(annee, 0, 1))]:   'Jour de l\'an',
+    [fmt(addJ(paques, 1))]:         'Lundi de Pâques',
+    [fmt(new Date(annee, 4, 1))]:   '1er mai',
+    [fmt(new Date(annee, 4, 8))]:   '8 mai 1945',
+    [fmt(addJ(paques, 39))]:        'Ascension',
+    [fmt(addJ(paques, 50))]:        'Lundi de Pentecôte',
+    [fmt(new Date(annee, 6, 14))]:  '14 juillet',
+    [fmt(new Date(annee, 7, 15))]:  'Assomption',
+    [fmt(new Date(annee, 10, 1))]:  'Toussaint',
+    [fmt(new Date(annee, 10, 11))]: '11 novembre',
+    [fmt(new Date(annee, 11, 25))]: 'Noël'
+  };
+}
+
 function genererLignesMoisA7(c, moisStr){
   const [annee, mois] = moisStr.split('-').map(Number);
   const nbJours = new Date(annee, mois, 0).getDate();
@@ -2949,6 +2977,7 @@ function genererLignesMoisA7(c, moisStr){
   const repDefaut = g('a7-rep-def') ? (parseFloat(g('a7-rep-def').value) || 0) : ((c.repasOption || '1') !== '2' && c.repas ? parseFloat(c.repas) : 0);
   const nomsJours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
   const aPlan = Array.isArray(c.planningJours) && c.planningJours.length === 7;
+  const feries = getJoursFeriesFrance(annee);
 
   const lignes = [];
   for (let d = 1; d <= nbJours; d++){
@@ -2956,21 +2985,25 @@ function genererLignesMoisA7(c, moisStr){
     const js = dt.getDay(); // 0=Dim, 1=Lun..6=Sam
     const idxPlan = (js === 0) ? 6 : (js - 1);
     const p = aPlan ? c.planningJours[idxPlan] : null;
+    const dateTxt = dt.toLocaleDateString('fr-FR');
+    const nomFerie = feries[dateTxt] || '';
 
     const estTravail = p ? !!p.oui : (js >= 1 && js <= joursSemContrat);
     const heuresJour = estTravail ? ((p && parseFloat(p.heures)) ? parseFloat(p.heures) : heuresJourDefaut) : 0;
-    const horTxt = estTravail ? ((p && (p.debut || p.fin)) ? `${p.debut || ''}-${p.fin || ''}` : '8h00-18h00') : '';
+    const horTxt = nomFerie
+      ? nomFerie
+      : (estTravail ? ((p && (p.debut || p.fin)) ? `${p.debut || ''}-${p.fin || ''}` : '8h00-18h00') : '');
 
     lignes.push({
       jourNom: nomsJours[js],
       js: js,
-      dateTxt: dt.toLocaleDateString('fr-FR'),
+      dateTxt: dateTxt,
       estWeekend: (js === 0 || js === 6),
       estSamedi: (js === 6),
-      statut: estTravail ? '1' : 'repos',
+      statut: (nomFerie && estTravail) ? 'ferie' : (estTravail ? '1' : 'repos'),
       heures: heuresJour,
-      entretien: estTravail ? entDefaut : 0,
-      repas: estTravail ? repDefaut : 0,
+      entretien: (estTravail && !nomFerie) ? entDefaut : 0,
+      repas: (estTravail && !nomFerie) ? repDefaut : 0,
       horaire: horTxt,
       delta: 0
     });
@@ -3412,6 +3445,40 @@ function recalculerHeuresA7(majCP = false){
 
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
 
+  // Maintien ou retrait automatique des heures d'un jour férié ordinaire selon la clause Art. 8
+  let alerteFerieCond = false;
+  const arrTrs = Array.from(trs);
+  if (!c.clFerieSansCond) {
+    arrTrs.forEach((tr, idx) => {
+      const st = tr.querySelector('[data-f="statut"]').value;
+      const prevF = parseFloat(tr.dataset.prev) || 0;
+      const dateStr = tr.children[1].textContent.trim();
+      if (st === 'ferie' && prevF > 0 && !dateStr.startsWith('01/05/')) {
+        let absAvant = false, absApres = false;
+        for (let k = idx - 1; k >= 0; k--) {
+          if ((parseFloat(arrTrs[k].dataset.prev) || 0) > 0) {
+            if (arrTrs[k].querySelector('[data-f="statut"]').value === 'abs_assmat') absAvant = true;
+            break;
+          }
+        }
+        for (let k = idx + 1; k < arrTrs.length; k++) {
+          if ((parseFloat(arrTrs[k].dataset.prev) || 0) > 0) {
+            if (arrTrs[k].querySelector('[data-f="statut"]').value === 'abs_assmat') absApres = true;
+            break;
+          }
+        }
+        if (absAvant || absApres) {
+          tr.querySelector('[data-f="h"]').value = 0;
+          tr.dataset.ferieAutoZero = '1';
+          alerteFerieCond = true;
+        } else if (tr.dataset.ferieAutoZero === '1') {
+          tr.querySelector('[data-f="h"]').value = prevF;
+          delete tr.dataset.ferieAutoZero;
+        }
+      }
+    });
+  }
+
   trs.forEach((tr, idx) => {
     const st = tr.querySelector('[data-f="statut"]').value;
     const h = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
@@ -3420,35 +3487,36 @@ function recalculerHeuresA7(majCP = false){
 
     // Calcul des heures potentielles et des heures d'absence déductibles (en heures, art. 111 CCN)
     hPotentiellesMois += prev;
-	
-	// Jours ouvrables travaillés : du lundi au samedi, hors journées déduites
+
+    // Jours ouvrables travaillés : du lundi au samedi, hors journées déduites
     const estDimancheJour = (tr.children[0].textContent === 'Dim');
     const estJourDeduit = (st === 'abs_maladie_enfant' || st === 'abs_assmat' || st === 'abs_prev_assmat');
     if (!estDimancheJour && !estJourDeduit) nbOuvrablesMois++;
-	if (st === 'cp' && !estDimancheJour) nbCPMois++;
-	if (!estDimancheJour) {
+    if (st === 'cp' && !estDimancheJour) nbCPMois++;
+    if (!estDimancheJour) {
       ouvrSem++;
       if (st === 'cp') cpSem++;
       if (st === 'ferie') ferieSem++;
     }
-    if (st === 'abs_maladie_enfant' || st === 'abs_assmat') {
+
+    if (st === 'abs_maladie_enfant' || st === 'abs_assmat' || (st === 'ferie' && h < prev)) {
       if (st === 'abs_maladie_enfant') nbMaladieMois++;
-	  hAbsenceDeductibles += Math.max(0, prev - h);
+      hAbsenceDeductibles += Math.max(0, prev - h);
     } else if (st === '1') {
       if (delta < 0) hAbsenceDeductibles += Math.abs(delta);
       else if (h < prev) hAbsenceDeductibles += (prev - h);
     }
 
-	const jourNumMois = idx + 1;
+    const jourNumMois = idx + 1;
     const dansSousPeriode = (jourNumMois >= jourEntree);
     if (dansSousPeriode) hPotSousPeriode += prev;
 
-	const hReellesJour = (st === '1')
+    const hReellesJour = (st === '1')
       ? (delta < 0 && h < prev ? h : Math.max(0, h + delta))
       : h;
     hSem += hReellesJour;
-	
-	// Heures contractuelles travaillées/assimilées (strictement plafonnées au planning, hors HC/HM)
+
+    // Heures contractuelles travaillées/assimilées (strictement plafonnées au planning, hors HC/HM)
     if (dansSousPeriode && st !== 'abs_prev_assmat' && st !== 'repos' && st !== 'abs_maladie_enfant' && st !== 'abs_assmat') {
       hContractuellesMois += Math.min(prev, hReellesJour);
     }
@@ -3470,7 +3538,7 @@ function recalculerHeuresA7(majCP = false){
       if (cpSem > 0 && ferieSem > 0) nbFeriePendantCP += ferieSem;
       if (ouvrSem === 6 && cpSem > 0 && cpSem < 6 && ferieSem === 0) cpPartielSansFerie = true;
       cpSem = 0; ferieSem = 0; ouvrSem = 0;
-	  hSem = 0; hPrevuesSem = 0; nbJoursSem = 0;
+      hSem = 0; hPrevuesSem = 0; nbJoursSem = 0;
     }
   });
 
@@ -3480,7 +3548,8 @@ function recalculerHeuresA7(majCP = false){
     : 0;
 
   g('a7-deduc').value = retenue.toFixed(2);
-    // Suivi régularisation prévisionnelle (année incomplète uniquement)
+
+  // Suivi régularisation prévisionnelle (année incomplète uniquement)
   if (c.type === 'incomplete') {
     const rCtr = calculsContrat(c);
     const hMensuContrat = rCtr.heuresMensu || 0;
@@ -3496,6 +3565,7 @@ function recalculerHeuresA7(majCP = false){
     if (g('a7-reg-ecart')) g('a7-reg-ecart').value = ecartMois.toFixed(2);
     if (g('a7-regul'))     g('a7-regul').value     = soldeCumule.toFixed(2);
   }
+
   if (majCP && g('a7-cp-pris')) g('a7-cp-pris').value = nbCPMois;
   if (g('a7-ouvrables')) g('a7-ouvrables').value = nbOuvrablesMois;
   g('a7-hc-nb').value = totHC;
@@ -3505,42 +3575,15 @@ function recalculerHeuresA7(majCP = false){
 
   const malAnt = parseFloat(g('a7-mal-ant')?.value) || 0;
   const totMaladieAn = malAnt + nbMaladieMois;
-  
-  // Contrôle condition d'activité autour d'un jour férié ordinaire (art. 47.2 CCN)
-  let alerteFerieCond = false;
-  if (!c.clFerieSansCond) {
-    const arrTrs = Array.from(trs);
-    arrTrs.forEach((tr, idx) => {
-      const st = tr.querySelector('[data-f="statut"]').value;
-      const h  = parseFloat(tr.querySelector('[data-f="h"]').value) || 0;
-      const dateStr = tr.children[1].textContent.trim();
-      if (st === 'ferie' && h > 0 && !dateStr.startsWith('01/05/')) {
-        let absAvant = false, absApres = false;
-        for (let k = idx - 1; k >= 0; k--) {
-          if ((parseFloat(arrTrs[k].dataset.prev) || 0) > 0) {
-            if (arrTrs[k].querySelector('[data-f="statut"]').value === 'abs_assmat') absAvant = true;
-            break;
-          }
-        }
-        for (let k = idx + 1; k < arrTrs.length; k++) {
-          if ((parseFloat(arrTrs[k].dataset.prev) || 0) > 0) {
-            if (arrTrs[k].querySelector('[data-f="statut"]').value === 'abs_assmat') absApres = true;
-            break;
-          }
-        }
-        if (absAvant || absApres) alerteFerieCond = true;
-      }
-    });
-  }
-  
+
   const alerteZone = g('a7-alerte-maladie');
   if (alerteZone) {
     let htmlAlertes = '';
-	if (alerteFerieCond) {
+    if (alerteFerieCond) {
       htmlAlertes += `
         <div class="avert" style="background:#fff8e1;border-left:4px solid #f39c12;padding:12px 16px;border-radius:8px;font-size:.9rem;margin-bottom:8px">
-          <strong>⚠️ Condition d'activité autour d'un jour férié (art. 47.2 CCN) :</strong> une absence de l'assistant(e) maternel(le) a été saisie juste avant ou juste après un jour férié ordinaire, et la <em>clause facultative de maintien sans condition</em> (Art. 8) n'est pas cochée sur ce contrat.<br>
-          Si cette absence n'était pas autorisée par l'employeur (ou ne correspond pas à des CP), le jour férié ordinaire n'est pas maintenu : passez ses heures à <strong>0</strong> (ou en <em>Abs. assmat</em>).
+          <strong>ℹ️ Jour férié ordinaire non maintenu (art. 47.2 CCN) :</strong> une absence de l'assistant(e) maternel(le) a été saisie juste avant ou juste après un jour férié ordinaire, et la <em>clause facultative de maintien sans condition</em> (Art. 8) n'est pas cochée. Les heures du jour férié ont été passées à <strong>0</strong> et déduites automatiquement.<br>
+          <small>(Si l'absence était autorisée par l'employeur, vous pouvez rétablir manuellement les heures du jour férié.)</small>
         </div>`;
     }
     if (totMaladieAn > 5) {
@@ -3564,7 +3607,7 @@ function recalculerHeuresA7(majCP = false){
     }
     alerteZone.innerHTML = htmlAlertes;
   }
-  
+
   majAnnexe7();
 }
 
