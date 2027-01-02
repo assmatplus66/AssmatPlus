@@ -463,10 +463,18 @@
     /* Encadré Accueil : Accompagnement humain & formation */
   .hero-note{max-width:720px;margin:0 auto 26px;background:rgba(255,255,255,.88);border:1px solid #e0dcff;border-left:4px solid var(--primary);border-radius:10px;padding:12px 18px;font-size:.94rem;color:var(--text);text-align:left;box-shadow:0 4px 16px rgba(108,92,231,.06)}
 
-  /* Bandeau discret d'invitation à laisser un avis (en bas d'écran) */
+	/* Bandeau discret d'invitation à laisser un avis (en bas d'écran) */
   .avis-banner{display:none;position:fixed;bottom:20px;right:20px;z-index:180;max-width:410px;width:calc(100% - 40px);background:#fff;border:2px solid var(--primary);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(45,52,54,.2)}
   .avis-banner.show{display:block}
   .avis-banner-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+    /* Workflow de relecture du contrat (3 temps) */
+  .relect-box{background:#f8f7ff;border:2px solid #d5d0ff;border-radius:12px;padding:18px 22px;margin-bottom:16px}
+  .relect-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:700}
+  .relect-badge.brouillon{background:#fff8e1;color:#b7791f;border:1px solid #fdcb6e}
+  .relect-badge.attente{background:#eef7ff;color:#0969da;border:1px solid #b8dcff}
+  .relect-badge.relu{background:#e8f8f5;color:#00896b;border:1px solid #55efc4}
+  .relect-rem-item{background:#fff;border-left:4px solid var(--primary);padding:8px 12px;border-radius:6px;margin-bottom:8px;font-size:.9rem;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 
   </style>
 
@@ -617,7 +625,7 @@
       <div class="duo-card">
         <h3>👩‍👧‍👦 Pour les assistantes maternelles</h3>
         <ul>
-          <li>Gagner du temps sur les calculs de fin de mois et de fin de contrat.</li>
+          <li>Gagner en fiabilité et en clarté sur les calculs de fin de mois et de fin de contrat.</li>
           <li>Éviter les erreurs grâce aux formules de la convention collective IDCC 3239.</li>
           <li>Présenter des fiches PDF claires et détaillées aux parents employeurs.</li>
         </ul>
@@ -689,7 +697,11 @@
         <label for="avis-msg">Votre commentaire *</label>
         <textarea id="avis-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:85px" placeholder="Ce que vous appréciez ou ce que vous aimeriez voir évoluer…"></textarea>
       </div>
-      <button type="button" class="btn" style="margin-top:16px" onclick="envoyerAvis()">Publier mon avis</button>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px;cursor:pointer;font-size:.88rem">
+        <input type="checkbox" id="avis-consent" style="width:auto;margin-top:3px">
+        <span>J'accepte que mon témoignage (prénom, statut et commentaire) soit publié publiquement sur Assmat +.</span>
+      </label>
+	  <button type="button" class="btn" style="margin-top:16px" onclick="envoyerAvis()">Publier mon avis</button>
     </div>
 
     <div class="avis-grid" id="avis-liste"></div>
@@ -1098,7 +1110,7 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
           <h4 style="margin:0">Article 1 — Enfant, employeur(s) et assistant(e) maternel(le)</h4>
-          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art1')">ℹ️ Explications (Art. 1)</button>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art1')">ℹ️ Repères de lecture (Art. 1)</button>
         </div>
         <div class="grid">
           <div><label for="k-prenom">Prénom de l'enfant *</label><input type="text" id="k-prenom" placeholder="ex : Léa"></div>
@@ -1143,7 +1155,7 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Bases du contrat (embauche, semaines et volume horaire)</h4>
-          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art2_4')">ℹ️ Explications (Art. 2 à 4)</button>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art2_4')">ℹ️ Repères de lecture (Art. 2 à 4)</button>
         </div>
         <div class="grid">
           <div><label for="k-debut">Date d'effet du contrat (embauche)</label><input type="date" id="k-debut"></div>
@@ -1181,7 +1193,7 @@
         <div class="only-full">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
             <h4 style="margin:0">Articles 5 &amp; 6 — Adaptation et période d'essai</h4>
-            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art5_6')">ℹ️ Explications (Art. 5 &amp; 6)</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art5_6')">ℹ️ Repères de lecture (Art. 5 &amp; 6)</button>
           </div>
           <div class="grid">
             <div>
@@ -1224,7 +1236,7 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Planning hebdomadaire d'accueil</h4>
-          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art7')">ℹ️ Explications (Art. 7)</button>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art7')">ℹ️ Repères de lecture (Art. 7)</button>
         </div>
         <div class="grid only-full">
           <div><label for="k-delaiPrevenance">Délai de prévenance (modif. planning)</label><input type="text" id="k-delaiPrevenance" placeholder="ex : 15 jours"></div>
@@ -1269,7 +1281,7 @@
         <div class="only-full">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
             <h4 style="margin:0">Article 8 — Jours fériés</h4>
-            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt8()">ℹ️ Explications &amp; cadre juridique (Art. 8)</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt8()">ℹ️ Repères de lecture &amp; cadre juridique (Art. 8)</button>
           </div>
           <div class="grid">
             <div>
@@ -1302,7 +1314,7 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Rémunération (Taux horaire et majoration)</h4>
-          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art9_10')">ℹ️ Explications (Art. 9 &amp; 10)</button>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art9_10')">ℹ️ Repères de lecture (Art. 9 &amp; 10)</button>
         </div>
         <div class="grid">
           <div>
@@ -1344,7 +1356,7 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Indemnités d'entretien et de repas</h4>
-          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art11_14')">ℹ️ Explications (Art. 11 à 14)</button>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art11_14')">ℹ️ Repères de lecture (Art. 11 à 14)</button>
         </div>
         <div class="grid">
           <div><label for="k-entretien">Indemnité d'entretien / jour (€)</label><input type="number" id="k-entretien" step="0.01" placeholder="ex : 3.80"></div>
@@ -1378,7 +1390,7 @@
         <div class="only-full">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
             <h4 style="margin:0">Articles 15 &amp; 16 — Absences maladie de l'enfant et du salarié</h4>
-            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art15_16')">ℹ️ Explications (Art. 15 &amp; 16)</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="ouvrirExplicationsArt('art15_16')">ℹ️ Repères de lecture (Art. 15 &amp; 16)</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
@@ -1418,7 +1430,7 @@
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:24px 0 12px">
           <h4 style="margin:0">Congés payés (année incomplète)</h4>
-          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art17_18')">ℹ️ Explications (Art. 17 &amp; 18)</button>
+          <button type="button" class="btn btn-sm btn-outline only-full" onclick="ouvrirExplicationsArt('art17_18')">ℹ️ Repères de lecture (Art. 17 &amp; 18)</button>
         </div>
         <div class="grid" style="margin-bottom:12px">
           <div>
@@ -1486,26 +1498,76 @@
 
 <!-- ========== PARENTS EMPLOYEURS ========== -->
 <section id="parents" data-page="parents">
-  <div class="container" style="max-width:900px">
-    <h2>Parents employeurs : prenez votre rôle en main, sans vous noyer dans les calculs</h2>
-    <p class="subtitle">Des repères fiables et des documents structurés pour avancer sereinement avec votre assistante maternelle</p>
+  <div class="container" style="max-width:940px">
+    <div id="parents-bloque-assmat" class="admin-card" style="display:none;text-align:center;border:2px solid #fdcb6e;background:#fffdf2">
+      <div style="font-size:2rem;margin-bottom:8px">🔒</div>
+      <h3 style="color:#a17700;margin-bottom:10px">Espace réservé aux parents employeurs</h3>
+      <p style="max-width:620px;margin:0 auto">« Contenu réservé aux parents employeurs. Pour les professionnelles, ces sujets relèvent des parcours proposés par les organismes de formation agréés. »</p>
+    </div>
 
-    <div class="admin-card">
-      <p style="margin-bottom:16px">Devenir particulier employeur d'une assistante maternelle agréée, c'est un rôle à part entière — avec ses règles propres (Convention collective nationale IDCC 3239, Code du travail, déclarations Pajemploi), souvent peu familières quand on n'est pas juriste ou gestionnaire de paie.</p>
-      <p style="margin-bottom:16px"><strong>Assmat +</strong> vous aide à comprendre les mécanismes clés et à sécuriser vos démarches pas à pas :</p>
-      <ul style="margin-left:20px;display:flex;flex-direction:column;gap:12px">
-        <li><strong>Comprendre les bases simplement :</strong> mensualisation (année complète ou incomplète), heures complémentaires ou majorées, jours fériés, congés payés, indemnités d'entretien et de repas.</li>
-        <li><strong>Anticiper les situations du quotidien :</strong> absences de l'enfant, avenants, régularisation ou rupture de contrat, expliquées avec des exemples concrets et des simulateurs lisibles.</li>
-        <li><strong>Avancer sur un terrain d'entente :</strong> disposer de repères communs et de documents structurés pour échanger sereinement avec l'assistante maternelle.</li>
-      </ul>
+    <div id="parents-contenu">
+      <h2>Parents employeurs : repères de lecture &amp; lexique</h2>
+      <p class="subtitle">Des repères factuels et neutres pour relire sereinement votre projet de contrat avant la rencontre de signature</p>
 
-      <div class="encadre-info" style="margin-top:22px;background:#f8f7ff;border-left:4px solid var(--primary);padding:12px 16px;border-radius:6px;font-size:.9rem;color:var(--muted)">
-        <em><strong>Rappel pédagogique :</strong> Assmat + propose des outils d'aide à la compréhension et à la rédaction à titre strictement informatif et pédagogique ; la plateforme ne remplace pas un conseil juridique personnalisé ni le calcul d'un litige individuel.</em>
+      <!-- 1. Repères de lecture du contrat -->
+      <div class="admin-card">
+        <h3>📖 Repères de lecture du contrat</h3>
+        <p style="color:var(--muted);font-size:.92rem;margin-bottom:14px">Explications courtes alignées sur votre support d'entretien et le brouillon de contrat généré :</p>
+
+        <details>
+          <summary>1. Durée et période d'essai : ce qui figure à l'article</summary>
+          <p>Le contrat est conclu à durée indéterminée (CDI) à compter de la date d'effet prévue. La période d'essai est facultative et non renouvelable : sa durée maximale est de <strong>3 mois</strong> si l'accueil est prévu sur 1 à 3 jours par semaine, ou de <strong>2 mois</strong> à partir de 4 jours par semaine (30 jours calendaires maximum en cas de fratrie). Durant l'adaptation (30 jours calendaires max.), les heures prévues non effectuées sont déduites selon la formule de la convention collective.</p>
+        </details>
+        <details>
+          <summary>2. Horaires et jours d'accueil : comment lire le planning type</summary>
+          <p>Le planning hebdomadaire indique, jour par jour (du lundi au dimanche), les créneaux d'arrivée et de départ convenus ainsi que le total d'heures hebdomadaires de base. Le temps d'accueil inclut les transmissions du matin et du soir. Le repos hebdomadaire (en principe le dimanche) est commun à tous les employeurs de la salariée.</p>
+        </details>
+        <details>
+          <summary>3. Mensualisation : distinguer 52 semaines et 46 semaines ou moins</summary>
+          <p>La mensualisation lisse le salaire de base sur 12 mois : il est identique chaque mois. En <strong>accueil sur 52 semaines</strong> (47 semaines d'accueil + 5 semaines de congés communs), les congés payés sont inclus dans la mensualisation lorsqu'ils sont pris. En <strong>accueil sur 46 semaines ou moins</strong> (année incomplète), les semaines d'absence programmées sont déduites de la mensualisation et l'indemnité de congés payés s'ajoute en plus (calculée au 31 mai).</p>
+        </details>
+        <details>
+          <summary>4. Indemnités d'entretien, repas et km : les lignes à repérer</summary>
+          <p>Ces indemnités sont <strong>distinctes du salaire</strong> et ne sont dues que les jours de présence effective de l'enfant (jamais en cas d'absence ni pendant les congés). L'indemnité d'entretien couvre les frais d'accueil (eau, électricité, matériel) ; les frais de repas ne sont dus que s'ils sont fournis par la salariée (sinon une valeur fiscale s'applique) ; les frais kilométriques ne s'appliquent qu'en cas de déplacements demandés par l'employeur.</p>
+        </details>
+        <details>
+          <summary>5. Congés, absences et rupture : les mentions clés avant signature</summary>
+          <p>Les 5 semaines de congés annuels sont fixées par écrit avant le 1<sup>er</sup> mars. Les absences imprévues non justifiées décidées par le parent restent rémunérées ; les absences justifiées par certificat médical peuvent être déduites dans les limites de la convention (5 jours/an ou 14 jours consécutifs, sauf clause de maintien retenue). En cas de rupture hors essai/faute grave, un préavis s'applique (8 j, 15 j ou 1 mois selon l'ancienneté).</p>
+        </details>
       </div>
 
-      <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap">
-        <a href="#simulateurs" class="btn">🧮 Accéder aux simulateurs</a>
-        <a href="#tarifs" class="btn btn-outline">💎 Voir l'abonnement individuel ou partagé</a>
+      <!-- 2. Lexique des termes importants -->
+      <div class="admin-card">
+        <h3>📚 Lexique des termes importants</h3>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <tr><th style="width:28%">Terme</th><th>Définition courte &amp; neutre (aide à la relecture)</th></tr>
+            <tr><td><strong>Mensualisation</strong></td><td>Lissage du salaire de base sur l'année pour assurer une rémunération fixe chaque mois, calculé à partir du tarif horaire et du volume de semaines programmées.</td></tr>
+            <tr><td><strong>Mensualisation sur 52 semaines</strong></td><td>Accueil prévu sur 52 semaines par période de 12 mois consécutifs (47 semaines d'accueil programmées + 5 semaines de congés payés communes à l'employeur et à la salariée).</td></tr>
+            <tr><td><strong>Mensualisation sur 46 semaines ou moins</strong></td><td>Accueil prévu sur 46 semaines d'accueil ou moins par période de 12 mois consécutifs (lorsque l'employeur prévoit plus de 5 semaines d'absence de l'enfant ou des semaines de congés décalées).</td></tr>
+            <tr><td><strong>Régularisation</strong></td><td>Comparaison en fin de contrat (ou à la date anniversaire en cas de mensualisation sur 46 semaines ou moins) entre les heures réellement effectuées et celles payées via la mensualisation.</td></tr>
+            <tr><td><strong>Indemnité d'entretien</strong></td><td>Somme distincte du salaire, due par jour de présence effective de l'enfant, couvrant les frais courants liés à l'accueil (matériel, eau, électricité, produits).</td></tr>
+            <tr><td><strong>Indemnités de repas &amp; frais km</strong></td><td>Frais facultatifs et séparés du salaire : repas uniquement s'ils sont fournis par la salariée ; frais kilométriques uniquement en cas de déplacements prévus au contrat.</td></tr>
+            <tr><td><strong>Période d'adaptation / d'essai</strong></td><td>Phase initiale permettant d'habituer l'enfant progressivement (adaptation, jusqu'à 30 jours calendaires) et aux deux parties de confirmer l'accord contractuel (essai).</td></tr>
+            <tr><td><strong>Congés payés</strong></td><td>Jours de repos acquis chaque mois travaillé (2,5 jours ouvrables par période de 4 semaines ou mois complet), rémunérés selon la règle applicable à la mensualisation retenue (52 semaines ou 46 semaines ou moins).</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. Checklist avant signature -->
+      <div class="admin-card">
+        <h3>☑️ Checklist rapide avant signature en présentiel</h3>
+        <ul style="margin-left:20px;display:flex;flex-direction:column;gap:8px">
+          <li>Vérifier l'orthographe des identités (employeur, enfant, salariée), le n° d'agrément et l'attestation d'assurance RC Pro.</li>
+          <li>Relire ensemble les horaires d'arrivée/départ, le total hebdomadaire et le nombre de semaines programmées.</li>
+          <li>Vérifier le taux horaire (brut/net), le montant de l'indemnité d'entretien et l'option retenue pour les repas.</li>
+          <li>Confirmer les clauses facultatives éventuellement retenues lors de l'entretien.</li>
+          <li>Préparer l'impression en <strong>2 exemplaires originaux</strong> à parapher et signer au stylo avec la mention <em>« Lu et approuvé »</em>.</li>
+        </ul>
+        <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+          <a href="#simulateurs" class="btn">🧮 Simulateurs (Mensualisation &amp; CMG)</a>
+          <a href="#contact" class="btn btn-outline">✉️ Aide à la lecture / Signaler un bug</a>
+        </div>
       </div>
     </div>
   </div>
@@ -1518,7 +1580,7 @@
     <p class="subtitle">Que vous débutiez ou que vous ayez 20 ans d'expérience</p>
     <div class="features">
       <div class="feature"><div class="ico">🧮</div><h4>Calculs fiables</h4><p>Basés sur la convention collective des particuliers employeurs et de l'emploi à domicile (IDCC 3239).</p></div>
-      <div class="feature"><div class="ico">💡</div><h4>Explications claires</h4><p>Chaque résultat est détaillé pas à pas, pour comprendre et pouvoir expliquer le calcul aux parents.</p></div>
+      <div class="feature"><div class="ico">💡</div><h4>Repères de lecture clairs</h4><p>Chaque résultat est détaillé pas à pas, pour comprendre et pouvoir expliquer le calcul aux parents.</p></div>
       <div class="feature"><div class="ico">👶</div><h4>Suivi par enfant</h4><p>Enregistrez vos contrats et retrouvez l'historique de vos calculs. <span class="soon">Abonnées</span></p></div>
       <div class="feature"><div class="ico">📄</div><h4>Export PDF</h4><p>Un récapitulatif propre à transmettre aux parents employeurs. <span class="soon">Abonnées</span></p></div>
       <div class="feature"><div class="ico">✍️</div><h4>Aide au contrat</h4><p>Un assistant pas à pas pour rédiger le contrat de travail. <span class="soon">Abonnées</span></p></div>
@@ -1786,7 +1848,7 @@
 <section id="admin" data-page="admin">
   <div class="container">
     <h2>⚙️ Espace Administration</h2>
-    <p class="subtitle">Gérez les taux légaux, les comptes et votre mot de passe.</p>
+    <p class="subtitle">Gérez les taux légaux, les alertes, la FAQ, les comptes et votre mot de passe.</p>
 
     <!-- 1. Paramètres légaux -->
     <div class="admin-card">
@@ -1865,7 +1927,7 @@
     <!-- 2. Foire aux questions (FAQ) -->
     <div class="admin-card">
       <h3>❓ Gérer la Foire aux questions (FAQ)</h3>
-      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Publiez des réponses pédagogiques d'ordre général (explication des règles et des différends types, hors cas par cas).</p>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Publiez des réponses informatives d'ordre général (explication des règles et des différends types, hors cas par cas).</p>
       <input type="hidden" id="adm-faq-id">
       <div class="grid">
         <div style="grid-column:1/-1"><label for="adm-faq-q">Question *</label><input type="text" id="adm-faq-q" placeholder="ex : Que faire en cas de désaccord sur les dates de congés ?"></div>
@@ -1942,7 +2004,7 @@
       <p>L'ensemble des contenus présents sur ce site (textes, simulateurs, modèles de documents, structure du contrat, éléments graphiques et photographies) est protégé par le droit d'auteur. Toute reproduction ou diffusion commerciale sans autorisation écrite préalable est interdite.</p>
 
       <h3 style="margin-top:22px">4. Responsabilité</h3>
-      <p>Les simulateurs, fiches et projets de contrat fournis ont une valeur purement <strong>indicative et pédagogique</strong>. Ils ne constituent ni un bulletin de salaire officiel (Pajemploi) ni un conseil juridique personnalisé. L'utilisatrice reste seule responsable de la vérification des données saisies et de ses déclarations.</p>
+      <p>Les simulateurs, fiches et projets de contrat fournis ont une valeur purement <strong>indicative et documentaire</strong>. Ils ne constituent ni un bulletin de salaire officiel (Pajemploi) ni un conseil juridique personnalisé. L'utilisatrice reste seule responsable de la vérification des données saisies et de ses déclarations.</p>
     </div>
   </div>
 </section>
@@ -1974,8 +2036,8 @@
       <p>L'abonnement est souscrit pour la durée choisie lors de la commande (mensuelle sans engagement ou annuelle) et se renouvelle selon les modalités indiquées lors de la souscription.</p>
       <p style="margin-top:8px">L'abonné peut résilier son abonnement à tout moment depuis son espace personnel (ou via le lien / l'adresse de contact dédiée), <strong>au plus tard 48 heures avant la date de renouvellement prévue</strong>. Toute résiliation prend effet à l'issue de la période d'abonnement en cours : l'abonné conserve l'accès aux contenus jusqu'à la fin de cette période, et les sommes correspondant à la période déjà entamée restent acquises (sauf exercice régulier du droit de rétractation lorsque celui-ci s'applique).</p>
 
-      <h3 style="margin-top:20px">Article 6 — Nature pédagogique du service, périmètre des échanges et limitation de responsabilité</h3>
-      <p>Les contenus, simulateurs, modèles de documents et réponses apportées sur le site — y compris dans la Foire Aux Questions (FAQ), l'espace d'échanges ou le formulaire de contact — sont fournis à titre <strong>strictement informatif, documentaire et pédagogique</strong>. Ils ne constituent ni une consultation juridique personnalisée, ni la rédaction d'un acte juridique par un professionnel du droit (avocat, notaire ou juriste).</p>
+      <h3 style="margin-top:20px">Article 6 — Nature documentaire et informative du service, périmètre des échanges et limitation de responsabilité</h3>
+      <p>Les contenus, simulateurs, modèles de documents et réponses apportées sur le site — y compris dans la Foire Aux Questions (FAQ), l'espace d'échanges ou le formulaire de contact — sont fournis à titre <strong>strictement informatif et documentaire</strong>. Ils ne constituent ni une consultation juridique personnalisée, ni la rédaction d'un acte juridique par un professionnel du droit (avocat, notaire ou juriste).</p>
       <p style="margin-top:8px"><strong>Ce que l'éditeur propose :</strong> expliquer de manière générale les règles applicables (Code du travail, CASF, CCN IDCC 3239), illustrer les mécanismes administratifs et contractuels à l'aide d'exemples types ou de cas d'école, et orienter vers les textes officiels et les organismes compétents (Pajemploi, France Travail, DREETS, Conseil départemental, Relais Petite Enfance, professionnels du droit).</p>
       <p style="margin-top:8px"><strong>Ce que l'éditeur ne réalise pas :</strong> l'éditeur n'effectue aucun calcul de sommes dues, de régularisation ou de solde à la place des parties en cas de désaccord ou de litige, ne valide ni n'invalide un contrat ou un décompte personnel, et ne tranche aucun différend entre un particulier employeur et un assistant maternel.</p>
       <p style="margin-top:8px"><strong>Limitation de responsabilité :</strong> l'utilisateur demeure seul responsable de l'exactitude des données saisies, du paramétrage des documents, de la vérification de l'adéquation des modèles à sa situation réelle avant toute signature, ainsi que de ses décisions et démarches. La responsabilité de l'éditeur ne saurait être engagée au titre des litiges survenant entre un particulier employeur et un assistant maternel, de l'exécution ou de la rupture de leur contrat, ni d'une saisie erronée ou d'une interprétation inadaptée par l'utilisateur, sous réserve des dispositions légales d'ordre public applicables.</p>
@@ -2014,23 +2076,47 @@
 
 <!-- ========== CONTACT ========== -->
 <section id="contact" data-page="contact">
-  <div class="container" style="max-width:700px">
-    <h2>Contact</h2>
-    <p class="subtitle">Une question sur l'outil, un abonnement ou une formation ?</p>
-    <div class="admin-card">
-      <p style="margin-bottom:18px">Vous pouvez écrire directement à : <strong><a href="mailto:contact.assmatplus@gmail.com">contact.assmatplus@gmail.com</a></strong> ou utiliser le formulaire ci-dessous :</p>
+  <div class="container" style="max-width:740px">
+    <h2>Contact &amp; Signalement technique</h2>
+    <p class="subtitle">Support technique et aide à l'usage de la plateforme</p>
+
+    <!-- Formulaire parent employeur (Option A : strictement filtré) -->
+    <div class="admin-card no-assmat-connectee" id="contact-parent-box">
+      <h3>✉️ Aide à l'usage (Parents employeurs)</h3>
+      <div style="background:#fff8e1;border-left:4px solid #f39c12;padding:12px 16px;border-radius:6px;font-size:.88rem;margin-bottom:16px">
+        <strong>Mention de cadrage :</strong> Cet espace sert uniquement à l'aide à la lecture et à l'usage de la plateforme. Assmat + ne délivre pas de conseil juridique personnalisé ni de validation de conformité ; aucune analyse de situation personnelle ou de litige n'est réalisée. Réponse écrite et asynchrone.
+      </div>
       <div class="grid">
-        <div><label for="ct-nom">Votre nom / prénom *</label><input type="text" id="ct-nom" placeholder="ex : Sophie Martin"></div>
-        <div><label for="ct-sujet">Sujet</label><input type="text" id="ct-sujet" placeholder="ex : Question sur un simulateur"></div>
+        <div><label for="ct-nom">Votre prénom et nom *</label><input type="text" id="ct-nom" placeholder="ex : Sophie Martin"></div>
+        <div>
+          <label for="ct-sujet">Objet de votre demande *</label>
+          <select id="ct-sujet">
+            <option value="Accès / relecture du brouillon">Accès / relecture du brouillon</option>
+            <option value="Compréhension d'un repère">Compréhension d'un repère (Lexique / Contrat)</option>
+            <option value="Question d'usage">Question d'usage de la plateforme</option>
+          </select>
+        </div>
       </div>
       <div style="margin-top:14px">
-        <label for="ct-msg">Votre message *</label>
-        <textarea id="ct-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:110px" placeholder="Écrivez votre message…"></textarea>
+        <label for="ct-msg">Votre question (hors dossier individuel ou pièce jointe) *</label>
+        <textarea id="ct-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:100px" placeholder="Précisez votre question d'usage ou le repère de lecture concerné…"></textarea>
       </div>
-      <button type="button" class="btn" style="margin-top:16px" onclick="envoyerContact()">✉️ Envoyer le message</button>
-	  <div class="encadre-info" style="margin-top:18px;background:#f8f7ff;border-left:4px solid var(--primary);padding:12px 16px;border-radius:6px;font-size:.88rem;color:var(--muted)">
-        <strong>Information importante :</strong> Cet espace est dédié à l'entraide et à l'information pédagogique générale autour du métier d'assistant maternel (IDCC 3239). Aucune consultation juridique personnalisée ni aucun calcul de régularisation ou de sommes dues sur dossier individuel ne sont réalisés. En cas de situation particulière ou de litige, merci de vous rapprocher des organismes compétents ou d'un professionnel du droit.
+      <button type="button" class="btn" style="margin-top:16px" onclick="envoyerContact()">✉️ Envoyer la demande</button>
+    </div>
+
+    <!-- Formulaire technique privé (Assmat & tous utilisateurs) -->
+    <div class="admin-card">
+      <h3>🐞 Signaler un bug ou un oubli technique</h3>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:14px">Un problème d'affichage, un calcul inattendu ou un oubli technique ? Envoyez un ticket privé à l'équipe (non publié sur le site).</p>
+      <div class="grid">
+        <div><label for="bug-email">Votre e-mail (pour vous répondre)</label><input type="email" id="bug-email" placeholder="exemple@mail.fr"></div>
+        <div><label for="bug-page">Page / Outil concerné</label><input type="text" id="bug-page" placeholder="ex : Relevé mensuel, Contrat, Simulateur…"></div>
       </div>
+      <div style="margin-top:12px">
+        <label for="bug-msg">Description du problème technique *</label>
+        <textarea id="bug-msg" style="width:100%;padding:11px 12px;border:2px solid #e0dcff;border-radius:10px;font-size:1rem;font-family:inherit;min-height:90px" placeholder="Décrivez ce qui s'est produit…"></textarea>
+      </div>
+      <button type="button" class="btn btn-outline" style="margin-top:14px" onclick="envoyerTicketBug()">📩 Envoyer le signalement privé</button>
     </div>
   </div>
 </section>
@@ -2038,9 +2124,9 @@
 <footer>
   <div class="container">
     <div class="disclaimer">
-      ⚠️ <strong>Avertissement :</strong> les résultats fournis sont des simulations indicatives, établies à partir des informations saisies. Ils ne remplacent pas un conseil juridique personnalisé. Les montants légaux (SMIC, taux de cotisations…) évoluent régulièrement.
+      ⚠️ <strong>Avertissement &amp; complémentarité :</strong> « Assmat + facilite la gestion administrative et la préparation du contrat, mais ne remplace pas la formation ni ne délivre de conseil juridique. Les relais d'information locaux ou généralistes n'ont pas tous la même maîtrise des règles propres à la profession : la vérification des clauses repose sur les textes officiels de référence (IDCC 3239) et les parties signataires. »
     </div>
-    <p>© 2026 Assmat + – <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGU / CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
+    <p>© 2026 Assmat + – <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGU / CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Signaler un oubli ou un bug</a></p>
   </div>
 </footer>
 
@@ -2359,6 +2445,9 @@ async function enregistrerContrat(){
     if (existant.datesCP1erMars) c.datesCP1erMars = existant.datesCP1erMars;
     if (existant.bilanOuverture) c.bilanOuverture = existant.bilanOuverture;
     if (existant.avenants) c.avenants = existant.avenants;
+	if (existant.relecture) {
+      c.relecture = { ...existant.relecture, statut: 'brouillon', horodatage: null };
+    }
   }
   
   const id = g('k-id').value || Date.now().toString();
@@ -2417,6 +2506,11 @@ async function partagerContrat(id){
 
   const email = saisie.trim().toLowerCase();
   const majPayload = { shared_email: email || null };
+  if (email && !c.bilanOuverture) {
+    if (!c.relecture) c.relecture = { remarques: [] };
+    c.relecture.statut = 'en_relecture';
+    majPayload.donnees = c;
+  }
   if (email && c.bilanOuverture && !c.bilanOuverture.valParent) {
     c.bilanOuverture.partageLe = new Date().toISOString();
     c.bilanOuverture.relance5jEnvoyee = false;
@@ -2574,9 +2668,18 @@ function afficherContrats(){
       ? `<div style="margin-bottom:6px"><span class="fiche-tag" style="background:#e8f8f5;color:#00896b">🤝 Dossier partagé avec vous</span></div>`
       : (c._shared_email ? `<div class="meta" style="color:var(--ok);font-weight:600">🤝 Partagé avec : ${esc(c._shared_email)}</div>` : '');
 
+    let badgeStatutContrat = '';
+    if (!c.bilanOuverture) {
+      const stRel = c.relecture?.statut || (c._shared_email ? 'en_relecture' : 'brouillon');
+      if (stRel === 'relu') badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge relu">✅ Relu — prêt pour signature</span></div>`;
+      else if (stRel === 'en_relecture') badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge attente">👀 En relecture avant signature</span></div>`;
+      else badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge brouillon">📝 Brouillon — à relire</span></div>`;
+    }
+
     return `
     <div class="contrat-card ${contratActif === c.id ? 'actif' : ''}">
       ${badgePartage}
+      ${badgeStatutContrat}
       <h4>👶 ${esc(c.prenom)}</h4>
       <div class="meta">${c.famille ? 'Famille ' + esc(c.famille) + ' · ' : ''}${debut}</div>
       <div class="meta">${c.type === 'complete' ? 'Année complète' : 'Année incomplète (' + esc(c.semaines) + ' sem.)'} · ${num(+c.heures)} h/sem · ${num(tauxNetContrat(c))} € net/h</div>
@@ -2856,7 +2959,7 @@ function blocAvertissementDoc(idPrefix, labelBtn, onclickAction){
   return `
     <div class="avert no-print" style="margin:12px 0;text-align:left">
       <strong>⚠️ À lire avant téléchargement — Vérification indispensable avant signature</strong><br>
-      <span style="font-size:.88rem">Ce document est généré automatiquement à partir de vos saisies sur la base d'un modèle à caractère <strong>pédagogique et informatif</strong>. Il ne remplace pas le conseil d'un professionnel du droit ni une vérification adaptée à votre situation particulière au regard des textes en vigueur (Code du travail, CASF, convention collective IDCC 3239).<br>
+      <span style="font-size:.88rem">Ce document est généré automatiquement à partir de vos saisies sur la base d'un modèle à caractère <strong>documentaire et informatif</strong>. Il ne remplace pas le conseil d'un professionnel du droit ni une vérification adaptée à votre situation particulière au regard des textes en vigueur (Code du travail, CASF, convention collective IDCC 3239).<br>
       Avant toute signature, vérifiez l'ensemble des informations renseignées (identité des parties, agrément, assurance, mensualisation, horaires, congés, indemnités, préavis) et adaptez-les à la réalité de votre accueil. L'éditeur décline toute responsabilité en cas d'erreur de saisie, d'inadaptation du document à votre situation ou de litige ultérieur entre les parties, dans les limites prévues par les CGU et la loi.</span>
       <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;font-weight:700;font-size:.9rem">
         <input type="checkbox" id="${idPrefix}-chk" style="width:auto;margin-top:3px" onchange="g('${idPrefix}-btn').disabled = !this.checked">
@@ -2878,6 +2981,95 @@ async function voirContrat(id){
     return alert("Erreur lors de la génération du contrat : " + (e.message || e));
   }
 
+  const rel = c.relecture || { statut: (c._shared_email ? 'en_relecture' : 'brouillon'), remarques: [], horodatage: null };
+  const estRelu = (rel.statut === 'relu');
+  const estEnRelecture = (rel.statut === 'en_relecture');
+  const estInvite = !!c._estPartage;
+
+  const badgeHtml = estRelu
+    ? `<span class="relect-badge relu">✅ Relu — prêt pour signature</span>`
+    : (estEnRelecture
+        ? `<span class="relect-badge attente">👀 En relecture avant signature</span>`
+        : `<span class="relect-badge brouillon">📝 Brouillon — à relire</span>`);
+
+  const horoHtml = (estRelu && rel.horodatage)
+    ? `<div style="font-size:.85rem;color:var(--ok);font-weight:600;margin-top:6px">🕒 Version marquée comme relue le ${new Date(rel.horodatage).toLocaleString('fr-FR')} <small style="font-weight:400;color:var(--muted)">(sans valeur de signature électronique)</small></div>`
+    : '';
+
+  const msgParent5A = (estInvite || estEnRelecture)
+    ? `<div style="background:#eef7ff;border-left:4px solid #0969da;padding:10px 14px;border-radius:6px;margin:12px 0;font-size:.9rem">
+        « Contrat généré par la salariée à partir du support écrit de vos échanges préparatoires. Prenez le temps de le relire avant votre rencontre : les ajustements éventuels se font avant la signature. »
+        ${estInvite ? `<div style="margin-top:6px"><a href="#parents" style="font-weight:700">📖 Consulter mes Repères de lecture &amp; le Lexique</a></div>` : ''}
+      </div>`
+    : '';
+
+  const remarques = Array.isArray(rel.remarques) ? rel.remarques : [];
+  const remarquesHtml = remarques.length
+    ? remarques.map((rem, idx) => `
+        <div class="relect-rem-item">
+          <div>
+            <strong>${esc(rem.clause)}</strong> <small style="color:var(--muted)">(${esc(rem.auteur)} · ${esc(rem.date)})</small><br>
+            ${esc(rem.texte)}
+          </div>
+          ${!estInvite ? `<button type="button" class="btn btn-sm btn-outline" onclick="supprimerRemarqueContrat('${c.id}', ${idx})" title="Marquer comme traitée / supprimer">✔️</button>` : ''}
+        </div>`).join('')
+    : `<p style="font-size:.86rem;color:var(--muted);margin:6px 0">Aucune remarque de relecture pour le moment.</p>`;
+
+  const blocRemarquesParent = (estInvite || estEnRelecture || remarques.length) ? `
+    <div style="margin-top:14px;border-top:1px solid #e0dcff;padding-top:12px">
+      <strong style="font-size:.92rem;color:var(--primary)">💬 Remarques de relecture ciblées par clause</strong>
+      <div style="margin-top:8px">${remarquesHtml}</div>
+      ${estInvite && !estRelu ? `
+      <div class="grid" style="margin-top:10px;gap:10px">
+        <div>
+          <label for="rel-clause">Clause / Article concerné</label>
+          <select id="rel-clause">
+            <option value="Général">Général / Identités</option>
+            <option value="Art. 1 à 4 (Lieu & Mensualisation)">Art. 1 à 4 (Lieu &amp; Mensualisation)</option>
+            <option value="Art. 5 & 6 (Adaptation & Essai)">Art. 5 &amp; 6 (Adaptation &amp; Essai)</option>
+            <option value="Art. 7 (Horaires & Planning)">Art. 7 (Horaires &amp; Planning)</option>
+            <option value="Art. 8 (Jours fériés)">Art. 8 (Jours fériés)</option>
+            <option value="Art. 9 & 10 (Taux & Heures en plus)">Art. 9 &amp; 10 (Taux &amp; Heures en plus)</option>
+            <option value="Art. 11 à 14 (Entretien, Repas & Paiement)">Art. 11 à 14 (Entretien, Repas &amp; Paiement)</option>
+            <option value="Art. 15 & 16 (Absences & Maladie)">Art. 15 &amp; 16 (Absences &amp; Maladie)</option>
+            <option value="Art. 17 & 18 (Congés & Rupture)">Art. 17 &amp; 18 (Congés &amp; Rupture)</option>
+            <option value="Annexes 1 à 7">Annexes 1 à 7</option>
+          </select>
+        </div>
+        <div>
+          <label for="rel-texte">Votre remarque (ex : « à vérifier : repas »)</label>
+          <input type="text" id="rel-texte" placeholder="ex : à vérifier : tarif des repas">
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" style="margin-top:10px" onclick="ajouterRemarqueContrat('${c.id}')">💬 Envoyer cette remarque à la salariée</button>
+      ` : ''}
+    </div>` : '';
+
+  const actionsWorkflow = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      ${!estInvite && !estEnRelecture && !estRelu ? `<button type="button" class="btn btn-sm btn-outline" onclick="changerStatutContrat('${c.id}', 'en_relecture')">👀 Passer « En relecture avant signature »</button>` : ''}
+      ${!estRelu ? `<button type="button" class="btn btn-sm" onclick="changerStatutContrat('${c.id}', 'relu')">✅ Marquer comme relu — prêt pour la rencontre</button>` : ''}
+      ${!estInvite && estRelu ? `<button type="button" class="btn btn-sm btn-outline" onclick="changerStatutContrat('${c.id}', 'en_relecture')">✏️ Repasser en relecture</button>` : ''}
+    </div>`;
+
+  const blocExportContrat = estRelu ? `
+    <div class="avert no-print" style="margin:12px 0;text-align:left">
+      <strong>⚠️ Avant signature en présentiel :</strong>
+      <span style="font-size:.88rem">Relisez ensemble chaque clause, les horaires et les indemnités saisies avec votre salariée avant d'imprimer ou de signer. Assmat + automatise la mise en forme et les calculs ; la validation du contenu appartient aux deux parties.<br>
+      <em style="color:var(--muted)">« À relire ensemble en présentiel avec la salariée avant signature : Assmat + prépare le document, pas l'accord des parties. »</em></span>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;cursor:pointer;font-weight:700;font-size:.9rem">
+        <input type="checkbox" id="dl-contrat-chk" style="width:auto;margin-top:3px" onchange="g('dl-contrat-btn').disabled = !this.checked">
+        <span>J'ai pris connaissance de cet avertissement et je souhaite imprimer / télécharger le contrat pour signature en présentiel.</span>
+      </label>
+      <div style="margin-top:10px">
+        <button type="button" class="btn btn-sm" id="dl-contrat-btn" disabled onclick="window.print()">🖨️ Télécharger / Imprimer tout le contrat (PDF)</button>
+      </div>
+    </div>` : `
+    <div class="avert no-print" style="margin:12px 0;text-align:left;background:#fff5f2;border-color:var(--warn)">
+      <strong>🔒 Export définitif provisoirement verrouillé</strong><br>
+      <span style="font-size:.88rem">Ce contrat est actuellement au statut <strong>${estEnRelecture ? 'En relecture avant signature' : 'Brouillon — à relire'}</strong>. Une fois la relecture terminée, cliquez sur <strong>« ✅ Marquer comme relu — prêt pour la rencontre »</strong> ci-dessus pour débloquer l'impression définitive en PDF.</span>
+    </div>`;
+
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
       <div class="no-parent no-invite" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -2889,11 +3081,83 @@ async function voirContrat(id){
       </div>
       <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
     </div>
-    ${blocAvertissementDoc('dl-contrat', '🖨️ Télécharger / Imprimer tout le contrat (PDF)', 'window.print()')}
+
+    <div class="relect-box no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <strong>📋 Suivi de relecture du contrat</strong>
+        ${badgeHtml}
+      </div>
+      ${horoHtml}
+      ${msgParent5A}
+      ${blocRemarquesParent}
+      ${actionsWorkflow}
+    </div>
+
+    ${blocExportContrat}
     <div class="contrat-doc">${docHtml}</div>
   `;
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+async function majRelectureContrat(id, relectureObj){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  c.relecture = relectureObj;
+
+  if (utilisateurActuel && sb) {
+    const { error } = await sb.from('contrats').update({
+      donnees: c,
+      updated_at: new Date().toISOString()
+    }).eq('id', c.id);
+    if (error) return alert('Erreur lors de la mise à jour : ' + error.message);
+    await chargerContratsSupabase();
+  } else {
+    const liste = lireContrats();
+    const idx = liste.findIndex(x => x.id === c.id);
+    if (idx >= 0) { liste[idx] = c; ecrireContrats(liste); }
+    afficherContrats();
+  }
+  voirContrat(id);
+}
+
+async function changerStatutContrat(id, nouveauStatut){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const rel = c.relecture || { remarques: [] };
+  rel.statut = nouveauStatut;
+  if (nouveauStatut === 'relu') {
+    rel.horodatage = new Date().toISOString();
+  } else {
+    rel.horodatage = null;
+  }
+  await majRelectureContrat(id, rel);
+}
+
+async function ajouterRemarqueContrat(id){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c) return;
+  const clause = g('rel-clause')?.value || 'Général';
+  const texte = (g('rel-texte')?.value || '').trim();
+  if (!texte) return alert('Merci de saisir votre remarque avant d\'envoyer.');
+
+  const rel = c.relecture || { statut: 'en_relecture', remarques: [] };
+  if (!Array.isArray(rel.remarques)) rel.remarques = [];
+  rel.remarques.push({
+    clause,
+    texte,
+    auteur: utilisateurActuel ? utilisateurActuel.email : 'Parent employeur',
+    date: new Date().toLocaleDateString('fr-FR')
+  });
+  rel.statut = 'en_relecture';
+  await majRelectureContrat(id, rel);
+}
+
+async function supprimerRemarqueContrat(id, idx){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c || c._estPartage || !c.relecture?.remarques) return;
+  c.relecture.remarques.splice(idx, 1);
+  await majRelectureContrat(id, c.relecture);
 }
 
 function getJoursFeriesFrance(annee){
@@ -6867,6 +7131,7 @@ async function envoyerAvis(){
   const role = g('avis-role').value;
   const msg = g('avis-msg').value.trim();
   if (!nom || !msg) return alert('Merci de renseigner votre prénom et votre commentaire.');
+  if (!g('avis-consent')?.checked) return alert("Merci de cocher la case de consentement pour autoriser la publication de votre témoignage.");
 
   try {
     await fetch(URL_AVIS, {
@@ -6882,6 +7147,7 @@ async function envoyerAvis(){
   g('avis-nom').value = '';
   g('avis-msg').value = '';
   setNoteAvis(5);
+  if (g('avis-consent')) g('avis-consent').checked = false;
   fermerFormAvis();
   setTimeout(afficherAvis, 1000);
   localStorage.setItem('assmatAvisLaisse', '1');
@@ -6915,6 +7181,9 @@ function appliquerDroits(){
   const estAbonnee = (roleActuel === 'abonnee' || roleActuel === 'abonnee_partage' || estAdmin);
   document.body.classList.toggle('is-admin', estAdmin);
   document.body.classList.toggle('is-parent', typeCompteActuel === 'parent');
+  const estAssmatConnectee = !!utilisateurActuel && typeCompteActuel !== 'parent' && !estAdmin;
+  if (g('parents-bloque-assmat')) g('parents-bloque-assmat').style.display = estAssmatConnectee ? 'block' : 'none';
+  if (g('parents-contenu'))       g('parents-contenu').style.display       = estAssmatConnectee ? 'none' : 'block';
   document.body.classList.toggle('is-invite', roleActuel === 'abonnee_partage');
   if (roleActuel === 'abonnee_partage') {
     const tabActif = document.querySelector('.tab.active')?.dataset.tab;
@@ -7142,7 +7411,7 @@ async function chargerConfigSupabase(){
 function imprimerFicheModale(){
   g('print-simu').innerHTML = `
     <div class="entete-pdf">
-      <div><strong>Assmat +</strong><div style="color:#636e72;font-size:.9rem">Fiche pédagogique – CCN IDCC 3239</div></div>
+      <div><strong>Assmat +</strong><div style="color:#636e72;font-size:.9rem">Notice de lecture – CCN IDCC 3239</div></div>
     </div>
     <h2 style="text-align:left;margin-bottom:14px">${esc(g('modal-fiche-titre').textContent)}</h2>
     <div>${g('modal-fiche-contenu').innerHTML}</div>
@@ -7554,20 +7823,42 @@ if (sb) {
 afficherContrats();
 if (localStorage.getItem('contratActif')) utiliserContrat(localStorage.getItem('contratActif'), false);
 
-/* ========== FORMULAIRE DE CONTACT ========== */
+/* ========== FORMULAIRE DE CONTACT (PARENTS EMPLOYEURS) ========== */
 function envoyerContact(){
   const nom = g('ct-nom').value.trim();
-  const sujet = g('ct-sujet').value.trim() || "Demande d'information";
+  const sujet = g('ct-sujet').value.trim() || "Demande d'usage";
   const msg = g('ct-msg').value.trim();
-  if (!nom || !msg) return alert('Merci de renseigner votre nom et votre message.');
+  if (!nom || !msg) return alert('Merci de renseigner votre prénom/nom et votre question.');
   const emailAdmin = 'contact.assmatplus@gmail.com';
-  window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[Assmat +] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
+  window.location.href = `mailto:${emailAdmin}?subject=${encodeURIComponent('[Assmat + · Parent] ' + sujet + ' - ' + nom)}&body=${encodeURIComponent(msg)}`;
 }
 
-/* ========== BANDEAU DISCRET AVIS APRÈS ACTION RÉUSSIE ========== */
+/* ========== TICKET BUG PRIVÉ ========== */
+async function envoyerTicketBug(){
+  const email = g('bug-email').value.trim() || (utilisateurActuel ? utilisateurActuel.email : 'Non renseigné');
+  const page  = g('bug-page').value.trim() || 'Non précisée';
+  const msg   = g('bug-msg').value.trim();
+  if (!msg) return alert('Merci de décrire le problème technique ou l\'oubli constaté.');
+
+  try {
+    await fetch(URL_AVIS, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ type: 'ticket_bug', email, page, msg })
+    });
+  } catch(e) {}
+
+  g('bug-msg').value = '';
+  alert('Merci ! Votre signalement privé a bien été transmis à l\'équipe technique (il ne sera pas publié).');
+}
+
+/* ========== BANDEAU DISCRET AVIS APRÈS ACTION RÉUSSIE (COOLDOWN 60 JOURS) ========== */
 function proposerAvisApresAction(){
-  if (localStorage.getItem('assmatAvisLaisse') || localStorage.getItem('assmatAvisMasque') || sessionStorage.getItem('exitAvisVu') || location.hash === '#avis' || roleActuel === 'admin') return;
-  sessionStorage.setItem('exitAvisVu', '1');
+  if (localStorage.getItem('assmatAvisLaisse') || localStorage.getItem('assmatAvisMasque') || location.hash === '#avis' || roleActuel === 'admin') return;
+  const dernier = parseInt(localStorage.getItem('assmatAvisCooldown') || '0', 10);
+  if (dernier && (Date.now() - dernier) < 60 * 86400000) return;
+
+  localStorage.setItem('assmatAvisCooldown', String(Date.now()));
   if (g('avis-banner')) g('avis-banner').classList.add('show');
 }
 
@@ -7576,8 +7867,11 @@ function fermerBannerAvis(definitif = false){
   if (definitif) localStorage.setItem('assmatAvisMasque', '1');
 }
 
-// Déclenchement après une impression / export PDF réussi
 window.addEventListener('afterprint', () => {
+  setTimeout(proposerAvisApresAction, 600);
+});
+
+// Déclenchement après une impression / export PDF réussi
   setTimeout(proposerAvisApresAction, 600);
 });
 
