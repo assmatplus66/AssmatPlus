@@ -2612,6 +2612,15 @@ function afficherRappels(){
     rappels.push('📅 <strong>Fin de mois :</strong> pensez à préparer et imprimer le <em>Relevé mensuel</em> avant la déclaration Pajemploi.');
   }
 
+  // 1 bis. Contrats ayant des remarques de relecture du parent à traiter
+  lireContrats().forEach(c => {
+    if (c._estPartage) return;
+    const nbRem = Array.isArray(c.relecture?.remarques) ? c.relecture.remarques.length : 0;
+    if (nbRem > 0) {
+      rappels.unshift(`💬 <strong>Contrat de ${esc(c.prenom)} :</strong> ${nbRem} remarque${nbRem > 1 ? 's' : ''} du parent à revoir (ouvrez <em>📄 Contrat</em> pour consulter et traiter).`);
+    }
+  });
+  
   // 2. Date anniversaire des contrats en année incomplète (régularisation)
   lireContrats().forEach(c => {
     const dateRef = c.debut || c.premierJour;
@@ -2670,10 +2679,17 @@ function afficherContrats(){
 
     let badgeStatutContrat = '';
     if (!c.bilanOuverture) {
+      const nbRem = Array.isArray(c.relecture?.remarques) ? c.relecture.remarques.length : 0;
       const stRel = c.relecture?.statut || (c._shared_email ? 'en_relecture' : 'brouillon');
-      if (stRel === 'relu') badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge relu">✅ Relu — prêt pour signature</span></div>`;
-      else if (stRel === 'en_relecture') badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge attente">👀 En relecture avant signature</span></div>`;
-      else badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge brouillon">📝 Brouillon — à relire</span></div>`;
+      if (nbRem > 0 && !c._estPartage) {
+        badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge" style="background:#fff5f2;color:#d63031;border:1px solid #fab1a0">⚠️ À revoir : ${nbRem} remarque${nbRem > 1 ? 's' : ''} du parent</span></div>`;
+      } else if (stRel === 'relu') {
+        badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge relu">✅ Relu — prêt pour signature</span></div>`;
+      } else if (stRel === 'en_relecture') {
+        badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge attente">👀 En relecture avant signature</span></div>`;
+      } else {
+        badgeStatutContrat = `<div style="margin-bottom:6px"><span class="relect-badge brouillon">📝 Brouillon — à relire</span></div>`;
+      }
     }
 
     return `
@@ -2986,11 +3002,14 @@ async function voirContrat(id){
   const estEnRelecture = (rel.statut === 'en_relecture');
   const estInvite = !!c._estPartage;
 
-  const badgeHtml = estRelu
-    ? `<span class="relect-badge relu">✅ Relu — prêt pour signature</span>`
-    : (estEnRelecture
-        ? `<span class="relect-badge attente">👀 En relecture avant signature</span>`
-        : `<span class="relect-badge brouillon">📝 Brouillon — à relire</span>`);
+  const remarques = Array.isArray(rel.remarques) ? rel.remarques : [];
+  const badgeHtml = (remarques.length > 0 && !estInvite)
+    ? `<span class="relect-badge" style="background:#fff5f2;color:#d63031;border:1px solid #fab1a0">⚠️ À revoir : ${remarques.length} remarque${remarques.length > 1 ? 's' : ''} du parent</span>`
+    : (estRelu
+        ? `<span class="relect-badge relu">✅ Relu — prêt pour signature</span>`
+        : (estEnRelecture
+            ? `<span class="relect-badge attente">👀 En relecture avant signature</span>`
+            : `<span class="relect-badge brouillon">📝 Brouillon — à relire</span>`));
 
   const horoHtml = (estRelu && rel.horodatage)
     ? `<div style="font-size:.85rem;color:var(--ok);font-weight:600;margin-top:6px">🕒 Version marquée comme relue le ${new Date(rel.horodatage).toLocaleString('fr-FR')} <small style="font-weight:400;color:var(--muted)">(sans valeur de signature électronique)</small></div>`
@@ -3002,8 +3021,6 @@ async function voirContrat(id){
         ${estInvite ? `<div style="margin-top:6px"><a href="#parents" style="font-weight:700">📖 Consulter mes Repères de lecture &amp; le Lexique</a></div>` : ''}
       </div>`
     : '';
-
-  const remarques = Array.isArray(rel.remarques) ? rel.remarques : [];
   const remarquesHtml = remarques.length
     ? remarques.map((rem, idx) => `
         <div class="relect-rem-item">
