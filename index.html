@@ -1774,7 +1774,7 @@
 <section id="admin" data-page="admin">
   <div class="container">
     <h2>⚙️ Espace Administration</h2>
-    <p class="subtitle">Gérez les taux légaux, vos fiches pédagogiques, les comptes et votre mot de passe.</p>
+    <p class="subtitle">Gérez les taux légaux, les comptes et votre mot de passe.</p>
 
     <!-- 1. Paramètres légaux -->
     <div class="admin-card">
@@ -1921,7 +1921,7 @@
       <strong>Base de données et comptes :</strong> Supabase (infrastructure hébergée en Europe).</p>
 
       <h3 style="margin-top:22px">3. Propriété intellectuelle</h3>
-      <p>L'ensemble des contenus présents sur ce site (textes, simulateurs, modèles de fiches, structure du contrat, éléments graphiques et photographies) est protégé par le droit d'auteur. Toute reproduction ou diffusion commerciale sans autorisation écrite préalable est interdite.</p>
+      <p>L'ensemble des contenus présents sur ce site (textes, simulateurs, modèles de documents, structure du contrat, éléments graphiques et photographies) est protégé par le droit d'auteur. Toute reproduction ou diffusion commerciale sans autorisation écrite préalable est interdite.</p>
 
       <h3 style="margin-top:22px">4. Responsabilité</h3>
       <p>Les simulateurs, fiches et projets de contrat fournis ont une valeur purement <strong>indicative et pédagogique</strong>. Ils ne constituent ni un bulletin de salaire officiel (Pajemploi) ni un conseil juridique personnalisé. L'utilisatrice reste seule responsable de la vérification des données saisies et de ses déclarations.</p>
@@ -2022,7 +2022,7 @@
     <div class="disclaimer">
       ⚠️ <strong>Avertissement :</strong> les résultats fournis sont des simulations indicatives, établies à partir des informations saisies. Ils ne remplacent pas un conseil juridique personnalisé. Les montants légaux (SMIC, taux de cotisations…) évoluent régulièrement.
     </div>
-    <p>© 2025 Assmat + – <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGU / CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
+    <p>© 2026 Assmat + – <a href="#mentions" style="color:#a29bfe">Mentions légales</a> · <a href="#cgv" style="color:#a29bfe">CGU / CGV</a> · <a href="#confidentialite" style="color:#a29bfe">Confidentialité</a> · <a href="#contact" style="color:#a29bfe">Contact</a></p>
   </div>
 </footer>
 
@@ -2340,6 +2340,7 @@ async function enregistrerContrat(){
     if (existant.histoMois) c.histoMois = existant.histoMois;
     if (existant.datesCP1erMars) c.datesCP1erMars = existant.datesCP1erMars;
     if (existant.bilanOuverture) c.bilanOuverture = existant.bilanOuverture;
+    if (existant.avenants) c.avenants = existant.avenants;
   }
   
   const id = g('k-id').value || Date.now().toString();
@@ -2571,14 +2572,14 @@ function afficherContrats(){
         ${c.bilanOuverture
           ? `<button class="btn btn-sm btn-outline" onclick="ouvrirBilanOuverture('${c.id}')">📋 Ancien contrat</button>`
           : `<button class="btn btn-sm btn-outline" onclick="voirContrat('${c.id}')">📄 Contrat</button>`}
-        <button class="btn btn-sm btn-outline" onclick="imprimerAnnexe7('${c.id}')">📑 Relevé mensuel et CP</button>
-        ${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
-		${!c._estPartage ? `
+        <button class="btn btn-sm btn-outline no-parent no-invite" onclick="imprimerAnnexe7('${c.id}')">📑 Relevé mensuel et CP</button>
+        ${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline no-parent no-invite" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
+        ${!c._estPartage ? `
           <button class="btn btn-sm btn-outline" onclick="partagerContrat('${c.id}')">🤝 Partager</button>
-          <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant</button>
+          <button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant${c.avenants && c.avenants.length ? ' (' + c.avenants.length + ')' : ''}</button>
           <button class="btn btn-sm btn-outline" onclick="${c.bilanOuverture ? 'ouvrirBilanOuverture' : 'ouvrirFormContrat'}('${c.id}')">✏️ Modifier</button>
           <button class="btn btn-sm btn-danger" onclick="supprimerContrat('${c.id}')">🗑️</button>
-        ` : ''}
+        ` : (c.avenants && c.avenants.length ? `<button class="btn btn-sm btn-outline" onclick="ouvrirAvenant('${c.id}')">📝 Avenant(s) (${c.avenants.length})</button>` : '')}
       </div>
     </div>`;
   }).join('');
@@ -2861,12 +2862,12 @@ async function voirContrat(id){
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div class="no-parent no-invite" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <strong>📑 Annexes :</strong>
         <button class="btn btn-sm" onclick="imprimerAnnexe7('${c.id}')">📅 Relevé mensuel</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirCalculCP31Mai('${c.id}')">🧮 Calcul CP (31 mai)</button>
         <button class="btn btn-sm btn-outline" onclick="ouvrirDatesCP1erMars('${c.id}')">🏖️ Dates CP (1er mars)</button>
-		${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
+        ${c.type === 'incomplete' ? `<button class="btn btn-sm btn-outline" onclick="ouvrirRegulAnnuelle('${c.id}')">⚖️ Régularisation</button>` : ''}
       </div>
       <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
     </div>
@@ -5040,7 +5041,7 @@ function ouvrirExplicationsArt8(){
 }
 
 /* ---------- Avenant au contrat de travail (art. 41.1 CCN IDCC 3239) ---------- */
-function htmlBlocClauseAvenant(idx){
+function htmlBlocClauseAvenant(idx, data = {}){
   return `
     <div class="av-clause-item" style="background:#fff;border:1px solid #d5d0ff;border-radius:10px;padding:12px 14px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
@@ -5048,14 +5049,14 @@ function htmlBlocClauseAvenant(idx){
         <button type="button" class="btn btn-sm btn-danger av-del-btn" onclick="supprimerClauseAvenant(this)" title="Retirer cette clause">🗑️</button>
       </div>
       <div class="grid">
-        <div><label>N° d'article</label><input type="text" data-f="art" placeholder="ex : 9" oninput="majAvenant()"></div>
-        <div><label>Partie / §</label><input type="text" data-f="part" placeholder="ex : 4" oninput="majAvenant()"></div>
-        <div><label>Page</label><input type="text" data-f="page" placeholder="ex : 6" oninput="majAvenant()"></div>
-        <div><label>Intitulé de la clause</label><input type="text" data-f="titre" placeholder="ex : Taux horaire et mensualisation" oninput="majAvenant()"></div>
+        <div><label>N° d'article</label><input type="text" data-f="art" value="${esc(data.art || '')}" placeholder="ex : 9" oninput="majAvenant()"></div>
+        <div><label>Partie / §</label><input type="text" data-f="part" value="${esc(data.part || '')}" placeholder="ex : 4" oninput="majAvenant()"></div>
+        <div><label>Page</label><input type="text" data-f="page" value="${esc(data.page || '')}" placeholder="ex : 6" oninput="majAvenant()"></div>
+        <div><label>Intitulé de la clause</label><input type="text" data-f="titre" value="${esc(data.titre || '')}" placeholder="ex : Taux horaire et mensualisation" oninput="majAvenant()"></div>
       </div>
       <div style="margin-top:8px">
         <label>Texte de la modification apportée (apparaîtra en Partie ${idx + 1})</label>
-        <textarea data-f="texte" placeholder="Rédigez ici le nouveau texte qui remplace celui prévu au contrat initial…" oninput="majAvenant()"></textarea>
+        <textarea data-f="texte" placeholder="Rédigez ici le nouveau texte qui remplace celui prévu au contrat initial…" oninput="majAvenant()">${esc(data.texte || '')}</textarea>
       </div>
     </div>`;
 }
@@ -5088,50 +5089,73 @@ function supprimerClauseAvenant(btn){
   majAvenant();
 }
 
-function ouvrirAvenant(id){
+function ouvrirAvenant(id, avIdx = null){
   const c = lireContrats().find(x => x.id === id);
-  if (!c || c._estPartage) return;
+  if (!c) return;
+  const estInvite = !!c._estPartage;
+  const avenants = Array.isArray(c.avenants) ? c.avenants : [];
+  if (estInvite && !avenants.length) return alert("Aucun avenant enregistré pour ce contrat pour le moment.");
   fermerFormContrat();
+
+  if (avIdx === null) avIdx = avenants.length ? (avenants.length - 1) : -1;
+  const av = (avIdx >= 0 && avenants[avIdx]) ? avenants[avIdx] : null;
 
   const adrEmp = [c.adresseEmployeur, c.cpEmployeur, c.villeEmployeur].filter(Boolean).join(' ');
   const empNoms = [c.employeur, c.employeur2].filter(Boolean).join(' / ');
   const enfNom = ((c.prenom || '') + ' ' + (c.nomEnfant || c.famille || '')).trim();
+  const clausesInit = (av && Array.isArray(av.clauses) && av.clauses.length) ? av.clauses : [{}];
+
+  const selectAvenantsHtml = avenants.length ? `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;background:#f3f1ff;padding:12px 16px;border-radius:10px" class="no-print">
+      <label style="margin:0;font-weight:700">Avenant enregistré à consulter :</label>
+      <select style="width:auto;padding:7px 12px" onchange="ouvrirAvenant('${c.id}', this.value === 'new' ? -1 : parseInt(this.value))">
+        ${avenants.map((a, i) => `<option value="${i}" ${i === avIdx ? 'selected' : ''}>Avenant n° ${esc(a.num || (i + 1))}${a.dateEffet ? ' (effet ' + fmtDate(a.dateEffet) + ')' : ''}</option>`).join('')}
+        ${!estInvite ? `<option value="new" ${avIdx === -1 ? 'selected' : ''}>➕ Créer un nouvel avenant</option>` : ''}
+      </select>
+      ${!estInvite && avIdx >= 0 ? `<button type="button" class="btn btn-sm btn-danger" onclick="supprimerAvenant('${c.id}', ${avIdx})" title="Supprimer cet avenant">🗑️ Supprimer</button>` : ''}
+    </div>` : '';
 
   g('apercu-contrat').innerHTML = `
     <div class="apercu-actions no-print">
-      <strong>📝 Préparer un Avenant au contrat de travail — ${esc(c.prenom)}</strong>
+      <strong>📝 ${estInvite ? 'Consultation des Avenants' : 'Préparer / Consulter un Avenant'} — ${esc(c.prenom)}</strong>
       <button class="btn btn-sm btn-outline" onclick="fermerApercu()">✖ Fermer</button>
     </div>
+    ${selectAvenantsHtml}
     ${blocAvertissementDoc('dl-avenant', '🖨️ Télécharger / Imprimer l\'avenant (PDF)', 'window.print()')}
 
-    <div class="form-contrat show no-print" id="form-avenant" data-id="${c.id}">
+    <div class="form-contrat ${estInvite ? '' : 'show'} no-print" id="form-avenant" data-id="${c.id}" data-idx="${avIdx}">
       <h4 style="margin-bottom:12px">1. Identification du contrat et des parties</h4>
       <div class="grid">
-        <div><label for="av-num">Avenant n°</label><input type="text" id="av-num" value="1" oninput="majAvenant()"></div>
-        <div><label for="av-date-init">Date du contrat initial</label><input type="date" id="av-date-init" value="${esc(c.debut || '')}" oninput="majAvenant()"></div>
-        <div><label for="av-emp">Employeur (Prénom et nom)</label><input type="text" id="av-emp" value="${esc(empNoms)}" oninput="majAvenant()"></div>
-        <div><label for="av-assmat">Assistant(e) maternel(le) (Prénom et nom)</label><input type="text" id="av-assmat" value="${esc(c.assmat || '')}" oninput="majAvenant()"></div>
-        <div style="grid-column:1/-1"><label for="av-adr-emp">Adresse de l'employeur</label><input type="text" id="av-adr-emp" value="${esc(adrEmp)}" oninput="majAvenant()"></div>
-        <div><label for="av-enfant">Enfant accueilli (Prénom et nom)</label><input type="text" id="av-enfant" value="${esc(enfNom)}" oninput="majAvenant()"></div>
-        <div><label for="av-nais">Date de naissance</label><input type="date" id="av-nais" value="${esc(c.naissanceEnfant || '')}" oninput="majAvenant()"></div>
+        <div><label for="av-num">Avenant n°</label><input type="text" id="av-num" value="${esc(av ? av.num : (avenants.length + 1))}" oninput="majAvenant()"></div>
+        <div><label for="av-date-init">Date du contrat initial</label><input type="date" id="av-date-init" value="${esc(av ? av.dateInit : (c.debut || ''))}" oninput="majAvenant()"></div>
+        <div><label for="av-emp">Employeur (Prénom et nom)</label><input type="text" id="av-emp" value="${esc(av ? av.emp : empNoms)}" oninput="majAvenant()"></div>
+        <div><label for="av-assmat">Assistant(e) maternel(le) (Prénom et nom)</label><input type="text" id="av-assmat" value="${esc(av ? av.assmat : (c.assmat || ''))}" oninput="majAvenant()"></div>
+        <div style="grid-column:1/-1"><label for="av-adr-emp">Adresse de l'employeur</label><input type="text" id="av-adr-emp" value="${esc(av ? av.adrEmp : adrEmp)}" oninput="majAvenant()"></div>
+        <div><label for="av-enfant">Enfant accueilli (Prénom et nom)</label><input type="text" id="av-enfant" value="${esc(av ? av.enfant : enfNom)}" oninput="majAvenant()"></div>
+        <div><label for="av-nais">Date de naissance</label><input type="date" id="av-nais" value="${esc(av ? av.nais : (c.naissanceEnfant || ''))}" oninput="majAvenant()"></div>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:20px 0 10px">
         <h4 style="margin:0">2 &amp; 3. Clauses modifiées et texte des modifications</h4>
         <button type="button" class="btn btn-sm btn-outline" onclick="ajouterClauseAvenant()">➕ Ajouter une clause modifiée</button>
       </div>
-      <div id="av-clauses-liste">${htmlBlocClauseAvenant(0)}</div>
+      <div id="av-clauses-liste">${clausesInit.map((cl, i) => htmlBlocClauseAvenant(i, cl)).join('')}</div>
 
       <div style="margin-top:10px">
         <label for="av-motif">Motif de la modification</label>
-        <input type="text" id="av-motif" placeholder="ex : Changement des horaires d'accueil / Revalorisation du taux horaire…" oninput="majAvenant()">
+        <input type="text" id="av-motif" value="${esc(av ? av.motif : '')}" placeholder="ex : Changement des horaires d'accueil / Revalorisation du taux horaire…" oninput="majAvenant()">
       </div>
 
       <h4 style="margin:20px 0 12px">4. Date d'application et signatures</h4>
       <div class="grid">
-        <div><label for="av-date-effet">Date d'effet de l'avenant</label><input type="date" id="av-date-effet" oninput="majAvenant()"></div>
-        <div><label for="av-date-sig">Date de signature prévue</label><input type="date" id="av-date-sig" oninput="majAvenant()"></div>
-        <div><label for="av-fait-a">Fait à (ville)</label><input type="text" id="av-fait-a" value="${esc(c.villeAssmat || '')}" oninput="majAvenant()"></div>
+        <div><label for="av-date-effet">Date d'effet de l'avenant</label><input type="date" id="av-date-effet" value="${esc(av ? av.dateEffet : '')}" oninput="majAvenant()"></div>
+        <div><label for="av-date-sig">Date de signature prévue</label><input type="date" id="av-date-sig" value="${esc(av ? av.dateSig : '')}" oninput="majAvenant()"></div>
+        <div><label for="av-fait-a">Fait à (ville)</label><input type="text" id="av-fait-a" value="${esc(av ? av.faitA : (c.villeAssmat || ''))}" oninput="majAvenant()"></div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" onclick="sauverAvenant()">💾 Enregistrer cet avenant (accessible au parent)</button>
+        <span id="av-save-ok" style="color:var(--ok);font-weight:600"></span>
       </div>
     </div>
 
@@ -5142,6 +5166,84 @@ function ouvrirAvenant(id){
   majAvenant();
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
+}
+
+async function sauverAvenant(){
+  const form = g('form-avenant');
+  const id = form.dataset.id;
+  let avIdx = parseInt(form.dataset.idx);
+  const c = lireContrats().find(x => x.id === id);
+  if (!c || c._estPartage) return;
+
+  const clauses = [];
+  g('av-clauses-liste').querySelectorAll('.av-clause-item').forEach(el => {
+    clauses.push({
+      art: el.querySelector('[data-f="art"]').value.trim(),
+      part: el.querySelector('[data-f="part"]').value.trim(),
+      page: el.querySelector('[data-f="page"]').value.trim(),
+      titre: el.querySelector('[data-f="titre"]').value.trim(),
+      texte: el.querySelector('[data-f="texte"]').value.trim()
+    });
+  });
+
+  const dataAv = {
+    num: g('av-num').value.trim(),
+    dateInit: g('av-date-init').value,
+    emp: g('av-emp').value.trim(),
+    assmat: g('av-assmat').value.trim(),
+    adrEmp: g('av-adr-emp').value.trim(),
+    enfant: g('av-enfant').value.trim(),
+    nais: g('av-nais').value,
+    motif: g('av-motif').value.trim(),
+    dateEffet: g('av-date-effet').value,
+    dateSig: g('av-date-sig').value,
+    faitA: g('av-fait-a').value.trim(),
+    clauses
+  };
+
+  if (!Array.isArray(c.avenants)) c.avenants = [];
+  if (avIdx >= 0 && avIdx < c.avenants.length) {
+    c.avenants[avIdx] = dataAv;
+  } else {
+    c.avenants.push(dataAv);
+    avIdx = c.avenants.length - 1;
+  }
+
+  if (utilisateurActuel && sb) {
+    const { error } = await sb.from('contrats').update({ donnees: c, updated_at: new Date().toISOString() }).eq('id', c.id);
+    if (error) return alert('Erreur lors de la sauvegarde : ' + error.message);
+    await chargerContratsSupabase();
+  } else {
+    const liste = lireContrats();
+    const idx = liste.findIndex(x => x.id === c.id);
+    if (idx >= 0) { liste[idx] = c; ecrireContrats(liste); }
+    afficherContrats();
+  }
+
+  ouvrirAvenant(id, avIdx);
+  if (g('av-save-ok')) {
+    g('av-save-ok').textContent = '✔️ Avenant enregistré et consultable par le parent !';
+    setTimeout(() => { if (g('av-save-ok')) g('av-save-ok').textContent = ''; }, 3500);
+  }
+}
+
+async function supprimerAvenant(id, avIdx){
+  const c = lireContrats().find(x => x.id === id);
+  if (!c || c._estPartage || !Array.isArray(c.avenants)) return;
+  if (!confirm('Supprimer cet avenant enregistré ?')) return;
+  c.avenants.splice(avIdx, 1);
+
+  if (utilisateurActuel && sb) {
+    const { error } = await sb.from('contrats').update({ donnees: c, updated_at: new Date().toISOString() }).eq('id', c.id);
+    if (error) return alert('Erreur : ' + error.message);
+    await chargerContratsSupabase();
+  } else {
+    const liste = lireContrats();
+    const idx = liste.findIndex(x => x.id === c.id);
+    if (idx >= 0) { liste[idx] = c; ecrireContrats(liste); }
+    afficherContrats();
+  }
+  ouvrirAvenant(id);
 }
 
 function majAvenant(){
@@ -5570,7 +5672,7 @@ function ouvrirBilanOuverture(id = null){
     <div class="contrat-doc" id="bo-apercu-doc"></div>
   `;
 
-  afficherTablePlanBO(c?.planningJours || []);
+  afficherTablePlanBO(c?.planningJours || [], lectureSeule);
   majVisibiliteRepasBO();
   if (!bo.salaireActuel && !c) majSalaireBO();
   afficherArchivesBO(bo.archives || []);
@@ -5605,17 +5707,18 @@ function majSalaireBO(){
   }
 }
 
-function afficherTablePlanBO(jours = []){
+function afficherTablePlanBO(jours = [], lectureSeule = false){
+  const dis = lectureSeule ? 'disabled' : '';
   let html = '<tr><th>Jour</th><th>Accueil</th><th>De</th><th>À</th><th>Heures</th></tr>';
   JOURS_PLANNING.forEach((nom, i) => {
     const j = jours[i] || { oui: (i < 4), debut: '', fin: '', heures: '' };
     const estOui = (j.oui !== false && j.oui !== 'Non');
     html += `<tr>
       <td><strong>${nom}</strong></td>
-      <td><select data-bp="${i}" data-f="oui" onchange="majLignePlanBO(${i})"><option value="Oui" ${estOui ? 'selected' : ''}>Oui</option><option value="Non" ${!estOui ? 'selected' : ''}>Non</option></select></td>
-      <td><input type="text" data-bp="${i}" data-f="debut" value="${esc(j.debut || '')}" placeholder="8h30" oninput="calculerHeuresPlanBO(${i})"></td>
-      <td><input type="text" data-bp="${i}" data-f="fin" value="${esc(j.fin || '')}" placeholder="17h30" oninput="calculerHeuresPlanBO(${i})"></td>
-      <td><input type="number" data-bp="${i}" data-f="heures" step="0.25" value="${esc(j.heures || '')}" placeholder="9" oninput="majApercuBO()"></td>
+      <td><select data-bp="${i}" data-f="oui" ${dis} onchange="majLignePlanBO(${i})"><option value="Oui" ${estOui ? 'selected' : ''}>Oui</option><option value="Non" ${!estOui ? 'selected' : ''}>Non</option></select></td>
+      <td><input type="text" data-bp="${i}" data-f="debut" value="${esc(j.debut || '')}" placeholder="8h30" ${dis} oninput="calculerHeuresPlanBO(${i})"></td>
+      <td><input type="text" data-bp="${i}" data-f="fin" value="${esc(j.fin || '')}" placeholder="17h30" ${dis} oninput="calculerHeuresPlanBO(${i})"></td>
+      <td><input type="number" data-bp="${i}" data-f="heures" step="0.25" value="${esc(j.heures || '')}" placeholder="9" ${dis} oninput="majApercuBO()"></td>
     </tr>`;
   });
   g('bo-plan-table').innerHTML = html;
