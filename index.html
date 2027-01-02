@@ -397,6 +397,10 @@
   .reval-meta{font-size:.8rem;font-weight:700;color:var(--primary);margin-bottom:4px}
   
    body.is-invite .no-invite{display:none !important}
+   body.is-invite .tab[data-tab="absence"],
+   body.is-invite .tab[data-tab="hc"],
+   body.is-invite .tab[data-tab="cp"],
+   body.is-invite .tab[data-tab="regul"]{display:none !important}
    
    body:not(.premium) .assmat-only, body.is-invite .assmat-only, body.is-parent .assmat-only{display:none !important}
    body.is-parent .no-parent, body.is-invite .no-parent{display:none !important}
@@ -1046,8 +1050,8 @@
         <h3>👶 Mes enfants accueillis</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
           <button class="btn btn-sm btn-outline" onclick="sauvegarderContrats()" title="Télécharger une copie de vos fiches">💾 Sauvegarder</button>
-          <button class="btn btn-sm btn-outline" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
-          <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
+          <button class="btn btn-sm btn-outline no-invite" onclick="g('import-contrats').click()" title="Importer une sauvegarde existante">📂 Restaurer</button>
+		  <input type="file" id="import-contrats" accept=".json" style="display:none" onchange="restaurerContrats(this)">
 		  <a href="preparation-entretien.html" target="_blank" class="btn btn-outline no-invite no-parent">📋 Préparation entretien</a>
 		  <button class="btn btn-outline no-invite" onclick="ouvrirEngagementReciproque()">🤝 Engagement réciproque</button>
 		  <button class="btn btn-outline no-invite" onclick="ouvrirBilanOuverture()">🔄 Reprendre un contrat en cours</button>
@@ -1543,7 +1547,7 @@
           <li>✅ FAQ &amp; repères réglementaires</li>
           <li class="no">Simulateurs avancés (CP, absences, régul.)</li>
           <li class="no">Contrats illimités &amp; Relevé mensuel</li>
-          <li class="no">Toutes les fiches &amp; Export PDF</li>
+          <li class="no">Export PDF</li>
           <li class="no">Webinaires collectifs</li>
         </ul>
         <a href="#simulateurs" class="btn btn-outline">Commencer gratuitement</a>
@@ -1939,7 +1943,7 @@
       <h3 style="margin-top:20px">2. Tarifs et modalités d'abonnement</h3>
       <p>Les prix sont indiqués en euros TTC (TVA non applicable, art. 293 B du CGI) :</p>
       <ul style="margin:8px 0 12px 20px">
-        <li><strong>Offre Découverte :</strong> gratuite (accès aux simulateurs Mensualisation et Heures complémentaires, à la FAQ et à un aperçu de fiches pédagogiques).</li>
+        <li><strong>Offre Découverte :</strong> gratuite (accès aux simulateurs Mensualisation et Heures complémentaires et à la FAQ).</li>
         <li><strong>Abonnement Mensuel :</strong> 12,90 € / mois, sans engagement, renouvelable tacitement chaque mois jusqu'à résiliation.</li>
         <li><strong>Abonnement Annuel « Tranquillité » :</strong> 99,00 € / an (soit 8,25 € / mois), donnant accès à l'ensemble des fonctionnalités pendant 12 mois ainsi qu'aux webinaires collectifs tous les deux mois.</li>
       </ul>
@@ -3063,6 +3067,7 @@ function imprimerAnnexe7(id){
   `;
 
   chargerMoisA7();
+  verrouillerSaisieInvite(c, 'form-a7');
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
@@ -3867,6 +3872,7 @@ function ouvrirCalculCP31Mai(id){
   `;
 
   majCalculCP31Mai();
+  verrouillerSaisieInvite(c, 'form-cp31');
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
@@ -4119,6 +4125,7 @@ function ouvrirDatesCP1erMars(id){
   `;
 
   majDatesCP1erMars();
+  verrouillerSaisieInvite(c, 'form-cp1m');
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
@@ -4393,6 +4400,7 @@ function ouvrirRegulAnnuelle(id){
   `;
 
   majRegulAnnuelle();
+  verrouillerSaisieInvite(c, 'form-reg-ann');
   g('apercu-contrat').classList.add('show');
   g('apercu-contrat').scrollIntoView({behavior:'smooth'});
 }
@@ -5993,6 +6001,14 @@ function imprimerBilanOuverturePDF(){
   window.print();
 }
 
+function verrouillerSaisieInvite(c, idForm){
+  if (!c || !c._estPartage) return;
+  const zone = g(idForm);
+  if (!zone) return;
+  zone.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
+  zone.querySelectorAll('button').forEach(btn => { btn.style.display = 'none'; });
+}
+
 function fermerApercu(){
   g('apercu-contrat').classList.remove('show');
 }
@@ -6781,6 +6797,12 @@ function appliquerDroits(){
   document.body.classList.toggle('is-admin', estAdmin);
   document.body.classList.toggle('is-parent', typeCompteActuel === 'parent');
   document.body.classList.toggle('is-invite', roleActuel === 'abonnee_partage');
+  if (roleActuel === 'abonnee_partage') {
+    const tabActif = document.querySelector('.tab.active')?.dataset.tab;
+    if (tabActif && tabActif !== 'mensu' && tabActif !== 'cmg') {
+      document.querySelector('.tab[data-tab="mensu"]')?.click();
+    }
+  }
   document.body.classList.toggle('connectee', !!utilisateurActuel);
   if (utilisateurActuel) setMode(estAbonnee ? 'abonnee' : 'gratuit');
 
@@ -6959,6 +6981,7 @@ async function deconnexion(){
   await sb.auth.signOut();
   utilisateurActuel = null;
   roleActuel = 'gratuit';
+  typeCompteActuel = 'assmat';
   profilAssmat = {};
   contratsSupabase = [];
   setMode('gratuit');
