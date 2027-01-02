@@ -2978,6 +2978,10 @@ function genererLignesMoisA7(c, moisStr){
   const nomsJours = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
   const aPlan = Array.isArray(c.planningJours) && c.planningJours.length === 7;
   const feries = getJoursFeriesFrance(annee);
+  const normTxt = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const premierMaiTrav = normTxt(c.premierMai).includes('travaille');
+  const jfContrat = normTxt(c.joursFeries);
+  const jfActif = jfContrat && jfContrat !== 'aucun' && jfContrat !== 'non' && jfContrat !== 'neant';
 
   const lignes = [];
   for (let d = 1; d <= nbJours; d++){
@@ -2989,9 +2993,15 @@ function genererLignesMoisA7(c, moisStr){
     const nomFerie = feries[dateTxt] || '';
 
     const estTravail = p ? !!p.oui : (js >= 1 && js <= joursSemContrat);
+    const estFerieTrav = !!nomFerie && estTravail && (
+      nomFerie === '1er mai'
+        ? premierMaiTrav
+        : (jfActif && (jfContrat.includes('tous') || jfContrat.includes(normTxt(nomFerie))))
+    );
+
     const heuresJour = estTravail ? ((p && parseFloat(p.heures)) ? parseFloat(p.heures) : heuresJourDefaut) : 0;
     const horTxt = nomFerie
-      ? nomFerie
+      ? (estFerieTrav ? `${nomFerie} (travaillé)` : nomFerie)
       : (estTravail ? ((p && (p.debut || p.fin)) ? `${p.debut || ''}-${p.fin || ''}` : '8h00-18h00') : '');
 
     lignes.push({
@@ -3000,10 +3010,10 @@ function genererLignesMoisA7(c, moisStr){
       dateTxt: dateTxt,
       estWeekend: (js === 0 || js === 6),
       estSamedi: (js === 6),
-      statut: (nomFerie && estTravail) ? 'ferie' : (estTravail ? '1' : 'repos'),
+      statut: nomFerie ? (estFerieTrav ? 'ferie_trav' : (estTravail ? 'ferie' : 'repos')) : (estTravail ? '1' : 'repos'),
       heures: heuresJour,
-      entretien: (estTravail && !nomFerie) ? entDefaut : 0,
-      repas: (estTravail && !nomFerie) ? repDefaut : 0,
+      entretien: (estTravail && (!nomFerie || estFerieTrav)) ? entDefaut : 0,
+      repas: (estTravail && (!nomFerie || estFerieTrav)) ? repDefaut : 0,
       horaire: horTxt,
       delta: 0
     });
@@ -3073,6 +3083,7 @@ function imprimerAnnexe7(id){
 		<div><label for="a7-deduc">Déductions absences (€ net)</label><input type="number" id="a7-deduc" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-hc-net">Heures complémentaires en net (€)</label><input type="number" id="a7-hc-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
 		<div><label for="a7-hmaj-net">Heures majorées en net (€)</label><input type="number" id="a7-hmaj-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
+		<div><label for="a7-ferie-net">Majoration jours fériés travaillés (€ net)</label><input type="number" id="a7-ferie-net" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-exo">Exonération cotisations (€)</label><input type="number" id="a7-exo" step="0.01" value="0" oninput="majAnnexe7()"></div>
         <div><label for="a7-hnorm">Pajemploi : Heures normales</label><input type="number" id="a7-hnorm" step="0.25" value="${Math.round(r.heuresMensu)}" oninput="majAnnexe7()"></div>
         <div><label for="a7-jact">Pajemploi : Jours d'activité</label><input type="number" id="a7-jact" step="1" value="${joursMoy}" oninput="majAnnexe7()"></div>
@@ -3155,6 +3166,7 @@ function chargerMoisA7(){
     <option value="abs_assmat">Abs. assmat (déduite)</option>
     <option value="abs_prev_assmat">Abs. prévue assmat</option>
     <option value="ferie">Jour férié</option>
+	<option value="ferie_trav">Jour férié travaillé</option>
     <option value="cp">Congés payés</option>
     <option value="repos">Repos / Non prévu</option>
   `;
@@ -3401,7 +3413,7 @@ function majLigneA7(i){
     tr.querySelector('[data-f="h"]').value = prev;
     tr.querySelector('[data-f="ent"]').value = '0.00';
     tr.querySelector('[data-f="rep"]').value = '0.00';
-  } else if (st === '1') {
+  } else if (st === '1' || st === 'ferie_trav') {
     const entDef = parseFloat(g('a7-ent-def')?.value) || 0;
     const repDef = parseFloat(g('a7-rep-def')?.value) || 0;
     tr.querySelector('[data-f="h"]').value = prev;
@@ -3415,6 +3427,7 @@ function majLigneA7(i){
   if (st === 'abs_assmat')         tr.querySelector('[data-f="hor"]').value = 'Abs. assmat';
   if (st === 'abs_prev_assmat')    tr.querySelector('[data-f="hor"]').value = 'Abs. prévue assmat';
   if (st === 'ferie')              tr.querySelector('[data-f="hor"]').value = 'Jour férié';
+  if (st === 'ferie_trav')         tr.querySelector('[data-f="hor"]').value = 'Jour férié travaillé';
   if (st === 'cp')                 tr.querySelector('[data-f="hor"]').value = 'Congés payés';
 
   recalculerHeuresA7(true);
@@ -3441,6 +3454,7 @@ function recalculerHeuresA7(majCP = false){
   let nbMaladieMois = 0;
   let nbOuvrablesMois = 0;
   let nbCPMois = 0;
+  let totFerieNet = 0;
   let cpSem = 0, ferieSem = 0, ouvrSem = 0, cpPartielSansFerie = false, nbFeriePendantCP = 0;
 
   const trs = g('a7-jours-table').querySelectorAll('tr[data-idx]');
@@ -3515,6 +3529,11 @@ function recalculerHeuresA7(majCP = false){
       ? (delta < 0 && h < prev ? h : Math.max(0, h + delta))
       : h;
     hSem += hReellesJour;
+	if (st === 'ferie_trav' && h > 0) {
+      const dateF = tr.children[1].textContent.trim();
+      const pctF = dateF.startsWith('01/05/') ? 100 : (parseFloat(c.majFeries) || 10);
+      totFerieNet += (prev > 0) ? (h * tNet * (pctF / 100)) : (h * tNet * (1 + pctF / 100));
+    }
 
     // Heures contractuelles travaillées/assimilées (strictement plafonnées au planning, hors HC/HM)
     if (dansSousPeriode && st !== 'abs_prev_assmat' && st !== 'repos' && st !== 'abs_maladie_enfant' && st !== 'abs_assmat') {
@@ -3572,6 +3591,7 @@ function recalculerHeuresA7(majCP = false){
   g('a7-hc-net').value = (totHC * tNet).toFixed(2);
   g('a7-hmaj-net').value = (totHM * tMajNet).toFixed(2);
   g('a7-hmaj-txt').value = totHM > 0 ? `${num(totHM)} h à ${euro(tMajNet)}` : '0';
+  if (g('a7-ferie-net')) g('a7-ferie-net').value = totFerieNet.toFixed(2);
 
   const malAnt = parseFloat(g('a7-mal-ant')?.value) || 0;
   const totMaladieAn = malAnt + nbMaladieMois;
@@ -3628,6 +3648,7 @@ function majAnnexe7(){
     'abs_impr_enfant': '<span style="color:#b7791f">Abs. imprévue enfant</span>',
     'abs_maladie_enfant': '<span style="color:#e17055">Abs. maladie enfant</span>',
     'ferie': 'Férié',
+	'ferie_trav': '<span style="color:#00896b;font-weight:600">Férié travaillé</span>',
     'cp': 'CP',
     'repos': ''
   };
@@ -3652,7 +3673,7 @@ function majAnnexe7(){
     const hReellesJour = (st === '1')
       ? (delta < 0 && h < prev ? h : Math.max(0, h + delta))
       : h;
-    if (st === '1' && hReellesJour > 0) totJours += 1;
+    if ((st === '1' || st === 'ferie_trav') && hReellesJour > 0) totJours += 1;
     totH += hReellesJour; totEnt += ent; totRep += rep; totDelta += delta;
     hSemaine += hReellesJour;
 
@@ -3677,10 +3698,11 @@ function majAnnexe7(){
   const deduc = v('a7-deduc');
   const hcNet = v('a7-hc-net');
   const hMajNet = v('a7-hmaj-net');
+  const ferieNet = v('a7-ferie-net');
   const exo = v('a7-exo');
-  const salaireNetTotal = Math.max(0, base - deduc) + hcNet + hMajNet + exo;
+  const salaireNetTotal = Math.max(0, base - deduc) + hcNet + hMajNet + ferieNet + exo;
   const netAPayer = salaireNetTotal + totEnt + totRep;
-  const netPajemploi = Math.max(0, base - deduc) + hcNet + hMajNet;
+  const netPajemploi = Math.max(0, base - deduc) + hcNet + hMajNet + ferieNet;
 
   const estComplete     = (c.type === 'complete');
   const cpAcquis        = v('a7-cp-acquis');
@@ -3763,6 +3785,7 @@ function majAnnexe7(){
           <tr><td>Déductions absences (Cour de cassation)</td><td style="text-align:right">${deduc ? '- ' + euro(deduc) : '0,00 €'}</td></tr>
           <tr><td>Heures complémentaires en net</td><td style="text-align:right">${euro(hcNet)}</td></tr>
           <tr><td>Heures majorées en net</td><td style="text-align:right">${euro(hMajNet)}</td></tr>
+		  <tr><td>Majoration jours fériés travaillés</td><td style="text-align:right">${euro(ferieNet)}</td></tr>
           <tr><td>Exonération cotisations (HC/HM)</td><td style="text-align:right">${euro(exo)}</td></tr>
           <tr><td><strong>Salaire net total</strong></td><td style="text-align:right"><strong>${euro(salaireNetTotal)}</strong></td></tr>
           <tr><td>Indemnités d'entretien</td><td style="text-align:right">${euro(totEnt)}</td></tr>
